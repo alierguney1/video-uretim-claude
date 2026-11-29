@@ -2,6 +2,29 @@
   "kaynak": "hys-19-il-merkezi.html",
   "varyantlar": [
     {
+      "ad": "kacik",
+      "tur": "merak boşluğu",
+      "t": 12.4,
+      "karart": 0.05,
+      "baslik": [
+        "İL MERKEZİN",
+        "*ORTADA MI?*"
+      ],
+      "baslikY": 250,
+      "boyut": 150,
+      "alt": "81 il ölçüldü: biri *73 km* kaçık",
+      "altY": 1400,
+      "emoji": [
+        {
+          "ad": "exploding-head",
+          "x": 880,
+          "y": 1260,
+          "boyut": 180,
+          "aci": 8
+        }
+      ]
+    },
+    {
       "ad": "edirne",
       "tur": "ters köşe",
       "t": 30.6,
@@ -15,7 +38,13 @@
       "alt": "Senin il merkezin *neresinde*?",
       "altY": 1560,
       "emoji": [
-        { "ad": "round-pushpin", "x": 880, "y": 1380, "boyut": 170, "aci": -8 }
+        {
+          "ad": "round-pushpin",
+          "x": 880,
+          "y": 1380,
+          "boyut": 170,
+          "aci": -8
+        }
       ]
     },
     {
@@ -32,7 +61,13 @@
       "alt": "Ortada mı, *köşede* mi?",
       "altY": 1560,
       "emoji": [
-        { "ad": "thinking-face", "x": 880, "y": 1380, "boyut": 170, "aci": 8 }
+        {
+          "ad": "thinking-face",
+          "x": 880,
+          "y": 1380,
+          "boyut": 170,
+          "aci": 8
+        }
       ]
     },
     {
@@ -49,7 +84,13 @@
       "alt": "Karabük *tam ortada*",
       "altY": 1560,
       "emoji": [
-        { "ad": "eyes", "x": 880, "y": 1380, "boyut": 170, "aci": -6 }
+        {
+          "ad": "eyes",
+          "x": 880,
+          "y": 1380,
+          "boyut": 170,
+          "aci": -6
+        }
       ]
     }
   ]

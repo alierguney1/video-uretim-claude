@@ -52,6 +52,8 @@ const wt = (i, sub, off = 0) => { const l = VO.lines[i], k = Math.max(0, l.text.
 const mid = i => [(i.centroid[0] + i.gn.merkez[0]) / 2, (i.centroid[1] + i.gn.merkez[1]) / 2];
 
 let T, FEATS = [], FBY = {}, MESH = null, TR = null;
+// Kapak karesi (tools/kapak.mjs ?nohead ile açar): 81 bağ kalın, rekor iller km etiketli. Render'ı etkilemez.
+const KAPAK = new URLSearchParams(location.search).has('nohead');
 
 // orta işareti: artı + halka (kartonun denge noktası)
 function orta(p, a, r = 14) {
@@ -206,9 +208,13 @@ HYS.run({
       const k = prog(t, T.bag0 + (i.gn.merkez[0] - 26) / 19 * .6, T.bag0 + .5 + (i.gn.merkez[0] - 26) / 19 * .6);
       const c = pr(i.centroid);
       const top = i.gn.kaciklik >= TOP5;
-      ctx.save(); ctx.globalAlpha = allA * .9; ctx.strokeStyle = C.ocean; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c[0], c[1], 6, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
-      bag(pr, i, allA * (top ? 1 : .8), k, top ? 7 : 4.5);
-      if (k >= 1) pin(pr(i.gn.merkez), { color: C.accent, r: top ? 9 : 6, alpha: allA });
+      ctx.save(); ctx.globalAlpha = allA * .9; ctx.strokeStyle = C.ocean; ctx.lineWidth = KAPAK ? 4 : 3; ctx.beginPath(); ctx.arc(c[0], c[1], KAPAK ? 8 : 6, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+      const kw = KAPAK ? 2.2 : 1;
+      bag(pr, i, allA * (top ? 1 : .8), k, (top ? 7 : 4.5) * kw);
+      if (k >= 1) pin(pr(i.gn.merkez), { color: C.accent, r: KAPAK ? (top ? 10 : 6) : (top ? 9 : 6), alpha: allA });
+    });
+    if (KAPAK && allA > .5) [[MER, 60, -40], [EDI, 60, -40], [KAR, -60, -60]].forEach(([i, dx, dy]) => {
+      const m = pr(i.gn.merkez); label(KM(i) + ' km', m[0], m[1], { size: 46, color: C.accent, alpha: allA, dx, dy });
     });
     // tek il sahneleri: orta + bağ + merkez + etiket
     const one = (i, a, t0, txt, o = {}) => {
