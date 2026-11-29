@@ -1,0 +1,56 @@
+{
+  "kaynak": "hys-19-il-merkezi.html",
+  "varyantlar": [
+    {
+      "ad": "edirne",
+      "tur": "ters köşe",
+      "t": 30.6,
+      "karart": 0.1,
+      "baslik": [
+        "EDİRNE'NİN MERKEZİ",
+        "*EN UÇTA*"
+      ],
+      "baslikY": 260,
+      "boyut": 120,
+      "alt": "Senin il merkezin *neresinde*?",
+      "altY": 1560,
+      "emoji": [
+        { "ad": "round-pushpin", "x": 880, "y": 1380, "boyut": 170, "aci": -8 }
+      ]
+    },
+    {
+      "ad": "soru",
+      "tur": "kişisel soru",
+      "t": 12.4,
+      "karart": 0.08,
+      "baslik": [
+        "İL MERKEZİN",
+        "*NERESİNDE*?"
+      ],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "Ortada mı, *köşede* mi?",
+      "altY": 1560,
+      "emoji": [
+        { "ad": "thinking-face", "x": 880, "y": 1380, "boyut": 170, "aci": 8 }
+      ]
+    },
+    {
+      "ad": "isabet",
+      "tur": "sayı şoku",
+      "t": 16.8,
+      "karart": 0.1,
+      "baslik": [
+        "*2 KM*",
+        "TAM İSABET"
+      ],
+      "baslikY": 260,
+      "boyut": 150,
+      "alt": "Karabük *tam ortada*",
+      "altY": 1560,
+      "emoji": [
+        { "ad": "eyes", "x": 880, "y": 1380, "boyut": 170, "aci": -6 }
+      ]
+    }
+  ]
+}
