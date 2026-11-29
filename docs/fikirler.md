@@ -5,6 +5,19 @@ Bu dosya diğer ajanların aynı araştırmayı sıfırdan tekrarlamaması için
 > Temel kural ([MOTION_RULES.md](../MOTION_RULES.md) · [STYLE.md](../STYLE.md)):
 > Ekrandaki her sayı **kodda gerçek veriden** hesaplanır. Uydurma istatistik yok. Her video kendi kancası, ters köşesi, ara ödülleri ve döngüsüyle ayrışır.
 
+## 000000. Arama verisiyle fikirler (29 Kas 2026)
+
+Kaynak: Google Trends TR günlük (zayıf: futbol, İstanbul rüzgârı, tapu), Google otomatik tamamlama (TR), vidIQ trend Shorts
+(rakip "Kafa Haritası" — "81 İli Gezmenin En Kısa Yolu", 25 Kas, 50 B izlenme / 1,3 B abone). vidIQ kredisi bitti.
+
+| # | Fikir | Arama kanıtı | Kanca | Veri |
+| :-: | --- | --- | --- | --- |
+| 1 | Plakaların gizli kuralı | "mersin plakası neden 33", "ardahan… 75", "batman… 72", "aksaray… 68", "56 neden" | "Mersin'in plakası neden 33? Çünkü Mersin diye bir il yoktu." | İçel→Mersin, Maraş, Urfa + 68–81 kuruluş yılları (kaynakla doğrulanacak) |
+| 2 | Piyango haritası yalan söyler | "büyük ikramiye hangi illere çıktı", "en çok hangi illere çıktı" | "Büyük ikramiye hep İstanbul'a çıkıyor. Nüfusa bölünce en şanslı il başka." | Yıllara göre kazanan iller (resmî liste aranacak); 31 Aralık penceresi |
+| 3 | En soğuk il | "türkiye'nin en soğuk ili/şehri" (otomatik tamamlamada 1.) | "En soğuk il Erzurum değil." (MGM doğrulamasına bağlı) | MGM il ortalamaları + rekor |
+| 4 | 81 il arabayla | rakip 50 B / 4 gün | "81 ili arabayla gezmek kaç gün sürer?" | OSRM gerçek yol süresi matrisi |
+| 5 | 2027'nin ilk güneşi | hys-18 devamı, 31 Aralık | "2027'nin ilk güneşini Türkiye'de ilk kim görecek?" | Hazır: Hakkari 07:20, Edirne 08:40 (1 Ocak 2027) |
+
 ## 00000. Memleket + "harita yalan söyler" (27 Kas 2026)
 
 Ali: 7 harika (`hys-17-yedi-harika` brifi) kanaldan fazla koptu → **beklemede**. Ölçüt: memleket ilgisi + harita/ölçek/saat/mesafe yanılgısı.
