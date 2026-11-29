@@ -1,0 +1,18 @@
+{
+  "voice": "Charon",
+  "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+  "tempo": 1.12, "lead": 0.15, "gap": 0.22, "tail": 3.6,
+  "lines": [
+    { "id": "l1", "text": "Senin il merkezin, ilinin NERESİNDE? Tam ortasında mı, yoksa bir köşesinde mi?", "caption": "Senin il merkezin, ilinin neresinde? Tam ortasında mı, yoksa bir köşesinde mi?" },
+    { "id": "l2", "text": "İlinin haritasını kartondan kessen, parmağının ucunda dengede durduğu nokta: ilin tam ortası." },
+    { "id": "l3", "text": "Şimdi seksen bir ilin merkezini, bu noktaya bağladım.", "caption": "Şimdi 81 ilin merkezini bu noktaya bağladım.", "holdAfter": 0.5 },
+    { "id": "l4", "text": "En tam isabet: KARABÜK. Merkez, ortaya sadece iki kilometre.", "caption": "En tam isabet: Karabük. Merkez, ortaya sadece 2 kilometre." },
+    { "id": "l5", "text": "Balıkesir ise kocaman bir il, ama merkezi yine tam ortada: üç kilometre.", "caption": "Balıkesir ise kocaman bir il, ama merkezi yine tam ortada: 3 kilometre." },
+    { "id": "l6", "text": "Peki en kenardaki hangisi? Mersin mi? Antalya mı?" },
+    { "id": "l7", "text": "Hayır. EDİRNE. İl merkezi, ilin kuzey ucunda, sınırın dibinde.", "caption": "Hayır. Edirne. İl merkezi, ilin kuzey ucunda, sınırın dibinde.", "pauseBefore": 0.35 },
+    { "id": "l8", "text": "Sinop da öyle: şehir, yarımadanın tam ucunda." },
+    { "id": "l9", "text": "Kilometre rekoru ise Mersin'de: merkez, ortadan yetmiş üç kilometre uzakta.", "caption": "Kilometre rekoru ise Mersin'de: merkez, ortadan 73 kilometre uzakta." },
+    { "id": "l10", "text": "Ve tuhaf bir detay: Mersin'in de, Antalya'nın da merkezine en uzak nokta, AYNI nokta.", "caption": "Ve tuhaf bir detay: Mersin'in de, Antalya'nın da merkezine en uzak nokta, aynı nokta.", "pauseBefore": 0.2 },
+    { "id": "l11", "text": "Senin il merkezin ortadan kaç kilometre kaçık? Durdur, bul." }
+  ]
+}

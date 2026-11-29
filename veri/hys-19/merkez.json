@@ -1,0 +1,3491 @@
+{
+ "kaynak": "Natural Earth 1:10m il sınırları (lib/iller.js); il merkezi GeoNames (gn) ve Wikidata (wd)",
+ "ozet": {
+  "gn": {
+   "enKacik": [
+    [
+     "Edirne",
+     1.293,
+     53.3,
+     "kuzey"
+    ],
+    [
+     "Sinop",
+     1.122,
+     49.9,
+     "kuzeydoğu"
+    ],
+    [
+     "Manisa",
+     1.054,
+     67.7,
+     "batı"
+    ],
+    [
+     "Mersin",
+     1.039,
+     72.6,
+     "doğu"
+    ],
+    [
+     "Muş",
+     0.902,
+     44.7,
+     "güneybatı"
+    ],
+    [
+     "Yalova",
+     0.894,
+     13.3,
+     "kuzeydoğu"
+    ],
+    [
+     "Giresun",
+     0.889,
+     41.5,
+     "kuzeybatı"
+    ],
+    [
+     "Ordu",
+     0.851,
+     36.5,
+     "kuzeydoğu"
+    ]
+   ],
+   "enMerkezde": [
+    [
+     "Balıkesir",
+     0.043,
+     2.9
+    ],
+    [
+     "Karabük",
+     0.058,
+     2
+    ],
+    [
+     "Gaziantep",
+     0.079,
+     3.8
+    ],
+    [
+     "Bayburt",
+     0.091,
+     3.1
+    ],
+    [
+     "Ardahan",
+     0.105,
+     4.2
+    ],
+    [
+     "Niğde",
+     0.107,
+     4.9
+    ]
+   ],
+   "enUzakKm": [
+    [
+     "Mersin",
+     72.6
+    ],
+    [
+     "Manisa",
+     67.7
+    ],
+    [
+     "Adana",
+     55.8
+    ],
+    [
+     "Eskişehir",
+     53.4
+    ],
+    [
+     "Edirne",
+     53.3
+    ],
+    [
+     "Sinop",
+     49.9
+    ]
+   ],
+   "enUzakKose": [
+    [
+     "Mersin",
+     201.4
+    ],
+    [
+     "Antalya",
+     190.6
+    ],
+    [
+     "Adana",
+     188.9
+    ],
+    [
+     "Konya",
+     187.7
+    ],
+    [
+     "Ankara",
+     171.3
+    ],
+    [
+     "Sivas",
+     152.7
+    ]
+   ],
+   "sinirYakin": [
+    [
+     "Zonguldak",
+     0.3
+    ],
+    [
+     "Tekirdağ",
+     0.5
+    ],
+    [
+     "Trabzon",
+     0.7
+    ],
+    [
+     "Giresun",
+     0.7
+    ],
+    [
+     "Ordu",
+     0.7
+    ],
+    [
+     "Kocaeli",
+     0.8
+    ],
+    [
+     "İstanbul",
+     2
+    ],
+    [
+     "Çanakkale",
+     2
+    ]
+   ]
+  },
+  "wd": {
+   "enKacik": [
+    [
+     "Edirne",
+     1.282,
+     52.8,
+     "kuzey"
+    ],
+    [
+     "Sinop",
+     1.111,
+     49.5,
+     "kuzeydoğu"
+    ],
+    [
+     "Manisa",
+     1.055,
+     67.7,
+     "batı"
+    ],
+    [
+     "Mersin",
+     1.008,
+     70.4,
+     "doğu"
+    ],
+    [
+     "Muş",
+     0.891,
+     44.2,
+     "güneybatı"
+    ],
+    [
+     "Yalova",
+     0.887,
+     13.2,
+     "kuzeydoğu"
+    ],
+    [
+     "Rize",
+     0.857,
+     29.6,
+     "batı"
+    ],
+    [
+     "Ordu",
+     0.847,
+     36.3,
+     "kuzeydoğu"
+    ]
+   ],
+   "enMerkezde": [
+    [
+     "Karabük",
+     0.038,
+     1.3
+    ],
+    [
+     "Balıkesir",
+     0.039,
+     2.7
+    ],
+    [
+     "Gaziantep",
+     0.07,
+     3.4
+    ],
+    [
+     "Bayburt",
+     0.096,
+     3.2
+    ],
+    [
+     "Niğde",
+     0.108,
+     5
+    ],
+    [
+     "Ardahan",
+     0.115,
+     4.6
+    ]
+   ],
+   "enUzakKm": [
+    [
+     "Mersin",
+     70.4
+    ],
+    [
+     "Manisa",
+     67.7
+    ],
+    [
+     "Adana",
+     55.7
+    ],
+    [
+     "Eskişehir",
+     53.4
+    ],
+    [
+     "Edirne",
+     52.8
+    ],
+    [
+     "Sinop",
+     49.5
+    ]
+   ],
+   "enUzakKose": [
+    [
+     "Mersin",
+     199
+    ],
+    [
+     "Antalya",
+     190.6
+    ],
+    [
+     "Adana",
+     188.8
+    ],
+    [
+     "Konya",
+     187.1
+    ],
+    [
+     "Ankara",
+     169.7
+    ],
+    [
+     "Sivas",
+     152.7
+    ]
+   ],
+   "sinirYakin": [
+    [
+     "Zonguldak",
+     0.1
+    ],
+    [
+     "Tekirdağ",
+     0.3
+    ],
+    [
+     "Trabzon",
+     0.6
+    ],
+    [
+     "Ordu",
+     0.7
+    ],
+    [
+     "Çanakkale",
+     1.3
+    ],
+    [
+     "İstanbul",
+     1.4
+    ],
+    [
+     "Rize",
+     2
+    ],
+    [
+     "Antalya",
+     2
+    ]
+   ]
+  }
+ },
+ "iller": [
+  {
+   "ad": "Ardahan",
+   "alanKm2": 5115,
+   "centroid": [
+    42.7523,
+    41.103
+   ],
+   "esYaricapKm": 40.4,
+   "gn": {
+    "merkez": [
+     42.70222,
+     41.10871
+    ],
+    "merkezCentroidKm": 4.2,
+    "kaciklik": 0.105,
+    "yon": "batı",
+    "enUzakKm": 61.9,
+    "enUzakNokta": [
+     43.4405,
+     41.1066
+    ],
+    "sinirKm": 16.5
+   },
+   "wd": {
+    "merkez": [
+     42.7,
+     41.11667
+    ],
+    "merkezCentroidKm": 4.6,
+    "kaciklik": 0.115,
+    "yon": "batı",
+    "enUzakKm": 62,
+    "enUzakNokta": [
+     43.4405,
+     41.1066
+    ],
+    "sinirKm": 15.8
+   }
+  },
+  {
+   "ad": "Artvin",
+   "alanKm2": 7794,
+   "centroid": [
+    41.8076,
+    41.0951
+   ],
+   "esYaricapKm": 49.8,
+   "gn": {
+    "merkez": [
+     41.82172,
+     41.18161
+    ],
+    "merkezCentroidKm": 9.7,
+    "kaciklik": 0.195,
+    "yon": "kuzey",
+    "enUzakKm": 78.1,
+    "enUzakNokta": [
+     41.4013,
+     40.5556
+    ],
+    "sinirKm": 26.6
+   },
+   "wd": {
+    "merkez": [
+     41.82874,
+     41.18308
+    ],
+    "merkezCentroidKm": 9.9,
+    "kaciklik": 0.2,
+    "yon": "kuzey",
+    "enUzakKm": 78.5,
+    "enUzakNokta": [
+     41.4013,
+     40.5556
+    ],
+    "sinirKm": 26.4
+   }
+  },
+  {
+   "ad": "Şırnak",
+   "alanKm2": 6600,
+   "centroid": [
+    42.5582,
+    37.4673
+   ],
+   "esYaricapKm": 45.8,
+   "gn": {
+    "merkez": [
+     42.45432,
+     37.51393
+    ],
+    "merkezCentroidKm": 10.5,
+    "kaciklik": 0.23,
+    "yon": "kuzeybatı",
+    "enUzakKm": 85.7,
+    "enUzakNokta": [
+     43.3869,
+     37.7336
+    ],
+    "sinirKm": 18.5
+   },
+   "wd": {
+    "merkez": [
+     42.46111,
+     37.51639
+    ],
+    "merkezCentroidKm": 10.2,
+    "kaciklik": 0.222,
+    "yon": "kuzeybatı",
+    "enUzakKm": 85,
+    "enUzakNokta": [
+     43.3869,
+     37.7336
+    ],
+    "sinirKm": 18.2
+   }
+  },
+  {
+   "ad": "Hakkari",
+   "alanKm2": 7525,
+   "centroid": [
+    44.0723,
+    37.4844
+   ],
+   "esYaricapKm": 48.9,
+   "gn": {
+    "merkez": [
+     43.74083,
+     37.57444
+    ],
+    "merkezCentroidKm": 30.9,
+    "kaciklik": 0.631,
+    "yon": "batı",
+    "enUzakKm": 98.8,
+    "enUzakNokta": [
+     44.8016,
+     37.2927
+    ],
+    "sinirKm": 21.3
+   },
+   "wd": {
+    "merkez": [
+     43.74083,
+     37.57444
+    ],
+    "merkezCentroidKm": 30.9,
+    "kaciklik": 0.631,
+    "yon": "batı",
+    "enUzakKm": 98.8,
+    "enUzakNokta": [
+     44.8016,
+     37.2927
+    ],
+    "sinirKm": 21.3
+   }
+  },
+  {
+   "ad": "Iğdır",
+   "alanKm2": 4056,
+   "centroid": [
+    44.0039,
+    39.8612
+   ],
+   "esYaricapKm": 35.9,
+   "gn": {
+    "merkez": [
+     44.045,
+     39.92371
+    ],
+    "merkezCentroidKm": 7.8,
+    "kaciklik": 0.217,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 72.4,
+    "enUzakNokta": [
+     44.807,
+     39.6399
+    ],
+    "sinirKm": 9.4
+   },
+   "wd": {
+    "merkez": [
+     44.045,
+     39.92371
+    ],
+    "merkezCentroidKm": 7.8,
+    "kaciklik": 0.217,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 72.4,
+    "enUzakNokta": [
+     44.807,
+     39.6399
+    ],
+    "sinirKm": 9.4
+   }
+  },
+  {
+   "ad": "Ağrı",
+   "alanKm2": 9928,
+   "centroid": [
+    43.2154,
+    39.5617
+   ],
+   "esYaricapKm": 56.2,
+   "gn": {
+    "merkez": [
+     43.04015,
+     39.71467
+    ],
+    "merkezCentroidKm": 22.7,
+    "kaciklik": 0.403,
+    "yon": "kuzeybatı",
+    "enUzakKm": 121.6,
+    "enUzakNokta": [
+     44.4582,
+     39.6425
+    ],
+    "sinirKm": 28.4
+   },
+   "wd": {
+    "merkez": [
+     43.05444,
+     39.7225
+    ],
+    "merkezCentroidKm": 22.6,
+    "kaciklik": 0.402,
+    "yon": "kuzeybatı",
+    "enUzakKm": 120.5,
+    "enUzakNokta": [
+     44.4582,
+     39.6425
+    ],
+    "sinirKm": 26.9
+   }
+  },
+  {
+   "ad": "Van",
+   "alanKm2": 19373,
+   "centroid": [
+    43.5898,
+    38.5228
+   ],
+   "esYaricapKm": 78.5,
+   "gn": {
+    "merkez": [
+     43.38323,
+     38.49457
+    ],
+    "merkezCentroidKm": 18.2,
+    "kaciklik": 0.232,
+    "yon": "batı",
+    "enUzakKm": 109.9,
+    "enUzakNokta": [
+     44.0474,
+     39.3375
+    ],
+    "sinirKm": 39.5
+   },
+   "wd": {
+    "merkez": [
+     43.41667,
+     38.50194
+    ],
+    "merkezCentroidKm": 15.2,
+    "kaciklik": 0.194,
+    "yon": "batı",
+    "enUzakKm": 107.7,
+    "enUzakNokta": [
+     44.0474,
+     39.3375
+    ],
+    "sinirKm": 41.5
+   }
+  },
+  {
+   "ad": "Kırklareli",
+   "alanKm2": 6952,
+   "centroid": [
+    27.4162,
+    41.6837
+   ],
+   "esYaricapKm": 47,
+   "gn": {
+    "merkez": [
+     27.22521,
+     41.73508
+    ],
+    "merkezCentroidKm": 16.9,
+    "kaciklik": 0.358,
+    "yon": "batı",
+    "enUzakKm": 84.1,
+    "enUzakNokta": [
+     28.2031,
+     41.5402
+    ],
+    "sinirKm": 27.4
+   },
+   "wd": {
+    "merkez": [
+     27.22528,
+     41.73472
+    ],
+    "merkezCentroidKm": 16.8,
+    "kaciklik": 0.358,
+    "yon": "batı",
+    "enUzakKm": 84.1,
+    "enUzakNokta": [
+     28.2031,
+     41.5402
+    ],
+    "sinirKm": 27.4
+   }
+  },
+  {
+   "ad": "Edirne",
+   "alanKm2": 5335,
+   "centroid": [
+    26.5624,
+    41.198
+   ],
+   "esYaricapKm": 41.2,
+   "gn": {
+    "merkez": [
+     26.55597,
+     41.67719
+    ],
+    "merkezCentroidKm": 53.3,
+    "kaciklik": 1.293,
+    "yon": "kuzey",
+    "enUzakKm": 125.1,
+    "enUzakNokta": [
+     26.077,
+     40.6118
+    ],
+    "sinirKm": 4.9
+   },
+   "wd": {
+    "merkez": [
+     26.57361,
+     41.67304
+    ],
+    "merkezCentroidKm": 52.8,
+    "kaciklik": 1.282,
+    "yon": "kuzey",
+    "enUzakKm": 125.1,
+    "enUzakNokta": [
+     26.077,
+     40.6118
+    ],
+    "sinirKm": 5.1
+   }
+  },
+  {
+   "ad": "Kars",
+   "alanKm2": 10397,
+   "centroid": [
+    43.0705,
+    40.4432
+   ],
+   "esYaricapKm": 57.5,
+   "gn": {
+    "merkez": [
+     43.08548,
+     40.59825
+    ],
+    "merkezCentroidKm": 17.3,
+    "kaciklik": 0.301,
+    "yon": "kuzey",
+    "enUzakKm": 87.2,
+    "enUzakNokta": [
+     42.231,
+     40.1605
+    ],
+    "sinirKm": 26.7
+   },
+   "wd": {
+    "merkez": [
+     43.09583,
+     40.60778
+    ],
+    "merkezCentroidKm": 18.4,
+    "kaciklik": 0.32,
+    "yon": "kuzey",
+    "enUzakKm": 88.5,
+    "enUzakNokta": [
+     42.231,
+     40.1605
+    ],
+    "sinirKm": 27.4
+   }
+  },
+  {
+   "ad": "Mardin",
+   "alanKm2": 10013,
+   "centroid": [
+    40.9108,
+    37.3646
+   ],
+   "esYaricapKm": 56.5,
+   "gn": {
+    "merkez": [
+     40.74357,
+     37.31309
+    ],
+    "merkezCentroidKm": 15.9,
+    "kaciklik": 0.281,
+    "yon": "batı",
+    "enUzakKm": 104.6,
+    "enUzakNokta": [
+     41.8169,
+     37.7138
+    ],
+    "sinirKm": 22.8
+   },
+   "wd": {
+    "merkez": [
+     40.735,
+     37.31306
+    ],
+    "merkezCentroidKm": 16.6,
+    "kaciklik": 0.293,
+    "yon": "batı",
+    "enUzakKm": 105.3,
+    "enUzakNokta": [
+     41.8169,
+     37.7138
+    ],
+    "sinirKm": 22.9
+   }
+  },
+  {
+   "ad": "Şanlıurfa",
+   "alanKm2": 19783,
+   "centroid": [
+    39.1099,
+    37.2505
+   ],
+   "esYaricapKm": 79.4,
+   "gn": {
+    "merkez": [
+     38.79392,
+     37.16708
+    ],
+    "merkezCentroidKm": 29.5,
+    "kaciklik": 0.371,
+    "yon": "batı",
+    "enUzakKm": 133,
+    "enUzakNokta": [
+     40.2615,
+     36.9228
+    ],
+    "sinirKm": 43.7
+   },
+   "wd": {
+    "merkez": [
+     38.79167,
+     37.15833
+    ],
+    "merkezCentroidKm": 30,
+    "kaciklik": 0.378,
+    "yon": "batı",
+    "enUzakKm": 133.1,
+    "enUzakNokta": [
+     40.2615,
+     36.9228
+    ],
+    "sinirKm": 42.8
+   }
+  },
+  {
+   "ad": "Kilis",
+   "alanKm2": 1369,
+   "centroid": [
+    37.0884,
+    36.7849
+   ],
+   "esYaricapKm": 20.9,
+   "gn": {
+    "merkez": [
+     37.115,
+     36.71611
+    ],
+    "merkezCentroidKm": 8,
+    "kaciklik": 0.384,
+    "yon": "güney",
+    "enUzakKm": 42.4,
+    "enUzakNokta": [
+     36.6595,
+     36.8273
+    ],
+    "sinirKm": 8.4
+   },
+   "wd": {
+    "merkez": [
+     37.11667,
+     36.71667
+    ],
+    "merkezCentroidKm": 8,
+    "kaciklik": 0.383,
+    "yon": "güney",
+    "enUzakKm": 42.5,
+    "enUzakNokta": [
+     36.6595,
+     36.8273
+    ],
+    "sinirKm": 8.4
+   }
+  },
+  {
+   "ad": "Gaziantep",
+   "alanKm2": 7375,
+   "centroid": [
+    37.362,
+    37.0898
+   ],
+   "esYaricapKm": 48.4,
+   "gn": {
+    "merkez": [
+     37.3825,
+     37.05944
+    ],
+    "merkezCentroidKm": 3.8,
+    "kaciklik": 0.079,
+    "yon": "güneydoğu",
+    "enUzakKm": 83.4,
+    "enUzakNokta": [
+     36.4518,
+     36.9607
+    ],
+    "sinirKm": 27.9
+   },
+   "wd": {
+    "merkez": [
+     37.37917,
+     37.06278
+    ],
+    "merkezCentroidKm": 3.4,
+    "kaciklik": 0.07,
+    "yon": "güneydoğu",
+    "enUzakKm": 83.1,
+    "enUzakNokta": [
+     36.4518,
+     36.9607
+    ],
+    "sinirKm": 28.1
+   }
+  },
+  {
+   "ad": "Hatay",
+   "alanKm2": 5556,
+   "centroid": [
+    36.2499,
+    36.4375
+   ],
+   "esYaricapKm": 42.1,
+   "gn": {
+    "merkez": [
+     36.15722,
+     36.20655
+    ],
+    "merkezCentroidKm": 27,
+    "kaciklik": 0.642,
+    "yon": "güney",
+    "enUzakKm": 89.7,
+    "enUzakNokta": [
+     36.0617,
+     37.0097
+    ],
+    "sinirKm": 19.2
+   },
+   "wd": {
+    "merkez": [
+     36.16056,
+     36.2025
+    ],
+    "merkezCentroidKm": 27.3,
+    "kaciklik": 0.65,
+    "yon": "güney",
+    "enUzakKm": 90.2,
+    "enUzakNokta": [
+     36.0617,
+     37.0097
+    ],
+    "sinirKm": 18.8
+   }
+  },
+  {
+   "ad": "İstanbul",
+   "alanKm2": 4726,
+   "centroid": [
+    28.8987,
+    41.1539
+   ],
+   "esYaricapKm": 38.8,
+   "gn": {
+    "merkez": [
+     28.94966,
+     41.01384
+    ],
+    "merkezCentroidKm": 16.1,
+    "kaciklik": 0.416,
+    "yon": "güney",
+    "enUzakKm": 85.5,
+    "enUzakNokta": [
+     28.2031,
+     41.5402
+    ],
+    "sinirKm": 2
+   },
+   "wd": {
+    "merkez": [
+     28.96028,
+     41.01
+    ],
+    "merkezCentroidKm": 16.8,
+    "kaciklik": 0.433,
+    "yon": "güney",
+    "enUzakKm": 86.5,
+    "enUzakNokta": [
+     28.2031,
+     41.5402
+    ],
+    "sinirKm": 1.4
+   }
+  },
+  {
+   "ad": "Tekirdağ",
+   "alanKm2": 7010,
+   "centroid": [
+    27.4061,
+    41.0928
+   ],
+   "esYaricapKm": 47.2,
+   "gn": {
+    "merkez": [
+     27.51101,
+     40.9781
+    ],
+    "merkezCentroidKm": 15.5,
+    "kaciklik": 0.328,
+    "yon": "güneydoğu",
+    "enUzakKm": 78.6,
+    "enUzakNokta": [
+     28.1558,
+     41.4922
+    ],
+    "sinirKm": 0.5
+   },
+   "wd": {
+    "merkez": [
+     27.51667,
+     40.98333
+    ],
+    "merkezCentroidKm": 15.3,
+    "kaciklik": 0.324,
+    "yon": "güneydoğu",
+    "enUzakKm": 77.8,
+    "enUzakNokta": [
+     28.1558,
+     41.4922
+    ],
+    "sinirKm": 0.3
+   }
+  },
+  {
+   "ad": "Çanakkale",
+   "alanKm2": 9372,
+   "centroid": [
+    26.7578,
+    40.0411
+   ],
+   "esYaricapKm": 54.6,
+   "gn": {
+    "merkez": [
+     26.41271,
+     40.15552
+    ],
+    "merkezCentroidKm": 32,
+    "kaciklik": 0.586,
+    "yon": "kuzeybatı",
+    "enUzakKm": 100,
+    "enUzakNokta": [
+     27.5721,
+     40.3157
+    ],
+    "sinirKm": 2
+   },
+   "wd": {
+    "merkez": [
+     26.4,
+     40.15
+    ],
+    "merkezCentroidKm": 32.8,
+    "kaciklik": 0.6,
+    "yon": "batı",
+    "enUzakKm": 101.2,
+    "enUzakNokta": [
+     27.5721,
+     40.3157
+    ],
+    "sinirKm": 1.3
+   }
+  },
+  {
+   "ad": "Rize",
+   "alanKm2": 3741,
+   "centroid": [
+    40.8474,
+    40.9271
+   ],
+   "esYaricapKm": 34.5,
+   "gn": {
+    "merkez": [
+     40.52194,
+     41.02083
+    ],
+    "merkezCentroidKm": 29.2,
+    "kaciklik": 0.848,
+    "yon": "batı",
+    "enUzakKm": 72.7,
+    "enUzakNokta": [
+     41.3858,
+     41.0754
+    ],
+    "sinirKm": 2.5
+   },
+   "wd": {
+    "merkez": [
+     40.51991,
+     41.02482
+    ],
+    "merkezCentroidKm": 29.6,
+    "kaciklik": 0.857,
+    "yon": "batı",
+    "enUzakKm": 72.8,
+    "enUzakNokta": [
+     41.3858,
+     41.0754
+    ],
+    "sinirKm": 2
+   }
+  },
+  {
+   "ad": "Trabzon",
+   "alanKm2": 4829,
+   "centroid": [
+    39.8159,
+    40.7967
+   ],
+   "esYaricapKm": 39.2,
+   "gn": {
+    "merkez": [
+     39.72694,
+     41.005
+    ],
+    "merkezCentroidKm": 24.3,
+    "kaciklik": 0.621,
+    "yon": "kuzey",
+    "enUzakKm": 82.3,
+    "enUzakNokta": [
+     40.4895,
+     40.5421
+    ],
+    "sinirKm": 0.7
+   },
+   "wd": {
+    "merkez": [
+     39.7225,
+     41.005
+    ],
+    "merkezCentroidKm": 24.5,
+    "kaciklik": 0.624,
+    "yon": "kuzey",
+    "enUzakKm": 82.6,
+    "enUzakNokta": [
+     40.4895,
+     40.5421
+    ],
+    "sinirKm": 0.6
+   }
+  },
+  {
+   "ad": "Giresun",
+   "alanKm2": 6860,
+   "centroid": [
+    38.5956,
+    40.5784
+   ],
+   "esYaricapKm": 46.7,
+   "gn": {
+    "merkez": [
+     38.38741,
+     40.91698
+    ],
+    "merkezCentroidKm": 41.5,
+    "kaciklik": 0.889,
+    "yon": "kuzeybatı",
+    "enUzakKm": 104.7,
+    "enUzakNokta": [
+     38.9333,
+     40.0713
+    ],
+    "sinirKm": 0.7
+   },
+   "wd": {
+    "merkez": [
+     38.41667,
+     40.9
+    ],
+    "merkezCentroidKm": 38.8,
+    "kaciklik": 0.83,
+    "yon": "kuzeybatı",
+    "enUzakKm": 102,
+    "enUzakNokta": [
+     38.9333,
+     40.0713
+    ],
+    "sinirKm": 2.9
+   }
+  },
+  {
+   "ad": "Ordu",
+   "alanKm2": 5774,
+   "centroid": [
+    37.5304,
+    40.7947
+   ],
+   "esYaricapKm": 42.9,
+   "gn": {
+    "merkez": [
+     37.89047,
+     40.97782
+    ],
+    "merkezCentroidKm": 36.5,
+    "kaciklik": 0.851,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 101.9,
+    "enUzakNokta": [
+     36.699,
+     40.8068
+    ],
+    "sinirKm": 0.7
+   },
+   "wd": {
+    "merkez": [
+     37.88333,
+     40.98333
+    ],
+    "merkezCentroidKm": 36.3,
+    "kaciklik": 0.847,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 101.5,
+    "enUzakNokta": [
+     36.699,
+     40.8068
+    ],
+    "sinirKm": 0.7
+   }
+  },
+  {
+   "ad": "Samsun",
+   "alanKm2": 9506,
+   "centroid": [
+    36.0286,
+    41.212
+   ],
+   "esYaricapKm": 55,
+   "gn": {
+    "merkez": [
+     36.3361,
+     41.27976
+    ],
+    "merkezCentroidKm": 26.8,
+    "kaciklik": 0.487,
+    "yon": "doğu",
+    "enUzakKm": 121,
+    "enUzakNokta": [
+     34.888,
+     41.2698
+    ],
+    "sinirKm": 3.3
+   },
+   "wd": {
+    "merkez": [
+     36.33,
+     41.28667
+    ],
+    "merkezCentroidKm": 26.5,
+    "kaciklik": 0.482,
+    "yon": "doğu",
+    "enUzakKm": 120.5,
+    "enUzakNokta": [
+     34.888,
+     41.2698
+    ],
+    "sinirKm": 3.1
+   }
+  },
+  {
+   "ad": "Sinop",
+   "alanKm2": 6227,
+   "centroid": [
+    34.8771,
+    41.6313
+   ],
+   "esYaricapKm": 44.5,
+   "gn": {
+    "merkez": [
+     35.16253,
+     42.02683
+    ],
+    "merkezCentroidKm": 49.9,
+    "kaciklik": 1.122,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 98.1,
+    "enUzakNokta": [
+     34.472,
+     41.3108
+    ],
+    "sinirKm": 4.9
+   },
+   "wd": {
+    "merkez": [
+     35.15111,
+     42.02667
+    ],
+    "merkezCentroidKm": 49.5,
+    "kaciklik": 1.111,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 97.6,
+    "enUzakNokta": [
+     34.472,
+     41.3108
+    ],
+    "sinirKm": 3.9
+   }
+  },
+  {
+   "ad": "Kastamonu",
+   "alanKm2": 13038,
+   "centroid": [
+    33.677,
+    41.4872
+   ],
+   "esYaricapKm": 64.4,
+   "gn": {
+    "merkez": [
+     33.77528,
+     41.37805
+    ],
+    "merkezCentroidKm": 14.6,
+    "kaciklik": 0.227,
+    "yon": "güneydoğu",
+    "enUzakKm": 97.3,
+    "enUzakNokta": [
+     32.7986,
+     41.8597
+    ],
+    "sinirKm": 31.4
+   },
+   "wd": {
+    "merkez": [
+     33.78333,
+     41.38333
+    ],
+    "merkezCentroidKm": 14.6,
+    "kaciklik": 0.226,
+    "yon": "güneydoğu",
+    "enUzakKm": 97.5,
+    "enUzakNokta": [
+     32.7986,
+     41.8597
+    ],
+    "sinirKm": 32
+   }
+  },
+  {
+   "ad": "Bartın",
+   "alanKm2": 2187,
+   "centroid": [
+    32.5211,
+    41.606
+   ],
+   "esYaricapKm": 26.4,
+   "gn": {
+    "merkez": [
+     32.3375,
+     41.63583
+    ],
+    "merkezCentroidKm": 15.6,
+    "kaciklik": 0.592,
+    "yon": "batı",
+    "enUzakKm": 45.6,
+    "enUzakNokta": [
+     32.7986,
+     41.8597
+    ],
+    "sinirKm": 10.7
+   },
+   "wd": {
+    "merkez": [
+     32.3375,
+     41.63444
+    ],
+    "merkezCentroidKm": 15.6,
+    "kaciklik": 0.591,
+    "yon": "batı",
+    "enUzakKm": 45.7,
+    "enUzakNokta": [
+     32.7986,
+     41.8597
+    ],
+    "sinirKm": 10.8
+   }
+  },
+  {
+   "ad": "Zonguldak",
+   "alanKm2": 3208,
+   "centroid": [
+    31.8706,
+    41.272
+   ],
+   "esYaricapKm": 32,
+   "gn": {
+    "merkez": [
+     31.79305,
+     41.45139
+    ],
+    "merkezCentroidKm": 21,
+    "kaciklik": 0.656,
+    "yon": "kuzey",
+    "enUzakKm": 56.5,
+    "enUzakNokta": [
+     32.1494,
+     41.0192
+    ],
+    "sinirKm": 0.3
+   },
+   "wd": {
+    "merkez": [
+     31.78333,
+     41.45
+    ],
+    "merkezCentroidKm": 21.1,
+    "kaciklik": 0.66,
+    "yon": "kuzey",
+    "enUzakKm": 56.8,
+    "enUzakNokta": [
+     32.1494,
+     41.0192
+    ],
+    "sinirKm": 0.1
+   }
+  },
+  {
+   "ad": "Düzce",
+   "alanKm2": 2592,
+   "centroid": [
+    31.2633,
+    40.9142
+   ],
+   "esYaricapKm": 28.7,
+   "gn": {
+    "merkez": [
+     31.16389,
+     40.83889
+    ],
+    "merkezCentroidKm": 11.8,
+    "kaciklik": 0.412,
+    "yon": "güneybatı",
+    "enUzakKm": 57.9,
+    "enUzakNokta": [
+     31.7991,
+     41.0418
+    ],
+    "sinirKm": 16.7
+   },
+   "wd": {
+    "merkez": [
+     31.15833,
+     40.84167
+    ],
+    "merkezCentroidKm": 12,
+    "kaciklik": 0.416,
+    "yon": "güneybatı",
+    "enUzakKm": 58.2,
+    "enUzakNokta": [
+     31.7991,
+     41.0418
+    ],
+    "sinirKm": 16.9
+   }
+  },
+  {
+   "ad": "Sakarya",
+   "alanKm2": 4149,
+   "centroid": [
+    30.4976,
+    40.7289
+   ],
+   "esYaricapKm": 36.3,
+   "gn": {
+    "merkez": [
+     30.40333,
+     40.78056
+    ],
+    "merkezCentroidKm": 9.8,
+    "kaciklik": 0.27,
+    "yon": "kuzeybatı",
+    "enUzakKm": 57.3,
+    "enUzakNokta": [
+     30.9558,
+     41.0824
+    ],
+    "sinirKm": 13.1
+   },
+   "wd": {
+    "merkez": [
+     30.40256,
+     40.77625
+    ],
+    "merkezCentroidKm": 9.6,
+    "kaciklik": 0.264,
+    "yon": "kuzeybatı",
+    "enUzakKm": 57.6,
+    "enUzakNokta": [
+     30.9558,
+     41.0824
+    ],
+    "sinirKm": 13.2
+   }
+  },
+  {
+   "ad": "Kocaeli",
+   "alanKm2": 3939,
+   "centroid": [
+    29.9111,
+    40.8739
+   ],
+   "esYaricapKm": 35.4,
+   "gn": {
+    "merkez": [
+     29.92928,
+     40.76499
+    ],
+    "merkezCentroidKm": 12.2,
+    "kaciklik": 0.345,
+    "yon": "güney",
+    "enUzakKm": 61.6,
+    "enUzakNokta": [
+     30.4293,
+     41.1705
+    ],
+    "sinirKm": 0.8
+   },
+   "wd": {
+    "merkez": [
+     29.94978,
+     40.77188
+    ],
+    "merkezCentroidKm": 11.8,
+    "kaciklik": 0.333,
+    "yon": "güney",
+    "enUzakKm": 59.9,
+    "enUzakNokta": [
+     30.4293,
+     41.1705
+    ],
+    "sinirKm": 2.3
+   }
+  },
+  {
+   "ad": "Yalova",
+   "alanKm2": 697,
+   "centroid": [
+    29.1454,
+    40.5888
+   ],
+   "esYaricapKm": 14.9,
+   "gn": {
+    "merkez": [
+     29.27693,
+     40.65501
+    ],
+    "merkezCentroidKm": 13.3,
+    "kaciklik": 0.894,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 44.9,
+    "enUzakNokta": [
+     28.7741,
+     40.5228
+    ],
+    "sinirKm": 2.2
+   },
+   "wd": {
+    "merkez": [
+     29.275,
+     40.65556
+    ],
+    "merkezCentroidKm": 13.2,
+    "kaciklik": 0.887,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 44.8,
+    "enUzakNokta": [
+     28.7741,
+     40.5228
+    ],
+    "sinirKm": 2.1
+   }
+  },
+  {
+   "ad": "Bursa",
+   "alanKm2": 10866,
+   "centroid": [
+    29.0237,
+    40.1186
+   ],
+   "esYaricapKm": 58.8,
+   "gn": {
+    "merkez": [
+     29.06013,
+     40.19559
+    ],
+    "merkezCentroidKm": 9.1,
+    "kaciklik": 0.155,
+    "yon": "kuzey",
+    "enUzakKm": 84.7,
+    "enUzakNokta": [
+     29.9262,
+     40.5771
+    ],
+    "sinirKm": 20.5
+   },
+   "wd": {
+    "merkez": [
+     29.08054,
+     40.19133
+    ],
+    "merkezCentroidKm": 9.4,
+    "kaciklik": 0.16,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 84.1,
+    "enUzakNokta": [
+     28.0989,
+     40.2971
+    ],
+    "sinirKm": 21.7
+   }
+  },
+  {
+   "ad": "Balıkesir",
+   "alanKm2": 14451,
+   "centroid": [
+    27.8698,
+    39.6723
+   ],
+   "esYaricapKm": 67.8,
+   "gn": {
+    "merkez": [
+     27.88611,
+     39.64917
+    ],
+    "merkezCentroidKm": 2.9,
+    "kaciklik": 0.043,
+    "yon": "güneydoğu",
+    "enUzakKm": 117.2,
+    "enUzakNokta": [
+     26.6092,
+     39.2752
+    ],
+    "sinirKm": 33.6
+   },
+   "wd": {
+    "merkez": [
+     27.88417,
+     39.65111
+    ],
+    "merkezCentroidKm": 2.7,
+    "kaciklik": 0.039,
+    "yon": "güneydoğu",
+    "enUzakKm": 117.2,
+    "enUzakNokta": [
+     26.6092,
+     39.2752
+    ],
+    "sinirKm": 33.8
+   }
+  },
+  {
+   "ad": "İzmir",
+   "alanKm2": 12711,
+   "centroid": [
+    27.321,
+    38.4956
+   ],
+   "esYaricapKm": 63.6,
+   "gn": {
+    "merkez": [
+     27.13838,
+     38.41273
+    ],
+    "merkezCentroidKm": 18.4,
+    "kaciklik": 0.289,
+    "yon": "güneybatı",
+    "enUzakKm": 128.9,
+    "enUzakNokta": [
+     28.5622,
+     38.1062
+    ],
+    "sinirKm": 2.4
+   },
+   "wd": {
+    "merkez": [
+     27.13838,
+     38.41273
+    ],
+    "merkezCentroidKm": 18.4,
+    "kaciklik": 0.289,
+    "yon": "güneybatı",
+    "enUzakKm": 128.9,
+    "enUzakNokta": [
+     28.5622,
+     38.1062
+    ],
+    "sinirKm": 2.4
+   }
+  },
+  {
+   "ad": "Aydın",
+   "alanKm2": 7870,
+   "centroid": [
+    28.0089,
+    37.7485
+   ],
+   "esYaricapKm": 50.1,
+   "gn": {
+    "merkez": [
+     27.83963,
+     37.84501
+    ],
+    "merkezCentroidKm": 18.3,
+    "kaciklik": 0.366,
+    "yon": "kuzeybatı",
+    "enUzakKm": 94.4,
+    "enUzakNokta": [
+     28.8995,
+     37.7097
+    ],
+    "sinirKm": 13.7
+   },
+   "wd": {
+    "merkez": [
+     27.84528,
+     37.84806
+    ],
+    "merkezCentroidKm": 18.1,
+    "kaciklik": 0.362,
+    "yon": "kuzeybatı",
+    "enUzakKm": 93.9,
+    "enUzakNokta": [
+     28.8995,
+     37.7097
+    ],
+    "sinirKm": 13.4
+   }
+  },
+  {
+   "ad": "Muğla",
+   "alanKm2": 12918,
+   "centroid": [
+    28.4792,
+    37.0188
+   ],
+   "esYaricapKm": 64.1,
+   "gn": {
+    "merkez": [
+     28.3665,
+     37.21807
+    ],
+    "merkezCentroidKm": 24.3,
+    "kaciklik": 0.379,
+    "yon": "kuzeybatı",
+    "enUzakKm": 130.1,
+    "enUzakNokta": [
+     29.2612,
+     36.2936
+    ],
+    "sinirKm": 19.3
+   },
+   "wd": {
+    "merkez": [
+     28.36667,
+     37.21667
+    ],
+    "merkezCentroidKm": 24.2,
+    "kaciklik": 0.377,
+    "yon": "kuzeybatı",
+    "enUzakKm": 129.9,
+    "enUzakNokta": [
+     29.2612,
+     36.2936
+    ],
+    "sinirKm": 19.1
+   }
+  },
+  {
+   "ad": "Antalya",
+   "alanKm2": 20999,
+   "centroid": [
+    30.9298,
+    36.7974
+   ],
+   "esYaricapKm": 81.8,
+   "gn": {
+    "merkez": [
+     30.69556,
+     36.90812
+    ],
+    "merkezCentroidKm": 24.2,
+    "kaciklik": 0.296,
+    "yon": "kuzeybatı",
+    "enUzakKm": 190.6,
+    "enUzakNokta": [
+     32.5717,
+     36.094
+    ],
+    "sinirKm": 2
+   },
+   "wd": {
+    "merkez": [
+     30.69556,
+     36.90812
+    ],
+    "merkezCentroidKm": 24.2,
+    "kaciklik": 0.296,
+    "yon": "kuzeybatı",
+    "enUzakKm": 190.6,
+    "enUzakNokta": [
+     32.5717,
+     36.094
+    ],
+    "sinirKm": 2
+   }
+  },
+  {
+   "ad": "Mersin",
+   "alanKm2": 15338,
+   "centroid": [
+    33.8369,
+    36.6951
+   ],
+   "esYaricapKm": 69.9,
+   "gn": {
+    "merkez": [
+     34.63886,
+     36.81196
+    ],
+    "merkezCentroidKm": 72.6,
+    "kaciklik": 1.039,
+    "yon": "doğu",
+    "enUzakKm": 201.4,
+    "enUzakNokta": [
+     32.5717,
+     36.094
+    ],
+    "sinirKm": 2.7
+   },
+   "wd": {
+    "merkez": [
+     34.61667,
+     36.8
+    ],
+    "merkezCentroidKm": 70.4,
+    "kaciklik": 1.008,
+    "yon": "doğu",
+    "enUzakKm": 199,
+    "enUzakNokta": [
+     32.5717,
+     36.094
+    ],
+    "sinirKm": 2
+   }
+  },
+  {
+   "ad": "Adana",
+   "alanKm2": 15295,
+   "centroid": [
+    35.6115,
+    37.4328
+   ],
+   "esYaricapKm": 69.8,
+   "gn": {
+    "merkez": [
+     35.32531,
+     36.98615
+    ],
+    "merkezCentroidKm": 55.8,
+    "kaciklik": 0.799,
+    "yon": "güneybatı",
+    "enUzakKm": 188.9,
+    "enUzakNokta": [
+     36.4001,
+     38.4565
+    ],
+    "sinirKm": 21.7
+   },
+   "wd": {
+    "merkez": [
+     35.32529,
+     36.98636
+    ],
+    "merkezCentroidKm": 55.7,
+    "kaciklik": 0.799,
+    "yon": "güneybatı",
+    "enUzakKm": 188.8,
+    "enUzakNokta": [
+     36.4001,
+     38.4565
+    ],
+    "sinirKm": 21.7
+   }
+  },
+  {
+   "ad": "Bolu",
+   "alanKm2": 8619,
+   "centroid": [
+    31.6304,
+    40.6008
+   ],
+   "esYaricapKm": 52.4,
+   "gn": {
+    "merkez": [
+     31.60611,
+     40.73583
+    ],
+    "merkezCentroidKm": 15.2,
+    "kaciklik": 0.289,
+    "yon": "kuzey",
+    "enUzakKm": 96.8,
+    "enUzakNokta": [
+     30.7387,
+     40.1678
+    ],
+    "sinirKm": 14.8
+   },
+   "wd": {
+    "merkez": [
+     31.6,
+     40.73333
+    ],
+    "merkezCentroidKm": 15,
+    "kaciklik": 0.286,
+    "yon": "kuzey",
+    "enUzakKm": 96.3,
+    "enUzakNokta": [
+     30.7387,
+     40.1678
+    ],
+    "sinirKm": 14.4
+   }
+  },
+  {
+   "ad": "Ankara",
+   "alanKm2": 25636,
+   "centroid": [
+    32.618,
+    39.777
+   ],
+   "esYaricapKm": 90.3,
+   "gn": {
+    "merkez": [
+     32.85427,
+     39.91987
+    ],
+    "merkezCentroidKm": 25.7,
+    "kaciklik": 0.284,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 171.3,
+    "enUzakNokta": [
+     30.8635,
+     40.1428
+    ],
+    "sinirKm": 40.5
+   },
+   "wd": {
+    "merkez": [
+     32.83869,
+     39.93576
+    ],
+    "merkezCentroidKm": 25.8,
+    "kaciklik": 0.286,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 169.7,
+    "enUzakNokta": [
+     30.8635,
+     40.1428
+    ],
+    "sinirKm": 42.3
+   }
+  },
+  {
+   "ad": "Bilecik",
+   "alanKm2": 5222,
+   "centroid": [
+    30.1123,
+    40.0737
+   ],
+   "esYaricapKm": 40.8,
+   "gn": {
+    "merkez": [
+     29.97932,
+     40.14192
+    ],
+    "merkezCentroidKm": 13.6,
+    "kaciklik": 0.334,
+    "yon": "kuzeybatı",
+    "enUzakKm": 64.6,
+    "enUzakNokta": [
+     30.7387,
+     40.1678
+    ],
+    "sinirKm": 20.2
+   },
+   "wd": {
+    "merkez": [
+     29.97917,
+     40.14306
+    ],
+    "merkezCentroidKm": 13.7,
+    "kaciklik": 0.336,
+    "yon": "kuzeybatı",
+    "enUzakKm": 64.6,
+    "enUzakNokta": [
+     30.7387,
+     40.1678
+    ],
+    "sinirKm": 20.1
+   }
+  },
+  {
+   "ad": "Eskişehir",
+   "alanKm2": 13582,
+   "centroid": [
+    31.1001,
+    39.5996
+   ],
+   "esYaricapKm": 65.8,
+   "gn": {
+    "merkez": [
+     30.52056,
+     39.77667
+    ],
+    "merkezCentroidKm": 53.4,
+    "kaciklik": 0.811,
+    "yon": "batı",
+    "enUzakKm": 142,
+    "enUzakNokta": [
+     32.0428,
+     39.2751
+    ],
+    "sinirKm": 18.8
+   },
+   "wd": {
+    "merkez": [
+     30.52056,
+     39.77667
+    ],
+    "merkezCentroidKm": 53.4,
+    "kaciklik": 0.811,
+    "yon": "batı",
+    "enUzakKm": 142,
+    "enUzakNokta": [
+     32.0428,
+     39.2751
+    ],
+    "sinirKm": 18.8
+   }
+  },
+  {
+   "ad": "Çankırı",
+   "alanKm2": 7632,
+   "centroid": [
+    33.4369,
+    40.6913
+   ],
+   "esYaricapKm": 49.3,
+   "gn": {
+    "merkez": [
+     33.6153,
+     40.59995
+    ],
+    "merkezCentroidKm": 18.2,
+    "kaciklik": 0.368,
+    "yon": "güneydoğu",
+    "enUzakKm": 94.2,
+    "enUzakNokta": [
+     32.507,
+     40.7051
+    ],
+    "sinirKm": 27.5
+   },
+   "wd": {
+    "merkez": [
+     33.61667,
+     40.6
+    ],
+    "merkezCentroidKm": 18.3,
+    "kaciklik": 0.37,
+    "yon": "güneydoğu",
+    "enUzakKm": 94.3,
+    "enUzakNokta": [
+     32.507,
+     40.7051
+    ],
+    "sinirKm": 27.6
+   }
+  },
+  {
+   "ad": "Karabük",
+   "alanKm2": 3908,
+   "centroid": [
+    32.6399,
+    41.1891
+   ],
+   "esYaricapKm": 35.3,
+   "gn": {
+    "merkez": [
+     32.62768,
+     41.20488
+    ],
+    "merkezCentroidKm": 2,
+    "kaciklik": 0.058,
+    "yon": "kuzeybatı",
+    "enUzakKm": 51.2,
+    "enUzakNokta": [
+     33.0589,
+     41.5328
+    ],
+    "sinirKm": 18.9
+   },
+   "wd": {
+    "merkez": [
+     32.63333,
+     41.2
+    ],
+    "merkezCentroidKm": 1.3,
+    "kaciklik": 0.038,
+    "yon": "kuzeybatı",
+    "enUzakKm": 51.3,
+    "enUzakNokta": [
+     33.0589,
+     41.5328
+    ],
+    "sinirKm": 19.7
+   }
+  },
+  {
+   "ad": "Tokat",
+   "alanKm2": 9208,
+   "centroid": [
+    36.5932,
+    40.3736
+   ],
+   "esYaricapKm": 54.1,
+   "gn": {
+    "merkez": [
+     36.55444,
+     40.31389
+    ],
+    "merkezCentroidKm": 7.4,
+    "kaciklik": 0.137,
+    "yon": "güneybatı",
+    "enUzakKm": 93,
+    "enUzakNokta": [
+     37.6349,
+     40.4612
+    ],
+    "sinirKm": 20.4
+   },
+   "wd": {
+    "merkez": [
+     36.55417,
+     40.30972
+    ],
+    "merkezCentroidKm": 7.8,
+    "kaciklik": 0.145,
+    "yon": "güneybatı",
+    "enUzakKm": 93.1,
+    "enUzakNokta": [
+     37.6349,
+     40.4612
+    ],
+    "sinirKm": 20.1
+   }
+  },
+  {
+   "ad": "Sivas",
+   "alanKm2": 27846,
+   "centroid": [
+    37.3392,
+    39.5866
+   ],
+   "esYaricapKm": 94.1,
+   "gn": {
+    "merkez": [
+     37.01611,
+     39.74833
+    ],
+    "merkezCentroidKm": 33,
+    "kaciklik": 0.35,
+    "yon": "kuzeybatı",
+    "enUzakKm": 152.7,
+    "enUzakNokta": [
+     38.7615,
+     40.0549
+    ],
+    "sinirKm": 43.5
+   },
+   "wd": {
+    "merkez": [
+     37.01667,
+     39.75
+    ],
+    "merkezCentroidKm": 33,
+    "kaciklik": 0.351,
+    "yon": "kuzeybatı",
+    "enUzakKm": 152.7,
+    "enUzakNokta": [
+     38.7615,
+     40.0549
+    ],
+    "sinirKm": 43.4
+   }
+  },
+  {
+   "ad": "Çorum",
+   "alanKm2": 12482,
+   "centroid": [
+    34.6518,
+    40.5608
+   ],
+   "esYaricapKm": 63,
+   "gn": {
+    "merkez": [
+     34.95333,
+     40.54889
+    ],
+    "merkezCentroidKm": 25.5,
+    "kaciklik": 0.405,
+    "yon": "doğu",
+    "enUzakKm": 104.6,
+    "enUzakNokta": [
+     34.0525,
+     39.9076
+    ],
+    "sinirKm": 20.3
+   },
+   "wd": {
+    "merkez": [
+     34.95333,
+     40.54889
+    ],
+    "merkezCentroidKm": 25.5,
+    "kaciklik": 0.405,
+    "yon": "doğu",
+    "enUzakKm": 104.6,
+    "enUzakNokta": [
+     34.0525,
+     39.9076
+    ],
+    "sinirKm": 20.3
+   }
+  },
+  {
+   "ad": "Amasya",
+   "alanKm2": 6261,
+   "centroid": [
+    35.7242,
+    40.6963
+   ],
+   "esYaricapKm": 44.6,
+   "gn": {
+    "merkez": [
+     35.83306,
+     40.65333
+    ],
+    "merkezCentroidKm": 10.4,
+    "kaciklik": 0.232,
+    "yon": "güneydoğu",
+    "enUzakKm": 79,
+    "enUzakNokta": [
+     35.0893,
+     41.0869
+    ],
+    "sinirKm": 16.4
+   },
+   "wd": {
+    "merkez": [
+     35.8278,
+     40.67867
+    ],
+    "merkezCentroidKm": 9,
+    "kaciklik": 0.201,
+    "yon": "doğu",
+    "enUzakKm": 76.9,
+    "enUzakNokta": [
+     35.0893,
+     41.0869
+    ],
+    "sinirKm": 19.2
+   }
+  },
+  {
+   "ad": "Kütahya",
+   "alanKm2": 12085,
+   "centroid": [
+    29.5716,
+    39.2584
+   ],
+   "esYaricapKm": 62,
+   "gn": {
+    "merkez": [
+     29.98333,
+     39.42417
+    ],
+    "merkezCentroidKm": 39.9,
+    "kaciklik": 0.644,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 117.7,
+    "enUzakNokta": [
+     28.6595,
+     39.1566
+    ],
+    "sinirKm": 20.5
+   },
+   "wd": {
+    "merkez": [
+     29.98333,
+     39.42417
+    ],
+    "merkezCentroidKm": 39.9,
+    "kaciklik": 0.644,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 117.7,
+    "enUzakNokta": [
+     28.6595,
+     39.1566
+    ],
+    "sinirKm": 20.5
+   }
+  },
+  {
+   "ad": "Konya",
+   "alanKm2": 40106,
+   "centroid": [
+    32.6168,
+    38.0463
+   ],
+   "esYaricapKm": 113,
+   "gn": {
+    "merkez": [
+     32.48464,
+     37.87135
+    ],
+    "merkezCentroidKm": 22.6,
+    "kaciklik": 0.2,
+    "yon": "güneybatı",
+    "enUzakKm": 187.7,
+    "enUzakNokta": [
+     34.5122,
+     37.352
+    ],
+    "sinirKm": 65
+   },
+   "wd": {
+    "merkez": [
+     32.49214,
+     37.87277
+    ],
+    "merkezCentroidKm": 22.2,
+    "kaciklik": 0.196,
+    "yon": "güneybatı",
+    "enUzakKm": 187.1,
+    "enUzakNokta": [
+     34.5122,
+     37.352
+    ],
+    "sinirKm": 64.7
+   }
+  },
+  {
+   "ad": "Karaman",
+   "alanKm2": 8873,
+   "centroid": [
+    33.2277,
+    37.0815
+   ],
+   "esYaricapKm": 53.1,
+   "gn": {
+    "merkez": [
+     33.215,
+     37.18111
+    ],
+    "merkezCentroidKm": 11.1,
+    "kaciklik": 0.209,
+    "yon": "kuzey",
+    "enUzakKm": 96.7,
+    "enUzakNokta": [
+     32.6517,
+     36.438
+    ],
+    "sinirKm": 25.5
+   },
+   "wd": {
+    "merkez": [
+     33.21667,
+     37.18333
+    ],
+    "merkezCentroidKm": 11.4,
+    "kaciklik": 0.214,
+    "yon": "kuzey",
+    "enUzakKm": 96.9,
+    "enUzakNokta": [
+     32.6517,
+     36.438
+    ],
+    "sinirKm": 25.6
+   }
+  },
+  {
+   "ad": "Niğde",
+   "alanKm2": 6743,
+   "centroid": [
+    34.7082,
+    37.9277
+   ],
+   "esYaricapKm": 46.3,
+   "gn": {
+    "merkez": [
+     34.67935,
+     37.96583
+    ],
+    "merkezCentroidKm": 4.9,
+    "kaciklik": 0.107,
+    "yon": "kuzeybatı",
+    "enUzakKm": 69.8,
+    "enUzakNokta": [
+     34.5122,
+     37.352
+    ],
+    "sinirKm": 31.8
+   },
+   "wd": {
+    "merkez": [
+     34.67917,
+     37.96667
+    ],
+    "merkezCentroidKm": 5,
+    "kaciklik": 0.108,
+    "yon": "kuzeybatı",
+    "enUzakKm": 69.9,
+    "enUzakNokta": [
+     34.5122,
+     37.352
+    ],
+    "sinirKm": 31.9
+   }
+  },
+  {
+   "ad": "Kayseri",
+   "alanKm2": 17406,
+   "centroid": [
+    35.8382,
+    38.6485
+   ],
+   "esYaricapKm": 74.4,
+   "gn": {
+    "merkez": [
+     35.48528,
+     38.73222
+    ],
+    "merkezCentroidKm": 32,
+    "kaciklik": 0.43,
+    "yon": "batı",
+    "enUzakKm": 130.3,
+    "enUzakNokta": [
+     36.9364,
+     39.0442
+    ],
+    "sinirKm": 36.4
+   },
+   "wd": {
+    "merkez": [
+     35.4875,
+     38.7225
+    ],
+    "merkezCentroidKm": 31.5,
+    "kaciklik": 0.424,
+    "yon": "batı",
+    "enUzakKm": 130.4,
+    "enUzakNokta": [
+     36.8998,
+     39.1334
+    ],
+    "sinirKm": 36.5
+   }
+  },
+  {
+   "ad": "Isparta",
+   "alanKm2": 8658,
+   "centroid": [
+    30.9489,
+    37.9259
+   ],
+   "esYaricapKm": 52.5,
+   "gn": {
+    "merkez": [
+     30.55222,
+     37.76444
+    ],
+    "merkezCentroidKm": 39.2,
+    "kaciklik": 0.747,
+    "yon": "güneybatı",
+    "enUzakKm": 101.1,
+    "enUzakNokta": [
+     31.6207,
+     38.1047
+    ],
+    "sinirKm": 6.8
+   },
+   "wd": {
+    "merkez": [
+     30.55,
+     37.76667
+    ],
+    "merkezCentroidKm": 39.2,
+    "kaciklik": 0.748,
+    "yon": "güneybatı",
+    "enUzakKm": 101.1,
+    "enUzakNokta": [
+     31.6207,
+     38.1047
+    ],
+    "sinirKm": 6.8
+   }
+  },
+  {
+   "ad": "Manisa",
+   "alanKm2": 12945,
+   "centroid": [
+    28.1844,
+    38.7552
+   ],
+   "esYaricapKm": 64.2,
+   "gn": {
+    "merkez": [
+     27.42647,
+     38.61202
+    ],
+    "merkezCentroidKm": 67.7,
+    "kaciklik": 1.054,
+    "yon": "batı",
+    "enUzakKm": 140.7,
+    "enUzakNokta": [
+     28.9909,
+     38.948
+    ],
+    "sinirKm": 4.1
+   },
+   "wd": {
+    "merkez": [
+     27.42639,
+     38.61194
+    ],
+    "merkezCentroidKm": 67.7,
+    "kaciklik": 1.055,
+    "yon": "batı",
+    "enUzakKm": 140.7,
+    "enUzakNokta": [
+     28.9909,
+     38.948
+    ],
+    "sinirKm": 4.1
+   }
+  },
+  {
+   "ad": "Denizli",
+   "alanKm2": 11062,
+   "centroid": [
+    29.2658,
+    37.7456
+   ],
+   "esYaricapKm": 59.3,
+   "gn": {
+    "merkez": [
+     29.0875,
+     37.77417
+    ],
+    "merkezCentroidKm": 16,
+    "kaciklik": 0.27,
+    "yon": "batı",
+    "enUzakKm": 100.9,
+    "enUzakNokta": [
+     29.8916,
+     38.4248
+    ],
+    "sinirKm": 18
+   },
+   "wd": {
+    "merkez": [
+     29.09639,
+     37.78333
+    ],
+    "merkezCentroidKm": 15.5,
+    "kaciklik": 0.261,
+    "yon": "batı",
+    "enUzakKm": 99.6,
+    "enUzakNokta": [
+     29.8916,
+     38.4248
+    ],
+    "sinirKm": 19.1
+   }
+  },
+  {
+   "ad": "Burdur",
+   "alanKm2": 7256,
+   "centroid": [
+    30.0967,
+    37.4197
+   ],
+   "esYaricapKm": 48.1,
+   "gn": {
+    "merkez": [
+     30.29083,
+     37.72028
+    ],
+    "merkezCentroidKm": 37.5,
+    "kaciklik": 0.781,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 115.8,
+    "enUzakNokta": [
+     29.3967,
+     36.9597
+    ],
+    "sinirKm": 8.6
+   },
+   "wd": {
+    "merkez": [
+     30.28333,
+     37.71667
+    ],
+    "merkezCentroidKm": 36.9,
+    "kaciklik": 0.768,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 115,
+    "enUzakNokta": [
+     29.3967,
+     36.9597
+    ],
+    "sinirKm": 8.6
+   }
+  },
+  {
+   "ad": "Aksaray",
+   "alanKm2": 7630,
+   "centroid": [
+    33.8622,
+    38.3833
+   ],
+   "esYaricapKm": 49.3,
+   "gn": {
+    "merkez": [
+     34.02537,
+     38.37255
+    ],
+    "merkezCentroidKm": 14.3,
+    "kaciklik": 0.29,
+    "yon": "doğu",
+    "enUzakKm": 70.4,
+    "enUzakNokta": [
+     33.93,
+     39.0011
+    ],
+    "sinirKm": 31.2
+   },
+   "wd": {
+    "merkez": [
+     34.0297,
+     38.3686
+    ],
+    "merkezCentroidKm": 14.7,
+    "kaciklik": 0.298,
+    "yon": "doğu",
+    "enUzakKm": 70.9,
+    "enUzakNokta": [
+     33.93,
+     39.0011
+    ],
+    "sinirKm": 31
+   }
+  },
+  {
+   "ad": "Nevşehir",
+   "alanKm2": 5325,
+   "centroid": [
+    34.6894,
+    38.8078
+   ],
+   "esYaricapKm": 41.2,
+   "gn": {
+    "merkez": [
+     34.71222,
+     38.625
+    ],
+    "merkezCentroidKm": 20.4,
+    "kaciklik": 0.496,
+    "yon": "güney",
+    "enUzakKm": 86.2,
+    "enUzakNokta": [
+     34.7371,
+     39.4002
+    ],
+    "sinirKm": 26.7
+   },
+   "wd": {
+    "merkez": [
+     34.71222,
+     38.625
+    ],
+    "merkezCentroidKm": 20.4,
+    "kaciklik": 0.496,
+    "yon": "güney",
+    "enUzakKm": 86.2,
+    "enUzakNokta": [
+     34.7371,
+     39.4002
+    ],
+    "sinirKm": 26.7
+   }
+  },
+  {
+   "ad": "Yozgat",
+   "alanKm2": 13671,
+   "centroid": [
+    35.2546,
+    39.6715
+   ],
+   "esYaricapKm": 66,
+   "gn": {
+    "merkez": [
+     34.80444,
+     39.82
+    ],
+    "merkezCentroidKm": 41.9,
+    "kaciklik": 0.635,
+    "yon": "kuzeybatı",
+    "enUzakKm": 120.9,
+    "enUzakNokta": [
+     36.2131,
+     39.7244
+    ],
+    "sinirKm": 19.7
+   },
+   "wd": {
+    "merkez": [
+     34.80833,
+     39.82083
+    ],
+    "merkezCentroidKm": 41.6,
+    "kaciklik": 0.631,
+    "yon": "kuzeybatı",
+    "enUzakKm": 120.5,
+    "enUzakNokta": [
+     36.2131,
+     39.7244
+    ],
+    "sinirKm": 19.6
+   }
+  },
+  {
+   "ad": "Kırşehir",
+   "alanKm2": 6271,
+   "centroid": [
+    34.1452,
+    39.3292
+   ],
+   "esYaricapKm": 44.7,
+   "gn": {
+    "merkez": [
+     34.16389,
+     39.14583
+    ],
+    "merkezCentroidKm": 20.5,
+    "kaciklik": 0.458,
+    "yon": "güney",
+    "enUzakKm": 76,
+    "enUzakNokta": [
+     34.0734,
+     39.8258
+    ],
+    "sinirKm": 23.1
+   },
+   "wd": {
+    "merkez": [
+     34.16083,
+     39.145
+    ],
+    "merkezCentroidKm": 20.5,
+    "kaciklik": 0.46,
+    "yon": "güney",
+    "enUzakKm": 76.1,
+    "enUzakNokta": [
+     34.0734,
+     39.8258
+    ],
+    "sinirKm": 22.8
+   }
+  },
+  {
+   "ad": "Uşak",
+   "alanKm2": 4293,
+   "centroid": [
+    29.3666,
+    38.5408
+   ],
+   "esYaricapKm": 37,
+   "gn": {
+    "merkez": [
+     29.4058,
+     38.67351
+    ],
+    "merkezCentroidKm": 15.1,
+    "kaciklik": 0.41,
+    "yon": "kuzey",
+    "enUzakKm": 62.2,
+    "enUzakNokta": [
+     28.9309,
+     38.2551
+    ],
+    "sinirKm": 7.4
+   },
+   "wd": {
+    "merkez": [
+     29.4,
+     38.68333
+    ],
+    "merkezCentroidKm": 16.1,
+    "kaciklik": 0.436,
+    "yon": "kuzey",
+    "enUzakKm": 62.7,
+    "enUzakNokta": [
+     28.9309,
+     38.2551
+    ],
+    "sinirKm": 6.2
+   }
+  },
+  {
+   "ad": "Erzincan",
+   "alanKm2": 11327,
+   "centroid": [
+    39.3137,
+    39.6755
+   ],
+   "esYaricapKm": 60,
+   "gn": {
+    "merkez": [
+     39.49015,
+     39.73919
+    ],
+    "merkezCentroidKm": 16.7,
+    "kaciklik": 0.278,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 116.9,
+    "enUzakNokta": [
+     38.3618,
+     39.1503
+    ],
+    "sinirKm": 18.1
+   },
+   "wd": {
+    "merkez": [
+     39.49139,
+     39.74639
+    ],
+    "merkezCentroidKm": 17.1,
+    "kaciklik": 0.285,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 117.5,
+    "enUzakNokta": [
+     38.3618,
+     39.1503
+    ],
+    "sinirKm": 17.3
+   }
+  },
+  {
+   "ad": "Tunceli",
+   "alanKm2": 7869,
+   "centroid": [
+    39.4867,
+    39.2015
+   ],
+   "esYaricapKm": 50,
+   "gn": {
+    "merkez": [
+     39.54351,
+     39.09921
+    ],
+    "merkezCentroidKm": 12.4,
+    "kaciklik": 0.248,
+    "yon": "güneydoğu",
+    "enUzakKm": 100.3,
+    "enUzakNokta": [
+     40.5547,
+     39.549
+    ],
+    "sinirKm": 29.3
+   },
+   "wd": {
+    "merkez": [
+     39.54806,
+     39.10611
+    ],
+    "merkezCentroidKm": 11.9,
+    "kaciklik": 0.237,
+    "yon": "güneydoğu",
+    "enUzakKm": 99.6,
+    "enUzakNokta": [
+     40.5547,
+     39.549
+    ],
+    "sinirKm": 29
+   }
+  },
+  {
+   "ad": "Afyonkarahisar",
+   "alanKm2": 14886,
+   "centroid": [
+    30.6504,
+    38.6244
+   ],
+   "esYaricapKm": 68.8,
+   "gn": {
+    "merkez": [
+     30.54333,
+     38.75667
+    ],
+    "merkezCentroidKm": 17.4,
+    "kaciklik": 0.253,
+    "yon": "kuzeybatı",
+    "enUzakKm": 126.5,
+    "enUzakNokta": [
+     29.8456,
+     37.7593
+    ],
+    "sinirKm": 37.1
+   },
+   "wd": {
+    "merkez": [
+     30.53861,
+     38.75806
+    ],
+    "merkezCentroidKm": 17.7,
+    "kaciklik": 0.258,
+    "yon": "kuzeybatı",
+    "enUzakKm": 126.5,
+    "enUzakNokta": [
+     29.8456,
+     37.7593
+    ],
+    "sinirKm": 37.1
+   }
+  },
+  {
+   "ad": "Kırıkkale",
+   "alanKm2": 4568,
+   "centroid": [
+    33.6888,
+    39.8536
+   ],
+   "esYaricapKm": 38.1,
+   "gn": {
+    "merkez": [
+     33.50639,
+     39.84528
+    ],
+    "merkezCentroidKm": 15.6,
+    "kaciklik": 0.409,
+    "yon": "batı",
+    "enUzakKm": 64.3,
+    "enUzakNokta": [
+     33.5245,
+     39.2668
+    ],
+    "sinirKm": 15.3
+   },
+   "wd": {
+    "merkez": [
+     33.51389,
+     39.84167
+    ],
+    "merkezCentroidKm": 15,
+    "kaciklik": 0.393,
+    "yon": "batı",
+    "enUzakKm": 63.9,
+    "enUzakNokta": [
+     33.5245,
+     39.2668
+    ],
+    "sinirKm": 16
+   }
+  },
+  {
+   "ad": "Kahramanmaraş",
+   "alanKm2": 14364,
+   "centroid": [
+    36.984,
+    37.9235
+   ],
+   "esYaricapKm": 67.6,
+   "gn": {
+    "merkez": [
+     36.92641,
+     37.5847
+    ],
+    "merkezCentroidKm": 38,
+    "kaciklik": 0.562,
+    "yon": "güney",
+    "enUzakKm": 117.5,
+    "enUzakNokta": [
+     37.2844,
+     38.6036
+    ],
+    "sinirKm": 24.3
+   },
+   "wd": {
+    "merkez": [
+     36.94528,
+     37.5875
+    ],
+    "merkezCentroidKm": 37.5,
+    "kaciklik": 0.555,
+    "yon": "güney",
+    "enUzakKm": 116.8,
+    "enUzakNokta": [
+     37.2844,
+     38.6036
+    ],
+    "sinirKm": 24.9
+   }
+  },
+  {
+   "ad": "Muş",
+   "alanKm2": 7732,
+   "centroid": [
+    41.8465,
+    39.0189
+   ],
+   "esYaricapKm": 49.6,
+   "gn": {
+    "merkez": [
+     41.48482,
+     38.73163
+    ],
+    "merkezCentroidKm": 44.7,
+    "kaciklik": 0.902,
+    "yon": "güneybatı",
+    "enUzakKm": 117.5,
+    "enUzakNokta": [
+     42.4314,
+     39.4914
+    ],
+    "sinirKm": 16.1
+   },
+   "wd": {
+    "merkez": [
+     41.49111,
+     38.73333
+    ],
+    "merkezCentroidKm": 44.2,
+    "kaciklik": 0.891,
+    "yon": "güneybatı",
+    "enUzakKm": 117,
+    "enUzakNokta": [
+     42.4314,
+     39.4914
+    ],
+    "sinirKm": 16.7
+   }
+  },
+  {
+   "ad": "Erzurum",
+   "alanKm2": 23462,
+   "centroid": [
+    41.5461,
+    40.0508
+   ],
+   "esYaricapKm": 86.4,
+   "gn": {
+    "merkez": [
+     41.27694,
+     39.90861
+    ],
+    "merkezCentroidKm": 27.9,
+    "kaciklik": 0.322,
+    "yon": "güneybatı",
+    "enUzakKm": 141.3,
+    "enUzakNokta": [
+     42.2792,
+     40.9249
+    ],
+    "sinirKm": 49.4
+   },
+   "wd": {
+    "merkez": [
+     41.27556,
+     39.90972
+    ],
+    "merkezCentroidKm": 27.9,
+    "kaciklik": 0.323,
+    "yon": "güneybatı",
+    "enUzakKm": 141.3,
+    "enUzakNokta": [
+     42.2792,
+     40.9249
+    ],
+    "sinirKm": 49.4
+   }
+  },
+  {
+   "ad": "Malatya",
+   "alanKm2": 11966,
+   "centroid": [
+    38.1145,
+    38.5059
+   ],
+   "esYaricapKm": 61.7,
+   "gn": {
+    "merkez": [
+     38.31667,
+     38.35018
+    ],
+    "merkezCentroidKm": 24.7,
+    "kaciklik": 0.4,
+    "yon": "güneydoğu",
+    "enUzakKm": 95.7,
+    "enUzakNokta": [
+     37.5516,
+     38.9694
+    ],
+    "sinirKm": 18
+   },
+   "wd": {
+    "merkez": [
+     38.3094,
+     38.35062
+    ],
+    "merkezCentroidKm": 24.2,
+    "kaciklik": 0.392,
+    "yon": "güneydoğu",
+    "enUzakKm": 95.2,
+    "enUzakNokta": [
+     37.5516,
+     38.9694
+    ],
+    "sinirKm": 18.4
+   }
+  },
+  {
+   "ad": "Elazığ",
+   "alanKm2": 9169,
+   "centroid": [
+    39.4381,
+    38.6858
+   ],
+   "esYaricapKm": 54,
+   "gn": {
+    "merkez": [
+     39.22321,
+     38.67431
+    ],
+    "merkezCentroidKm": 18.7,
+    "kaciklik": 0.346,
+    "yon": "batı",
+    "enUzakKm": 116.2,
+    "enUzakNokta": [
+     40.3612,
+     39.2294
+    ],
+    "sinirKm": 18.4
+   },
+   "wd": {
+    "merkez": [
+     39.21667,
+     38.66667
+    ],
+    "merkezCentroidKm": 19.3,
+    "kaciklik": 0.358,
+    "yon": "batı",
+    "enUzakKm": 117.1,
+    "enUzakNokta": [
+     40.3612,
+     39.2294
+    ],
+    "sinirKm": 19.4
+   }
+  },
+  {
+   "ad": "Bitlis",
+   "alanKm2": 9070,
+   "centroid": [
+    42.3943,
+    38.5378
+   ],
+   "esYaricapKm": 53.7,
+   "gn": {
+    "merkez": [
+     42.10784,
+     38.40115
+    ],
+    "merkezCentroidKm": 29.2,
+    "kaciklik": 0.544,
+    "yon": "güneybatı",
+    "enUzakKm": 108.3,
+    "enUzakNokta": [
+     42.972,
+     39.104
+    ],
+    "sinirKm": 19.7
+   },
+   "wd": {
+    "merkez": [
+     42.11667,
+     38.4
+    ],
+    "merkezCentroidKm": 28.6,
+    "kaciklik": 0.533,
+    "yon": "güneybatı",
+    "enUzakKm": 107.8,
+    "enUzakNokta": [
+     42.972,
+     39.104
+    ],
+    "sinirKm": 19.7
+   }
+  },
+  {
+   "ad": "Bingöl",
+   "alanKm2": 8412,
+   "centroid": [
+    40.7039,
+    39.0677
+   ],
+   "esYaricapKm": 51.7,
+   "gn": {
+    "merkez": [
+     40.49389,
+     38.88472
+    ],
+    "merkezCentroidKm": 27.3,
+    "kaciklik": 0.527,
+    "yon": "güneybatı",
+    "enUzakKm": 83.9,
+    "enUzakNokta": [
+     41.1183,
+     39.4638
+    ],
+    "sinirKm": 11.7
+   }
+  },
+  {
+   "ad": "Osmaniye",
+   "alanKm2": 2886,
+   "centroid": [
+    36.278,
+    37.2663
+   ],
+   "esYaricapKm": 30.3,
+   "gn": {
+    "merkez": [
+     36.24778,
+     37.07417
+    ],
+    "merkezCentroidKm": 21.5,
+    "kaciklik": 0.71,
+    "yon": "güney",
+    "enUzakKm": 66.7,
+    "enUzakNokta": [
+     36.1101,
+     37.6643
+    ],
+    "sinirKm": 9.6
+   },
+   "wd": {
+    "merkez": [
+     36.25,
+     37.075
+    ],
+    "merkezCentroidKm": 21.4,
+    "kaciklik": 0.706,
+    "yon": "güney",
+    "enUzakKm": 66.7,
+    "enUzakNokta": [
+     36.1101,
+     37.6643
+    ],
+    "sinirKm": 9.7
+   }
+  },
+  {
+   "ad": "Adıyaman",
+   "alanKm2": 7105,
+   "centroid": [
+    38.3446,
+    37.8011
+   ],
+   "esYaricapKm": 47.6,
+   "gn": {
+    "merkez": [
+     38.27629,
+     37.76441
+    ],
+    "merkezCentroidKm": 7.3,
+    "kaciklik": 0.153,
+    "yon": "güneybatı",
+    "enUzakKm": 96.2,
+    "enUzakNokta": [
+     39.2564,
+     38.1531
+    ],
+    "sinirKm": 21.7
+   },
+   "wd": {
+    "merkez": [
+     38.27714,
+     37.76339
+    ],
+    "merkezCentroidKm": 7.3,
+    "kaciklik": 0.153,
+    "yon": "güneybatı",
+    "enUzakKm": 96.2,
+    "enUzakNokta": [
+     39.2564,
+     38.1531
+    ],
+    "sinirKm": 21.8
+   }
+  },
+  {
+   "ad": "Diyarbakır",
+   "alanKm2": 14978,
+   "centroid": [
+    40.3349,
+    38.1293
+   ],
+   "esYaricapKm": 69,
+   "gn": {
+    "merkez": [
+     40.21721,
+     37.91363
+    ],
+    "merkezCentroidKm": 26.1,
+    "kaciklik": 0.378,
+    "yon": "güneybatı",
+    "enUzakKm": 129.2,
+    "enUzakNokta": [
+     41.2596,
+     38.7392
+    ],
+    "sinirKm": 33.5
+   },
+   "wd": {
+    "merkez": [
+     40.23667,
+     37.91083
+    ],
+    "merkezCentroidKm": 25.8,
+    "kaciklik": 0.373,
+    "yon": "güney",
+    "enUzakKm": 128.2,
+    "enUzakNokta": [
+     41.2596,
+     38.7392
+    ],
+    "sinirKm": 32.2
+   }
+  },
+  {
+   "ad": "Batman",
+   "alanKm2": 4164,
+   "centroid": [
+    41.4071,
+    38.0052
+   ],
+   "esYaricapKm": 36.4,
+   "gn": {
+    "merkez": [
+     41.13221,
+     37.88738
+    ],
+    "merkezCentroidKm": 27.4,
+    "kaciklik": 0.754,
+    "yon": "güneybatı",
+    "enUzakKm": 82.9,
+    "enUzakNokta": [
+     41.6161,
+     38.5288
+    ],
+    "sinirKm": 6
+   },
+   "wd": {
+    "merkez": [
+     41.13333,
+     37.88333
+    ],
+    "merkezCentroidKm": 27.6,
+    "kaciklik": 0.757,
+    "yon": "güneybatı",
+    "enUzakKm": 83.2,
+    "enUzakNokta": [
+     41.6161,
+     38.5288
+    ],
+    "sinirKm": 6.3
+   }
+  },
+  {
+   "ad": "Siirt",
+   "alanKm2": 6178,
+   "centroid": [
+    42.2606,
+    37.9168
+   ],
+   "esYaricapKm": 44.3,
+   "gn": {
+    "merkez": [
+     41.94134,
+     37.9293
+    ],
+    "merkezCentroidKm": 28,
+    "kaciklik": 0.632,
+    "yon": "batı",
+    "enUzakKm": 97.5,
+    "enUzakNokta": [
+     43.0234,
+     37.7316
+    ],
+    "sinirKm": 24
+   },
+   "wd": {
+    "merkez": [
+     41.94583,
+     37.84167
+    ],
+    "merkezCentroidKm": 28.9,
+    "kaciklik": 0.651,
+    "yon": "batı",
+    "enUzakKm": 99.9,
+    "enUzakNokta": [
+     43.0163,
+     38.1518
+    ],
+    "sinirKm": 16.5
+   }
+  },
+  {
+   "ad": "Bayburt",
+   "alanKm2": 3585,
+   "centroid": [
+    40.2239,
+    40.2838
+   ],
+   "esYaricapKm": 33.8,
+   "gn": {
+    "merkez": [
+     40.22289,
+     40.25631
+    ],
+    "merkezCentroidKm": 3.1,
+    "kaciklik": 0.091,
+    "yon": "güney",
+    "enUzakKm": 48.8,
+    "enUzakNokta": [
+     40.7973,
+     40.2323
+    ],
+    "sinirKm": 21.7
+   },
+   "wd": {
+    "merkez": [
+     40.226,
+     40.25464
+    ],
+    "merkezCentroidKm": 3.2,
+    "kaciklik": 0.096,
+    "yon": "güney",
+    "enUzakKm": 48.6,
+    "enUzakNokta": [
+     40.7973,
+     40.2323
+    ],
+    "sinirKm": 21.5
+   }
+  },
+  {
+   "ad": "Gümüşhane",
+   "alanKm2": 6227,
+   "centroid": [
+    39.3755,
+    40.3172
+   ],
+   "esYaricapKm": 44.5,
+   "gn": {
+    "merkez": [
+     39.47176,
+     40.46001
+    ],
+    "merkezCentroidKm": 17.9,
+    "kaciklik": 0.401,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 64.3,
+    "enUzakNokta": [
+     39.7878,
+     39.9348
+    ],
+    "sinirKm": 16.5
+   },
+   "wd": {
+    "merkez": [
+     39.47778,
+     40.45972
+    ],
+    "merkezCentroidKm": 18.1,
+    "kaciklik": 0.406,
+    "yon": "kuzeydoğu",
+    "enUzakKm": 64,
+    "enUzakNokta": [
+     39.7878,
+     39.9348
+    ],
+    "sinirKm": 16.3
+   }
+  }
+ ]
+}
