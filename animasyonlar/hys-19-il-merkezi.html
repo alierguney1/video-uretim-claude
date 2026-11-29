@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İl merkezi nerede</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=IBM+Plex+Mono:wght@500&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b141b; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-19-il-merkezi/voice.wav" preload="auto"></audio>
+<script src="../lib/ikonlar.js"></script>
+<script src="../lib/ikon-seti.js"></script>
+<script src="../lib/iller.js"></script>
+<script src="../lib/ikon-katmani.js"></script>
+<script src="../veri/hys-19/merkez.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 19 — "Senin il merkezin, ilinin neresinde?"
+// Brif: hys-19-il-merkezi.brief.md. Veri: tools/hys-19-merkez.mjs → veri/hys-19/merkez.js
+// (Natural Earth 1:10m il sınırı, alan ağırlık merkezi; il merkezi GeoNames, Wikidata ile karşılaştırıldı).
+
+/*VO:BEGIN*/ const VO = {"duration":53.0,"lines":[{"id":"l1","start":0.15,"end":4.564,"text":"Senin il merkezin, ilinin neresinde? Ortasında mı, köşesinde mi?"},{"id":"l2","start":4.784,"end":10.094,"text":"İlini kartondan kessen, parmak ucunda dengede durduğu nokta: ilin tam ortası."},{"id":"l3","start":10.314,"end":13.969,"text":"Şimdi 81 ilin merkezini bu noktaya bağladım."},{"id":"l4","start":14.689,"end":18.827,"text":"En tam isabet: Karabük. Merkez, ortaya sadece 2 kilometre."},{"id":"l5","start":19.047,"end":22.978,"text":"Balıkesir kocaman, ama merkezi yine ortada: 3 kilometre."},{"id":"l6","start":23.198,"end":26.578,"text":"Peki en kenardaki hangisi? Mersin mi? Antalya mı?"},{"id":"l7","start":27.148,"end":31.423,"text":"Hayır. Edirne. İl merkezi, ilin kuzey ucunda, sınırın dibinde."},{"id":"l8","start":31.643,"end":34.747,"text":"Sinop da öyle: şehir, yarımadanın tam ucunda."},{"id":"l9","start":34.967,"end":39.863,"text":"Kilometre rekoru Mersin'de: merkez, ortadan 73 kilometre uzakta."},{"id":"l10","start":40.283,"end":45.801,"text":"Ve tuhaf detay: Mersin'in de Antalya'nın da merkezine en uzak nokta, aynı nokta."},{"id":"l11","start":46.021,"end":49.4,"text":"Seninki ortadan kaç kilometre kaçık? Durdur, bul."}]}; /*VO:END*/
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab, label, pin, statPill } = HYS;
+
+// ── veri ──
+const IM = IL_MERKEZ, BY = Object.fromEntries(IM.iller.map(i => [i.ad, i]));
+const G = ad => BY[ad].gn;                                    // GeoNames merkezi (Wikidata ile ±1 km aynı sıra)
+const KAR = BY['Karabük'], BAL = BY['Balıkesir'], EDI = BY['Edirne'], SIN = BY['Sinop'], MER = BY['Mersin'], ANT = BY['Antalya'], KON = BY['Konya'];
+const KM = i => Math.round(i.gn.merkezCentroidKm);
+const UZAK = MER.gn.enUzakNokta;                              // Mersin ve Antalya için aynı köşe (hesaptan)
+const AYNI = UZAK[0] === ANT.gn.enUzakNokta[0] && UZAK[1] === ANT.gn.enUzakNokta[1];
+const TOP5 = [...IM.iller].map(i => i.gn.kaciklik).sort((a, b) => b - a)[4];
+const ALFA = [...IM.iller].sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+const KISA = { kuzey: 'K', kuzeydoğu: 'KD', doğu: 'D', güneydoğu: 'GD', güney: 'G', güneybatı: 'GB', batı: 'B', kuzeybatı: 'KB' };
+const wt = (i, sub, off = 0) => { const l = VO.lines[i], k = Math.max(0, l.text.indexOf(sub)) / l.text.length; return l.start + (l.end - l.start) * k + off; };
+const mid = i => [(i.centroid[0] + i.gn.merkez[0]) / 2, (i.centroid[1] + i.gn.merkez[1]) / 2];
+
+let T, FEATS = [], FBY = {}, MESH = null, TR = null;
+
+// orta işareti: artı + halka (kartonun denge noktası)
+function orta(p, a, r = 14) {
+  if (!p || a <= .001) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = C.ocean; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 2 * Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p[0] - r - 8, p[1]); ctx.lineTo(p[0] + r + 8, p[1]); ctx.moveTo(p[0], p[1] - r - 8); ctx.lineTo(p[0], p[1] + r + 8); ctx.stroke();
+  ctx.restore();
+}
+// orta → merkez çizgisi (k: büyüme)
+function bag(pr, i, a, k = 1, w = 6) {
+  if (a <= .001 || k <= 0) return;
+  const c = pr(i.centroid), m = pr(i.gn.merkez); if (!c || !m) return;
+  const e = ease.outCubic(clamp(k)), x = lerp(c[0], m[0], e), y = lerp(c[1], m[1], e);
+  ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.strokeStyle = C.ocean; ctx.lineWidth = w + 5; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(x, y); ctx.stroke();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = w; ctx.stroke(); ctx.restore();
+}
+
+// ── durdur-bul: 81 il, alfabetik, km + yön ──
+function table(t, a) {
+  if (a <= .001) return;
+  const cols = 3, rows = 27, x0 = SAFE.x0 - 26, colW = (SAFE.x1 - SAFE.x0 + 52) / cols, y0 = 600, rowH = 32.5;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.bg; ctx.fillRect(0, 470, W, H - 470); ctx.restore();
+  const push = 1 + .03 * ease.inOutCubic(prog(t, T.tab + .8, T.loop));
+  ctx.save(); ctx.translate(W / 2, 1000); ctx.scale(push, push); ctx.translate(-W / 2, -1000);
+  const uc = new Set([KAR.ad, BAL.ad, EDI.ad, SIN.ad, MER.ad]);
+  ALFA.forEach((i, n) => {
+    const c = Math.floor(n / rows), r = n % rows, x = x0 + c * colW, y = y0 + r * rowH;
+    const al = a * prog(t, T.tab + .05 + n * .007, T.tab + .25 + n * .007);
+    if (al <= .001) return;
+    const hot = uc.has(i.ad), big = i.gn.kaciklik >= .75;
+    if (hot) { ctx.save(); ctx.globalAlpha = al * .16; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.roundRect(x - 4, y - 25, colW - 6, 33, 7); ctx.fill(); ctx.restore(); }
+    textTab(String(KM(i)).padStart(2, ' ') + ' km ' + KISA[i.gn.yon].padEnd(2, ' '), x + colW - 12, y, 20, { alpha: al, color: hot || big ? C.accent : C.text, align: 'right' });
+    let size = 21; ctx.font = `600 ${size}px ${SANS}`; const room = colW - 12 - 118, need = ctx.measureText(i.ad).width;
+    if (need > room) size = Math.max(14, size * room / need);
+    text(i.ad, x + 4, y, size, { weight: hot ? 800 : 600, color: hot ? C.accent : C.text, alpha: al });
+  });
+  ctx.restore();
+  text('merkez → ilin ortası (alan ağırlık merkezi), kuşuçuşu · yön: merkez ortanın neresinde', SAFE.x0 - 20, y0 + rows * rowH + 8, 20, { weight: 600, color: C.mute, alpha: a, maxW: SAFE.x1 - SAFE.x0 + 40 });
+  text('İl sınırı: Natural Earth 1:10m · il merkezi: GeoNames (Wikidata ile aynı sıra) · ±2 km', SAFE.x0 - 20, y0 + rows * rowH + 38, 18, { weight: 600, color: C.mute, alpha: a * .85, maxW: SAFE.x1 - SAFE.x0 + 40 });
+}
+
+HYS.run({
+  vo: VO, cover: 1.0, flat: true, seed: 19, captionStyle: 'kinetic', captionSkip: [10],
+  init() {
+    FEATS = IKON.ilSekilleri();
+    FEATS.forEach(f => { FBY[f.properties.ad] = f; });
+    MESH = topojson.mesh(ILLER.topo, ILLER.topo.objects.iller, (a, b) => a !== b);
+    TR = topojson.merge(ILLER.topo, ILLER.topo.objects.iller.geometries);
+  },
+  times(L, at, DUR) {
+    T = {
+      s2: at(1) - .1, kar0: wt(1, 'parmak', -.1), orta: wt(1, 'ilin tam', -.1),
+      s3: at(2) - .1, bag0: wt(2, 'bağladım', -.3),
+      s4: at(3) - .1, kar: wt(3, 'Karabük', -.15), k2: wt(3, '2', -.15),
+      s5: at(4) - .1, b3: wt(4, '3', -.15),
+      s6: at(5) - .1, mq: wt(5, 'Mersin', -.1), aq: wt(5, 'Antalya', -.1),
+      s7: at(6) - .25, edi: wt(6, 'Edirne', -.15), uc: wt(6, 'kuzey', -.15),
+      s8: at(7) - .1, sin: wt(7, 'yarımada', -.15),
+      s9: at(8) - .1, m73: wt(8, '73', -.15),
+      s10: at(9) - .25, ayni: wt(9, 'aynı', -.15),
+      tab: at(10) - .1, loop: DUR - .8, DUR,
+    };
+    return T;
+  },
+  scenes: (T, at, DUR) => [
+    { name: 'kanca: merkezin nerede?', start: 0, end: T.s2 }, { name: 'karton: denge noktası', start: T.s2, end: T.s3 },
+    { name: '81 bağ', start: T.s3, end: T.s4 }, { name: 'Karabük 2 km', start: T.s4, end: T.s5 },
+    { name: 'Balıkesir 3 km', start: T.s5, end: T.s6 }, { name: 'tahmin: Mersin? Antalya?', start: T.s6, end: T.s7 },
+    { name: 'EDİRNE', start: T.s7, end: T.s8 }, { name: 'Sinop', start: T.s8, end: T.s9 },
+    { name: 'Mersin 73 km', start: T.s9, end: T.s10 }, { name: 'aynı nokta', start: T.s10, end: T.tab },
+    { name: 'durdur-bul', start: T.tab, end: T.loop }, { name: 'döngü', start: T.loop, end: DUR },
+  ],
+  keys: (T, at, DUR) => {
+    const K = (t, i, k) => [t, mid(i)[0], mid(i)[1], k];
+    return [
+      [0, 35.7, 38.9, 16.7], [T.s2 - .2, 35.7, 38.95, 16.3],
+      [T.s2 + .9, KON.centroid[0], KON.centroid[1], 44], [T.s3 - .2, KON.centroid[0], KON.centroid[1], 46],
+      [T.s3 + .8, 35.7, 38.9, 17.0], [T.s4 - .1, 35.7, 38.9, 17.4],
+      K(T.s4 + 1.0, KAR, 150), K(T.s5 - .2, KAR, 156),
+      K(T.s5 + 1.0, BAL, 72), K(T.s6 - .2, BAL, 75),
+      [T.s6 + .9, 33.3, 37.6, 30], [T.s7 - .1, 33.3, 37.6, 31],
+      [T.s7 + 1.0, 26.58, 41.25, 118], [T.s8 - .2, 26.58, 41.25, 124],
+      K(T.s8 + 1.0, SIN, 120), K(T.s9 - .2, SIN, 125),
+      K(T.s9 + 1.0, MER, 62), K(T.s10 - .1, MER, 64),
+      [T.s10 + 1.0, 32.6, 36.75, 44], [T.tab, 32.6, 36.75, 46],
+      [T.tab + 1.0, 35.7, 38.9, 16.7], [DUR, 35.7, 38.9, 16.7],
+    ];
+  },
+  beats: (T, at, DUR) => [
+    { t: .3, ac: 'A', soru: 'Benim il merkezim ilimin neresinde? Ortası nerede?' },
+    { t: .6, odul: '81 il merkezi pini' },
+    { t: T.s2 + .3, odul: 'Konya kartonu kalkıyor' }, { t: T.orta, odul: 'denge noktası: ilin ortası' },
+    { t: T.s3 + .2, ac: 'B', soru: 'En ortada / en kenarda hangi il?' },
+    { t: T.bag0 + .4, odul: '81 bağ çizgisi birden uzanır' },
+    { t: T.kar + .3, odul: 'Karabük' }, { t: T.k2 + .3, odul: '2 km' },
+    { t: T.b3 + .3, odul: 'Balıkesir 3 km' },
+    { t: T.s6 + .2, ac: 'C', soru: 'En kenardaki: Mersin mi, Antalya mı?' },
+    { t: T.mq + .2, odul: 'Mersin bağı' }, { t: T.aq + .2, odul: 'Antalya bağı' },
+    { t: T.edi + .3, kapa: 'C' }, { t: T.edi + .3, kapa: 'B' }, { t: T.edi + .3, odul: 'EDİRNE (ters köşe)' },
+    { t: T.uc + .3, odul: 'kuzey ucu, 53 km' },
+    { t: T.sin + .3, odul: 'Sinop yarımadanın ucu' },
+    { t: T.s9 + .3, ac: 'D', soru: 'Kilometre rekoru? Mersin neden?' },
+    { t: T.s9 + 1.0, odul: 'Mersin bağı uzar' },
+    { t: T.m73 + .3, kapa: 'D' }, { t: T.m73 + .3, odul: 'Mersin 73 km' },
+    { t: T.s10 + .3, ac: 'E', soru: 'Tuhaf detay ne?' },
+    { t: T.s10 + 1.3, odul: 'iki kesik çizgi, km' },
+    { t: T.ayni + .3, kapa: 'E' }, { t: T.ayni + .3, odul: 'iki ilin en uzak noktası aynı' },
+    { t: T.tab + 1.0, odul: '81 il tablosu' }, { t: T.tab + 3.5, odul: 'uç iller turuncu (göz gezdirme)' },
+    { t: T.loop, kapa: 'A' }, { t: T.loop + .2, odul: 'döngü: 81 pin' },
+  ],
+  draw(t, g) {
+    const { pr, path, DUR } = g;
+    const tabA = win(t, T.tab, T.loop + .15, .3), mapA = 1 - tabA;
+    if (mapA <= .001) return;
+    // odak ili (diğerleri soluk)
+    const odak = [
+      [KON.ad, win(t, T.s2 + .2, T.s3 + .3, .4)], [KAR.ad, win(t, T.s4 + .3, T.s5 + .3, .4)], [BAL.ad, win(t, T.s5 + .3, T.s6 + .3, .4)],
+      [EDI.ad, win(t, T.s7 + .3, T.s8 + .3, .4)], [SIN.ad, win(t, T.s8 + .3, T.s9 + .3, .4)], [MER.ad, win(t, T.s9 + .3, T.tab, .4)], [ANT.ad, win(t, T.s10 + .2, T.tab, .4)],
+    ];
+    const dim = Math.max(...odak.map(o => o[1]));
+    ctx.save(); ctx.globalAlpha = mapA; ctx.fillStyle = C.land; ctx.beginPath(); path(TR); ctx.fill();
+    if (dim > .001) { ctx.globalAlpha = mapA * dim * .5; ctx.fillStyle = C.bg; ctx.beginPath(); path(TR); ctx.fill(); }
+    ctx.restore();
+    // karton: Konya kalkar, denge noktasında sallanır
+    const kA = odak[0][1];
+    for (const [ad, a] of odak.slice(1)) if (a > .001) { ctx.save(); ctx.globalAlpha = mapA * a; ctx.fillStyle = C.land; ctx.beginPath(); path(FBY[ad]); ctx.fill(); ctx.restore(); }
+    if (kA > .001) {
+      const c = pr(KON.centroid), lift = ease.outCubic(prog(t, T.s2 + .2, T.kar0 + .2));
+      const wob = Math.sin((t - T.kar0) * 5.2) * Math.exp(-Math.max(0, t - T.kar0) * .9) * .09 * prog(t, T.kar0, T.kar0 + .2);
+      ctx.save(); ctx.globalAlpha = mapA * kA;
+      const ny = c[1] + 10;
+      ctx.strokeStyle = C.text; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(c[0], ny + 260 * lift); ctx.lineTo(c[0], ny); ctx.stroke();      // iğne / parmak
+      ctx.fillStyle = C.text; ctx.beginPath(); ctx.arc(c[0], ny + 270 * lift, Math.max(0, 22 * lift), 0, 2 * Math.PI); ctx.fill();
+      ctx.translate(c[0], c[1] - 30 * lift); ctx.rotate(wob); ctx.scale(1, 1 - .25 * lift); ctx.translate(-c[0], -c[1]);
+      ctx.fillStyle = C.land; ctx.strokeStyle = C.ocean; ctx.lineWidth = 3; ctx.beginPath(); path(FBY[KON.ad]); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.translate(0, -30 * lift); orta(c, mapA * kA * prog(t, T.orta, T.orta + .3)); ctx.restore();
+    }
+    // sınırlar
+    ctx.save(); ctx.globalAlpha = mapA * (1 - kA * .7); ctx.strokeStyle = 'rgba(15,28,38,.5)'; ctx.lineWidth = 1.3; ctx.beginPath(); path(MESH); ctx.stroke();
+    ctx.strokeStyle = 'rgba(15,28,38,.9)'; ctx.lineWidth = 2.4; ctx.beginPath(); path(TR); ctx.stroke(); ctx.restore();
+
+    // kanca + döngü: 81 il merkezi pini
+    const loopK = prog(t, T.loop, DUR - .15);
+    const pinA = Math.max(1 - prog(t, T.s2, T.s2 + .4), loopK) * mapA;
+    if (pinA > .001) IM.iller.forEach((i, n) => { const p = pr(i.gn.merkez); const pp = IKON.pop(t, .05 + (i.gn.merkez[0] - 26) / 19 * .5, .35);
+      pin(p, { color: C.accent, r: 7, alpha: pinA * (loopK > 0 ? 1 : pp.alpha) }); });
+    // 81 bağ
+    const allA = win(t, T.bag0 - .1, T.s4 + .6, .4) * mapA;
+    if (allA > .001) IM.iller.forEach(i => {
+      const k = prog(t, T.bag0 + (i.gn.merkez[0] - 26) / 19 * .6, T.bag0 + .5 + (i.gn.merkez[0] - 26) / 19 * .6);
+      const c = pr(i.centroid);
+      const top = i.gn.kaciklik >= TOP5;
+      ctx.save(); ctx.globalAlpha = allA * .9; ctx.strokeStyle = C.ocean; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c[0], c[1], 6, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+      bag(pr, i, allA * (top ? 1 : .8), k, top ? 7 : 4.5);
+      if (k >= 1) pin(pr(i.gn.merkez), { color: C.accent, r: top ? 9 : 6, alpha: allA });
+    });
+    // tek il sahneleri: orta + bağ + merkez + etiket
+    const one = (i, a, t0, txt, o = {}) => {
+      if (a <= .001) return;
+      orta(pr(i.centroid), a * mapA, o.r || 16);
+      bag(pr, i, a * mapA, prog(t, t0, t0 + .6), 7);
+      const m = pr(i.gn.merkez), mk = prog(t, t0 + .45, t0 + .7);
+      pin(m, { color: C.accent, r: 13, alpha: a * mapA * mk, pulse: prog(t, t0 + .5, t0 + 1.3) });
+      if (txt) label(txt, m[0], m[1], { size: 40, color: C.accent, alpha: a * mapA * prog(t, o.tl || t0 + .6, (o.tl || t0 + .6) + .3), dy: o.dy ?? -36, dx: o.dx ?? 30 });
+    };
+    one(KAR, odak[1][1], T.kar - .1, KM(KAR) + ' km', { tl: T.k2 });
+    one(BAL, odak[2][1], T.s5 + .3, KM(BAL) + ' km', { tl: T.b3 });
+    // tahmin: Mersin, Antalya bağları
+    const qA = win(t, T.s6 + .1, T.s7 + .1, .3);
+    if (qA > .001) { [[MER, T.mq], [ANT, T.aq]].forEach(([i, t0]) => { orta(pr(i.centroid), qA * mapA * prog(t, t0 - .2, t0), 12); bag(pr, i, qA * mapA, prog(t, t0, t0 + .6), 5); pin(pr(i.gn.merkez), { color: C.accent, r: 10, alpha: qA * mapA * prog(t, t0 + .4, t0 + .6) });
+      const m = pr(i.gn.merkez); label(i.ad + '?', m[0], m[1], { size: 34, alpha: qA * mapA * prog(t, t0, t0 + .3), dy: -32 }); }); }
+    one(EDI, odak[3][1], T.edi - .1, KM(EDI) + ' km', { tl: T.uc, dx: 34 });
+    one(SIN, odak[4][1], T.s8 + .2, KM(SIN) + ' km', { tl: T.sin, dy: 52 });
+    one(MER, odak[5][1], T.s9 + .2, KM(MER) + ' km', { tl: T.m73, dy: 60, dx: -150 });
+    // aynı nokta: Mersin ve Antalya merkezlerinden aynı köşeye
+    const aA = win(t, T.s10 + .2, T.tab + .1, .3) * mapA;
+    if (aA > .001 && AYNI) {
+      const p = pr(UZAK);
+      [[MER, T.s10 + .4], [ANT, T.s10 + .9]].forEach(([i, t0]) => {
+        const m = pr(i.gn.merkez), k = ease.inOutCubic(prog(t, t0, t0 + .8));
+        pin(m, { color: C.accent, r: 11, alpha: aA });
+        ctx.save(); ctx.globalAlpha = aA; ctx.strokeStyle = C.accent; ctx.lineWidth = 5; ctx.setLineDash([14, 10]); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(lerp(m[0], p[0], k), lerp(m[1], p[1], k)); ctx.stroke(); ctx.restore();
+        textTab(Math.round(i.gn.enUzakKm) + ' km', lerp(m[0], p[0], .5), lerp(m[1], p[1], .5) - 18, 32, { align: 'center', alpha: aA * prog(t, t0 + .6, t0 + .9), stroke: C.ocean, strokeWidth: 6 });
+        label(i.ad, m[0], m[1], { size: 32, alpha: aA, dy: -30 });
+      });
+      pin(p, { color: C.text, r: 14, alpha: aA * prog(t, T.ayni - .2, T.ayni), pulse: prog(t, T.ayni, T.ayni + 1) });
+      label('aynı nokta', p[0], p[1], { size: 40, color: C.accent, alpha: aA * prog(t, T.ayni, T.ayni + .3), dy: 70, dx: -100 });
+    }
+  },
+  header(t, g) {
+    const { DUR } = g;
+    table(t, win(t, T.tab, T.loop + .15, .3));
+    const Y1 = SAFE.y0 + 40 + 80, Y2 = Y1 + 104;
+    const h1 = Math.max(1 - prog(t, T.s2 - .2, T.s2 + .1), prog(t, T.loop + .15, DUR - .2));
+    text('Senin il merkezin,', SAFE.x0, Y1 - 6, 60, { weight: 600, color: C.mute, alpha: h1 });
+    text('İLİNİN', SAFE.x0, Y2, 100, { alpha: h1 });
+    text('NERESİNDE?', SAFE.x0, Y2 + 106, 100, { color: C.accent, alpha: h1 });
+    const h2 = win(t, T.s2 + .05, T.s3 + .1, .25);
+    text('Kartondan kes,', SAFE.x0, Y1, 66, { alpha: h2 });
+    text('parmak ucunda dengele', SAFE.x0, Y2 - 6, 56, { weight: 600, color: C.mute, alpha: h2 * prog(t, T.kar0, T.kar0 + .3) });
+    text('= ilin tam ortası', SAFE.x0, Y2 + 70, 60, { color: C.accent, alpha: h2 * prog(t, T.orta, T.orta + .3) });
+    const h3 = win(t, T.s3 + .05, T.s4 + .1, .25);
+    text('81 il: ortası → merkezi', SAFE.x0, Y1, 62, { alpha: h3 });
+    text('çizgi ne kadar uzunsa, merkez o kadar kenarda', SAFE.x0, Y2 - 10, 38, { weight: 600, color: C.mute, alpha: h3 * prog(t, T.bag0 + .4, T.bag0 + .8), maxW: SAFE.x1 - SAFE.x0 });
+    const h4 = win(t, T.s4 + .05, T.s5 + .1, .25), kp = IKON.pop(t, T.kar, .45);
+    text('EN TAM İSABET', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h4 });
+    text(KAR.ad.toLocaleUpperCase('tr'), SAFE.x0, Y2 + 10, 116 * kp.olcek, { color: C.accent, alpha: h4 * prog(t, T.kar - .05, T.kar + .1) * kp.alpha });
+    textTab(KM(KAR) + ' km', SAFE.x1, Y2 + 4, 64, { align: 'right', alpha: h4 * prog(t, T.k2, T.k2 + .3) });
+    const h5 = win(t, T.s5 + .05, T.s6 + .1, .25);
+    text('kocaman il, merkez ortada', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h5 });
+    text(BAL.ad.toLocaleUpperCase('tr'), SAFE.x0, Y2 + 10, 110, { color: C.accent, alpha: h5 });
+    textTab(KM(BAL) + ' km', SAFE.x1, Y2 - 80, 64, { align: 'right', alpha: h5 * prog(t, T.b3, T.b3 + .3) });
+    const h6 = win(t, T.s6 + .05, T.s7 + .1, .25);
+    text('En kenardaki?', SAFE.x0, Y1, 76, { alpha: h6 });
+    text('Mersin? Antalya?', SAFE.x0, Y2 - 4, 60, { weight: 600, color: C.mute, alpha: h6 * prog(t, T.mq, T.mq + .3) });
+    const h7 = win(t, T.s7 + .05, T.s8 + .1, .25), ep = IKON.pop(t, T.edi, .45), ek = prog(t, T.edi - .08, T.edi + .12);
+    text('Hayır…', SAFE.x0, Y1, 76, { color: C.mute, alpha: h7 * (1 - prog(t, T.edi - .3, T.edi - .1)) });
+    text('EN KENARDAKİ', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h7 * ek });
+    text(EDI.ad.toLocaleUpperCase('tr'), SAFE.x0, Y2 + 10, 120 * ep.olcek, { color: C.accent, alpha: h7 * ek * ep.alpha });
+    text('merkez ilin kuzey ucunda', SAFE.x0, Y2 + 86, 44, { weight: 600, alpha: h7 * prog(t, T.uc, T.uc + .3) });
+    const h8 = win(t, T.s8 + .05, T.s9 + .1, .25);
+    text(SIN.ad.toLocaleUpperCase('tr'), SAFE.x0, Y1 + 10, 110, { color: C.accent, alpha: h8 });
+    text('şehir yarımadanın ucunda', SAFE.x0, Y2 + 30, 48, { weight: 600, alpha: h8 * prog(t, T.sin, T.sin + .3) });
+    const h9 = win(t, T.s9 + .05, T.s10 + .1, .25);
+    text('KİLOMETRE REKORU', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h9 });
+    text(MER.ad.toLocaleUpperCase('tr'), SAFE.x0, Y2 + 10, 116, { color: C.accent, alpha: h9 });
+    textTab(KM(MER) + ' km', SAFE.x1, Y2 + 4, 64, { align: 'right', alpha: h9 * prog(t, T.m73, T.m73 + .3) });
+    const h10 = win(t, T.s10 + .05, T.tab + .1, .25), ak = prog(t, T.ayni - .05, T.ayni + .15);
+    text('Tuhaf detay', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h10 });
+    text('İki ilin en uzak köşesi', SAFE.x0, Y2 - 14, 60, { alpha: h10 });
+    text('AYNI NOKTA', SAFE.x0, Y2 + 74, 90, { color: C.accent, alpha: h10 * ak });
+    const h11 = win(t, T.tab + .1, T.loop, .3);
+    text('Seninki kaç km kaçık?', SAFE.x0, Y1 - 14, 60, { alpha: h11 });
+    text('Durdur, bul', SAFE.x0, Y2 - 36, 52, { weight: 600, color: C.accent, alpha: h11 });
+  },
+  sounds(T, at, DUR) {
+    const roll = (x, n = 6, g = .06, f = 1300) => Array.from({ length: n }, (_, i) => ({ t: x + i * .05, type: 'tick', gain: g, f: f + i * 40 }));
+    return [
+      { t: .05, type: 'whoosh', dur: .7, gain: .1 }, ...Array.from({ length: 16 }, (_, i) => ({ t: .05 + i * .035, type: 'tick', gain: .045, f: 1000 + i * 30 })),
+      { t: T.s2, type: 'whoosh', dur: .8, gain: .09 }, { t: T.s2 + .3, type: 'rise', dur: .5, gain: .1, f0: 220, f1: 520 },
+      { t: T.kar0 + .05, type: 'pop', gain: .12, f: 400 }, { t: T.orta, type: 'ping', gain: .22, f: 659 },
+      { t: T.s3, type: 'whoosh', dur: .8, gain: .09 }, { t: T.bag0, type: 'rise', dur: 1.1, gain: .11, f0: 180, f1: 560 },
+      ...Array.from({ length: 20 }, (_, i) => ({ t: T.bag0 + i * .055, type: 'tick', gain: .05, f: 900 + i * 25 })), { t: T.bag0 + 1.15, type: 'chime', gain: .2 },
+      { t: T.s4, type: 'whoosh', dur: .9, gain: .08 }, { t: T.kar, type: 'pop', gain: .14, f: 520 }, ...roll(T.k2, 5, .05), { t: T.k2 + .3, type: 'ping', gain: .2, f: 784 },
+      { t: T.s5, type: 'whoosh', dur: .9, gain: .08 }, { t: T.b3 + .2, type: 'chime', gain: .2 },
+      { t: T.s6, type: 'whoosh', dur: .9, gain: .08 }, { t: T.mq, type: 'pop', gain: .12, f: 440 }, { t: T.aq, type: 'pop', gain: .12, f: 480 },
+      { t: T.edi - .35, type: 'rise', dur: .35, gain: .12, f0: 280, f1: 760 }, { t: T.edi, type: 'sub', gain: .42 }, { t: T.edi + .02, type: 'ping2', gain: .36 },
+      { t: T.uc + .2, type: 'pulse', gain: .22, f: 98 },
+      { t: T.s8, type: 'whoosh', dur: .9, gain: .08 }, { t: T.sin + .2, type: 'pop', gain: .12, f: 520 },
+      { t: T.s9, type: 'whoosh', dur: .9, gain: .08 }, ...roll(T.m73, 6, .06), { t: T.m73 + .3, type: 'pulse', gain: .26, f: 90 },
+      { t: T.s10, type: 'whoosh', dur: .9, gain: .08 }, { t: T.s10 + .4, type: 'rise', dur: 1.2, gain: .1, f0: 200, f1: 600 },
+      { t: T.ayni - .02, type: 'sub', gain: .42 }, { t: T.ayni, type: 'ping2', gain: .36 },
+      ...Array.from({ length: 12 }, (_, i) => ({ t: T.tab + .1 + i * .05, type: 'tick', gain: .07, f: 1300 + i * 30 })),
+      { t: T.loop, type: 'whoosh', dur: .7, gain: .08 },
+    ];
+  },
+});
+</script>
+</body>
+</html>
