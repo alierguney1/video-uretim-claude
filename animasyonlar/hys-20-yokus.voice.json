@@ -1,0 +1,77 @@
+{
+  "voice": "Charon",
+  "style": "spor spikeri gibi enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan; yarış anlarında heyecan, büyük andan önce kısa gerilim duraklaması, kazananı söylerken güçlü vurgu.",
+  "tempo": 1.12,
+  "lead": 0.15,
+  "gap": 0.2,
+  "tail": 2.6,
+  "lines": [
+    {
+      "id": "l1",
+      "text": "Bu iki il arasında sadece SIFIR VİRGÜL ON BİR saniye var.",
+      "caption": "Bu iki il arasında sadece 0,11 saniye var."
+    },
+    {
+      "id": "l2",
+      "text": "Biri, seksen bir ilin yokuş yarışını KAZANDI.",
+      "caption": "Biri, 81 ilin yokuş yarışını kazandı."
+    },
+    {
+      "id": "l3",
+      "text": "Her ili aynı büyüklükte kestim, otuz derecelik yokuştan bıraktım.",
+      "caption": "Her ili aynı büyüklükte kestim, 30 derecelik yokuştan bıraktım."
+    },
+    {
+      "id": "l4",
+      "text": "Senin ilin bitişi görebilecek mi?",
+      "holdAfter": 0.3
+    },
+    {
+      "id": "l5",
+      "text": "Ama tekerleğin köşesi olmaz. İlin var."
+    },
+    {
+      "id": "l6",
+      "text": "Iğdır yarım metre gitti, sonra GERİ devrildi.",
+      "caption": "Iğdır yarım metre gitti, sonra geri devrildi."
+    },
+    {
+      "id": "l7",
+      "text": "İstanbul, İzmir, Antalya… yokuşta KALDI. Toplam yirmi yedi il, bitişi hiç göremeyecek.",
+      "caption": "İstanbul, İzmir, Antalya… yokuşta kaldı. Toplam 27 il, bitişi hiç göremeyecek."
+    },
+    {
+      "id": "l8",
+      "text": "Trabzon da kaldı, Rize de. Ama Rize, otuz iki santim ÖNDE.",
+      "caption": "Trabzon da kaldı, Rize de. Ama Rize, 32 santim önde."
+    },
+    {
+      "id": "l9",
+      "text": "Karaman bu kez Konya'yı geçemedi."
+    },
+    {
+      "id": "l10",
+      "text": "Öndeki sekizin ortak noktası: hiçbirinin denizi yok.",
+      "holdAfter": 0.55
+    },
+    {
+      "id": "l11",
+      "text": "KAHRAMANMARAŞ! Erzurum'u sıfır virgül on bir saniyeyle geçti. Çorum üçüncü.",
+      "caption": "Kahramanmaraş! Erzurum'u 0,11 saniyeyle geçti. Çorum üçüncü."
+    },
+    {
+      "id": "l12",
+      "text": "Şans mı? Sekiz farklı açıdan tekrar attım. Sekizinde de Kahramanmaraş.",
+      "caption": "Şans mı? 8 farklı açıdan tekrar attım. 8'inde de Kahramanmaraş."
+    },
+    {
+      "id": "l13",
+      "text": "Senin ilin kaçıncı geldi? Durdur, bul."
+    },
+    {
+      "id": "l14",
+      "text": "Yokuşta kalan yirmi yedi il rövanş istiyor: kırk beş derece. İstanbul inebilecek mi? Yaz.",
+      "caption": "Yokuşta kalan 27 il rövanş istiyor: 45 derece. İstanbul inebilecek mi? Yaz."
+    }
+  ]
+}

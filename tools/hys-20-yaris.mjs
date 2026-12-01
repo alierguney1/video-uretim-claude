@@ -145,11 +145,12 @@ function yaris(S, phi0 = 0, kayit = true) {
     while (t >= sonrakiKare / P.fps - 1e-12 && kayit) {
       // kütle merkezinin yol çerçevesindeki konumu
       const pc = rot([-H[piv][0], -H[piv][1]], phi);
-      iz.push([+(s + pc[0]).toFixed(4), +pc[1].toFixed(4), +phi.toFixed(4)]);
+      iz.push([+(s + pc[0] - x0).toFixed(4), +pc[1].toFixed(4), +phi.toFixed(4)]);
       sonrakiKare++;
     }
   };
   let durgun = 0, sifirCarp = 0, tBitis = null;
+  const x0 = rot([-H[piv][0], -H[piv][1]], phi)[0]; // kütle merkezinin başlangıç konumu: mesafe buradan ölçülür (adil başlangıç)
   while (t < P.tMax) {
     kaydet();
     // RK4 (phi, om)
@@ -183,14 +184,14 @@ function yaris(S, phi0 = 0, kayit = true) {
       // sıfır sürede peş peşe çarpma: gövde bir kenarının üstüne oturdu (Zeno sallanması) → durdu
       if (hi < 1e-5) { if (++sifirCarp > 40) { om = 0; break; } } else sifirCarp = 0;
     }
-    if (tBitis === null) { const pc = rot([-H[piv][0], -H[piv][1]], phi); if (s + pc[0] >= P.bitis) tBitis = t; }
+    if (tBitis === null) { const pc = rot([-H[piv][0], -H[piv][1]], phi); if (s + pc[0] - x0 >= P.bitis) tBitis = t; }
     if (tBitis !== null && t > tBitis + 1.5) break; // bitişten 1,5 sn sonra kaydı kes
     // durma: düz zeminde, çok yavaş ve uzun süredir hareketsiz
     if (s > P.rampa + P.kavis && Math.abs(om) < 1e-3) { durgun += P.dt; if (durgun > 0.5) break; } else durgun = 0;
   }
   kaydet();
   const pc = rot([-H[piv][0], -H[piv][1]], phi);
-  return { mesafe: s + pc[0], sure: t, bitis: tBitis, carp, iz, zarfN: n };
+  return { mesafe: s + pc[0] - x0, sure: t, bitis: tBitis, carp, iz, zarfN: n };
 }
 
 const feats = await sinirlar();
@@ -223,13 +224,14 @@ sonuc.sort((a, b) => (a.bitis ?? 1e9) - (b.bitis ?? 1e9) || b.mesafe - a.mesafe)
 sonuc.forEach((r, i) => r.sira = i + 1);
 
 const meta = {
-  yontem: 'Mesafe = başlangıçtan kütle merkezinin yol boyunca gittiği. Düzgün levha, eşit alan (π m²), kaymadan yuvarlanma, zarf köşesinde esnek olmayan çarpma (açısal momentum korunumu); kuzey yukarı başlangıç, herkese aynı ilk itiş (aynı kinetik enerji).',
+  yontem: 'Mesafe = her ilin kendi kütle merkezinin başlangıçtan yol boyunca gittiği (bitiş: 40 m). Düzgün levha, eşit alan (π m²), kaymadan yuvarlanma, zarf köşesinde esnek olmayan çarpma (açısal momentum korunumu); kuzey yukarı başlangıç, herkese aynı ilk itiş (aynı kinetik enerji).',
   kaynak: { sinir: 'geoBoundaries TUR ADM1 (gbOpen)', not: 'Adalar hariç: her ilin en büyük kara parçası.' },
   parkur: { itisJkg: P.itis, egimDerece: +(P.teta0 * 180 / Math.PI).toFixed(1), rampa: P.rampa, kavis: P.kavis, g: P.g, fps: P.fps },
 };
 fs.mkdirSync(OUT, { recursive: true });
 if (dene) {
   fs.writeFileSync(path.join(OUT, 'saglamlik.json'), JSON.stringify({ ...meta, sonuc }, null, 1));
+  fs.writeFileSync(path.join(OUT, 'saglamlik.js'), '// node tools/hys-20-yaris.mjs --dene ile üretildi\nwindow.SAGLAMLIK = ' + JSON.stringify({ ...meta, sonuc }) + ';\n');
 } else {
   const j = JSON.stringify({ ...meta, sonuc });
   fs.writeFileSync(path.join(OUT, 'yaris.json'), j);

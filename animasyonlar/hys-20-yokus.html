@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>81 il yokuş yarışı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=IBM+Plex+Mono:wght@500&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b141b; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-20-yokus/voice.wav" preload="auto"></audio>
+<script src="../lib/ikonlar.js"></script>
+<script src="../lib/ikon-seti.js"></script>
+<script src="../lib/iller.js"></script>
+<script src="../lib/ikon-katmani.js"></script>
+<script src="../veri/hys-20/yaris.js"></script>
+<script src="../veri/hys-20/saglamlik.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 20 — "81 ili yokuştan bıraktım"
+// Brif: hys-20-yokus.brief.md. Veri: tools/hys-20-yaris.mjs → veri/hys-20/yaris.js (fizik simülasyonu, 60 fps yörünge)
+// Her levhanın konumu ve açısı simülasyondan okunur. Animasyonda el ile hareket yok; yalnız yarış saati
+// (ağır çekim / geri sarma) oynatılır ve ekranda yazılır.
+
+/*VO:BEGIN*/ const VO = {"duration":54.93,"lines":[{"id":"l1","start":0.15,"end":3.194,"text":"Bu iki il arasında sadece 0,11 saniye var."},{"id":"l2","start":3.394,"end":5.952,"text":"Biri, 81 ilin yokuş yarışını kazandı."},{"id":"l3","start":6.152,"end":9.543,"text":"Her ili aynı büyüklükte kestim, 30 derecelik yokuştan bıraktım."},{"id":"l4","start":9.743,"end":11.602,"text":"Senin ilin bitişi görebilecek mi?"},{"id":"l5","start":12.102,"end":14.399,"text":"Ama tekerleğin köşesi olmaz. İlin var."},{"id":"l6","start":14.599,"end":16.963,"text":"Iğdır yarım metre gitti, sonra geri devrildi."},{"id":"l7","start":17.163,"end":23.245,"text":"İstanbul, İzmir, Antalya… yokuşta kaldı. Toplam 27 il, bitişi hiç göremeyecek."},{"id":"l8","start":23.445,"end":27.154,"text":"Trabzon da kaldı, Rize de. Ama Rize, 32 santim önde."},{"id":"l9","start":27.354,"end":29.728,"text":"Karaman bu kez Konya'yı geçemedi."},{"id":"l10","start":29.928,"end":33.015,"text":"Öndeki sekizin ortak noktası: hiçbirinin denizi yok."},{"id":"l11","start":33.765,"end":38.02,"text":"Kahramanmaraş! Erzurum'u 0,11 saniyeyle geçti. Çorum üçüncü."},{"id":"l12","start":38.22,"end":43.249,"text":"Şans mı? 8 farklı açıdan tekrar attım. 8'inde de Kahramanmaraş."},{"id":"l13","start":43.449,"end":45.826,"text":"Senin ilin kaçıncı geldi? Durdur, bul."},{"id":"l14","start":46.026,"end":52.334,"text":"Yokuşta kalan 27 il rövanş istiyor: 45 derece. İstanbul inebilecek mi? Yaz."}]}; /*VO:END*/
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab, statPill } = HYS;
+
+// ── veri ──
+const Y = YARIS, BY = Object.fromEntries(Y.sonuc.map(r => [r.ad, r]));
+const SG = Object.fromEntries(SAGLAMLIK.sonuc.map(r => [r.ad, r]));
+const BITIS = 40, TH30 = Y.parkur.egimDerece * Math.PI / 180;
+const MAR = BY['Kahramanmaraş'], ERZ = BY['Erzurum'], COR = BY['Çorum'], IGD = BY['Iğdır'];
+const IST = BY['İstanbul'], IZM = BY['İzmir'], ANT = BY['Antalya'], RIZ = BY['Rize'], TRA = BY['Trabzon'], KON = BY['Konya'], KAR = BY['Karaman'];
+const KNY = KON, YAL = BY['Yalova'];
+const ILK8 = Y.sonuc.slice(0, 8);
+const DNF = Y.sonuc.filter(r => r.bitis === null);
+const PLAKA = [...Y.sonuc].sort((a, b) => a.plaka - b.plaka);
+const ALFA = [...Y.sonuc].sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+const FARK = ERZ.bitis - MAR.bitis;                          // 0,109 sn
+const fmt = (v, d = 2) => v.toFixed(d).replace('.', ',');
+const cm = v => Math.round(v * 100);
+// 8 başlangıç açısında sıralama (sağlamlık): her açı için Kahramanmaraş kaçıncı?
+const RANK8 = [...Array(8)].map((_, k) => {
+  const o = SAGLAMLIK.sonuc.map(r => [r.denemeler[k] ?? 1e9, r.ad]).sort((a, b) => a[0] - b[0]);
+  return { sira: o.findIndex(x => x[1] === MAR.ad) + 1, sure: SG[MAR.ad].denemeler[k] };
+});
+
+// yörünge: τ (yarış saati, sn) → [x (m, başlangıçtan), y (m, kütle merkezi yüksekliği), phi (rad)]
+function poz(r, tau) {
+  const f = clamp(tau, 0, 1e9) * Y.parkur.fps, i = Math.floor(f), n = r.iz.length - 1;
+  if (i >= n) return r.iz[n];
+  const a = r.iz[i], b = r.iz[i + 1], k = f - i;
+  return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+}
+const durdu = (r, tau) => r.bitis === null && tau >= r.sure;     // yokuşta kaldı (o anda)
+const bitti = (r, tau) => r.bitis !== null && tau >= r.bitis;
+
+// ── yarış saati: video t → simülasyon τ (parçalı doğrusal; oran ekranda yazılır) ──
+let T, TK = [];
+function tauOf(t) {
+  if (t <= TK[0][0]) return TK[0][1];
+  for (let i = 0; i < TK.length - 1; i++) {
+    const [a, ta, e] = TK[i], [b, tb] = TK[i + 1];
+    if (t < b) { const k = prog(t, a, b); return lerp(ta, tb, e ? ease.inOutCubic(k) : k); }
+  }
+  return TK[TK.length - 1][1];
+}
+function rate(t) { const d = .02; return (tauOf(t + d) - tauOf(t - d)) / (2 * d); }
+
+// ── çizim: levha ──
+function sekilYol(r) { const p = r.sekil; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath(); }
+// (cx, cy) ekran; s = px/m; rot = ekran dönüşü (rampanın eğimi); phi = gövde açısı
+function levha(r, cx, cy, s, rot, phi, { fill = C.land, stroke = C.ocean, alpha = 1, lw = 3 } = {}) {
+  if (alpha <= .001 || s <= .01) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(s, -s); ctx.rotate(phi);
+  sekilYol(r); ctx.fillStyle = fill; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = lw / s; ctx.strokeStyle = stroke; ctx.stroke();
+  ctx.restore();
+}
+function ikon(r, x, y, boyut, alpha = 1) { const i = IKON.il(r.ad); if (i && alpha > .001) IKON.ciz(ctx, i.ikon, x, y, boyut, { alpha, bicim: 'rozet' }); }
+function soru(x, y, boyut, alpha = 1) {
+  if (alpha <= .001) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = C.ocean; ctx.beginPath(); ctx.arc(x, y, boyut * .62, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  text('?', x, y + boyut * .3, boyut * .85, { align: 'center', color: C.accent, alpha });
+}
+
+// ── şerit görünümü: her il kendi rampasında (şeritler alt alta) ──
+// v = { ils, S (px/m), gap (px), ox, oy (u = camU noktasının 0. şeritteki ekran konumu), camU, th (eğim), ... }
+function serit(v, tau, a) {
+  if (a <= .001) return;
+  const th = v.th ?? TH30, d = [Math.cos(th), Math.sin(th)], nn = [Math.sin(th), -Math.cos(th)];
+  const P = (j, u, w) => [v.ox + j * (v.lx || 0) + d[0] * (u - v.camU) * v.S + nn[0] * w * v.S, v.oy + j * v.gap + d[1] * (u - v.camU) * v.S + nn[1] * w * v.S];
+  const meta = [];
+  v.ils.forEach((r, j) => {
+    // zemin, başlangıç, metre işaretleri, bitiş
+    const g0 = P(j, -60, 0), g1 = P(j, 90, 0);
+    ctx.save(); ctx.globalAlpha = a * (v.zeminA ?? .55); ctx.strokeStyle = C.mute; ctx.lineWidth = v.zeminW ?? 3;
+    ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.stroke();
+    if (v.isaret !== false) {
+      ctx.lineWidth = 2; ctx.globalAlpha = a * .35;
+      for (let u = 0; u <= 45; u += 5) { const q = P(j, u, 0), q2 = P(j, u, -.25); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke(); }
+      const s0 = P(j, 0, 0), s1 = P(j, 0, 2.6); ctx.globalAlpha = a * .5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const f0 = P(j, BITIS, 0), f1 = P(j, BITIS, v.bitisH ?? 2.8);
+    ctx.globalAlpha = a * (v.bitisA ?? .9); ctx.strokeStyle = C.accent; ctx.lineWidth = v.bitisW ?? 5; ctx.beginPath(); ctx.moveTo(f0[0], f0[1]); ctx.lineTo(f1[0], f1[1]); ctx.stroke();
+    ctx.restore();
+    const [x, y, phi] = poz(r, tau);
+    const c = P(j, x, y);
+    meta.push({ r, j, x, c, P });
+  });
+  // levhalar (uzaktaki şerit önce)
+  (v.lx ? [...meta].reverse() : meta).forEach(m => {
+    const { r, c } = m;
+    const hl = v.hl ? v.hl(r, tau) : false;
+    const gri = durdu(r, tau) && v.griyeSon !== false;
+    const fill = hl ? C.accent : gri ? '#5E6E78' : C.land;
+    const al = a * (v.alpha ? v.alpha(r, tau) : 1);
+    levha(r, c[0], c[1], v.S, v.th ?? TH30, poz(r, tau)[2], { fill, alpha: al, lw: v.lw ?? 3, stroke: v.stroke ?? C.ocean });
+    if (v.ikon && al > .3) {
+      if (v.gizle) soru(c[0], c[1], v.ikon, al);
+      else ikon(r, c[0], c[1], v.ikon, al);
+    }
+  });
+  return meta;
+}
+// levhanın üstüne ad + değer etiketi
+function etiket(m, str, a, { size = 34, dy = -1, color = C.text, sub = null, subColor = C.mute, v, yan = false } = {}) {
+  if (a <= .001) return;
+  const [x, y] = m.c;
+  if (yan) { // levhanın soluna, sağa hizalı (rampanın üstü boş kalır)
+    const lx = x - v.S * 1.45 - 10;
+    text(str, lx, y - (sub ? 4 : -size * .35), size, { align: 'right', alpha: a, color, stroke: C.bg, strokeWidth: 8 });
+    if (sub) textTab(sub, lx, y + size * .9, size * .8, { align: 'right', alpha: a, color: subColor, stroke: C.bg, strokeWidth: 7 });
+    return;
+  }
+  const top = y - v.S * 1.75 + dy;
+  text(str, x, top, size, { align: 'center', alpha: a, color, stroke: C.bg, strokeWidth: 8 });
+  if (sub) textTab(sub, x, top + size * .95, size * .8, { align: 'center', alpha: a, color: subColor, stroke: C.bg, strokeWidth: 7 });
+}
+function damga(x, y, str, a, { size = 30, color = C.text, bg = '#5E6E78' } = {}) {
+  if (a <= .001) return;
+  ctx.font = `800 ${size}px ${SANS}`; const w = ctx.measureText(str).width + 26, h = size * 1.35;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(-.08);
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 8); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-.08); text(str, 0, size * .36, size, { align: 'center', color, alpha: a }); ctx.restore();
+}
+
+// ── görünüm tanımları ──
+const MID = 1000;           // sahne bloğunun dikey ortası
+const V = {};
+function gorunumler() {
+  V.genis = { ils: PLAKA, S: 11, gap: -5.6, lx: 3.25, ox: 190, oy: 1105, camU: 0, ikon: 0, isaret: false, zeminA: .18, zeminW: 1.5, bitisH: 2, bitisW: 3, lw: 1.6, bitisA: .6,
+    hl: (r, tau) => tau > .3 && r === lider(tau) };
+  V.acilis = { ils: [MAR, ERZ], S: 92, gap: 300, ox: 520, oy: MID - 230, camU: 38.6, ikon: 74, gizle: true };
+  V.ig = { ils: [IGD], S: 120, gap: 0, ox: 560, oy: MID + 60, camU: .4, ikon: 86 };
+  V.buyuk = { ils: [IST, IZM, ANT], S: 56, gap: 200, ox: 560, oy: MID - 210, camU: 5.0, ikon: 60 };
+  V.rize = { ils: [RIZ, TRA], S: 104, gap: 290, ox: 600, oy: MID - 110, camU: 4.1, ikon: 74 };
+  V.konya = { ils: [KON, KAR], S: 52, gap: 260, ox: 470, oy: MID - 170, camU: 4.5, ikon: 62 };
+  V.lider = { ils: ILK8, S: 34, gap: 76, ox: 560, oy: MID - 300, camU: 0, ikon: 42, isaret: true };
+  V.foto = { ils: [MAR, ERZ, COR], S: 70, gap: 200, ox: 600, oy: MID - 230, camU: 39.4, ikon: 60 };
+  V.rovans = { ils: [IST], S: 120, gap: 0, ox: 470, oy: MID + 20, camU: 1.2, ikon: 86 };
+}
+const lider = tau => { let b = null, bx = -1e9; for (const r of Y.sonuc) { const x = poz(r, tau)[0]; if (x > bx) { bx = x; b = r; } } return b; };
+
+// ── harita (3. sahne): il → eşit alanlı levha → başlangıç ızgarası ──
+let FEATS = [], FBY = {}, MESH = null, TR = null;
+function izgaraXY(n) { const c = n % 9, r = Math.floor(n / 9); return [SAFE.x0 + 30 + c * ((SAFE.x1 - SAFE.x0 - 60) / 8), 720 + r * 66]; }
+const IZG_S = 23;
+
+// ── durdur-bul: 81 il alfabetik, sıra + sonuç ──
+function tablo(t, a) {
+  if (a <= .001) return;
+  const cols = 3, rows = 27, x0 = SAFE.x0 - 30, colW = (SAFE.x1 - SAFE.x0 + 60) / cols, y0 = 600, rowH = 32.5;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.bg; ctx.fillRect(0, 470, W, H - 470); ctx.restore();
+  const push = 1 + .03 * ease.inOutCubic(prog(t, T.tab + .8, T.rov));
+  ctx.save(); ctx.translate(W / 2, 1000); ctx.scale(push, push); ctx.translate(-W / 2, -1000);
+  ALFA.forEach((r, n) => {
+    const c = Math.floor(n / rows), rr = n % rows, x = x0 + c * colW, y = y0 + rr * rowH;
+    const al = a * prog(t, T.tab + .05 + n * .007, T.tab + .25 + n * .007);
+    if (al <= .001) return;
+    const top = r.sira <= 3, dnf = r.bitis === null;
+    if (top) { ctx.save(); ctx.globalAlpha = al * .16; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.roundRect(x - 4, y - 25, colW - 6, 33, 7); ctx.fill(); ctx.restore(); }
+    textTab(String(r.sira).padStart(2, ' '), x, y, 19, { alpha: al, color: top ? C.accent : C.mute });
+    textTab(dnf ? '↓' + fmt(Math.max(0, r.mesafe), 1) + 'm' : fmt(r.bitis, 2), x + colW - 12, y, 19, { alpha: al, color: top ? C.accent : dnf ? C.mute : C.text, align: 'right' });
+    let size = 20; ctx.font = `600 ${size}px ${SANS}`; const room = colW - 12 - 40 - 86, need = ctx.measureText(r.ad).width;
+    if (need > room) size = Math.max(13, size * room / need);
+    text(r.ad, x + 40, y, size, { weight: top ? 800 : 600, color: top ? C.accent : dnf ? C.mute : C.text, alpha: al });
+  });
+  ctx.restore();
+  text('sıra · il · varış (sn) · ↓ yokuşta kaldığı yer (m)', SAFE.x0 - 26, y0 + rows * rowH + 8, 20, { weight: 600, color: C.mute, alpha: a, maxW: SAFE.x1 - SAFE.x0 + 52 });
+  text('aynı alan, 30°, aynı itiş, kuzey yukarı · adalar hariç (İstanbul: Avrupa yakası)', SAFE.x0 - 26, y0 + rows * rowH + 38, 18, { weight: 600, color: C.mute, alpha: a * .85, maxW: SAFE.x1 - SAFE.x0 + 52 });
+  text('sınır: geoBoundaries TUR ADM1 · fizik: kaymadan yuvarlanma, köşe çarpması', SAFE.x0 - 26, y0 + rows * rowH + 64, 18, { weight: 600, color: C.mute, alpha: a * .85, maxW: SAFE.x1 - SAFE.x0 + 52 });
+}
+
+// ── yarış saati göstergesi ──
+function saat(t, a) {
+  if (a <= .001) return;
+  const tau = tauOf(t), r = rate(t), y = 1316;
+  ctx.save(); ctx.globalAlpha = a * .85; ctx.fillStyle = C.bg; ctx.fillRect(SAFE.x0 - 20, y - 34, SAFE.x1 - SAFE.x0 + 40, 48); ctx.restore();
+  let mod = '';
+  if (r < -.05) mod = '· geri sarılıyor';
+  else if (Math.abs(r) < .01) mod = '';
+  else if (r < .75) mod = '· ağır çekim ×' + fmt(r, 1);
+  const w = textTab('YARIŞ ' + fmt(tau, 2) + ' sn', SAFE.x0, y, 28, { alpha: a, color: C.text });
+  if (mod) text(mod, SAFE.x0 + w + 10, y, 24, { weight: 600, alpha: a, color: r < 0 ? C.accent : C.mute });
+  const kal = DNF.filter(d => durdu(d, tau)).length, bit = Y.sonuc.filter(d => bitti(d, tau)).length;
+  textTab('bitiren ' + bit + ' · yokuşta ' + kal, SAFE.x1, y, 24, { alpha: a, align: 'right', color: kal > 0 || bit > 0 ? '#C9D2D8' : C.mute });
+}
+
+HYS.run({
+  vo: VO, cover: 1.0, flat: true, seed: 20, captionStyle: 'kinetic', captionSkip: [12], drone: { gain: .022, f: 98 },
+  init() {
+    FEATS = IKON.ilSekilleri(); FEATS.forEach(f => { FBY[f.properties.ad] = f; });
+    MESH = topojson.mesh(ILLER.topo, ILLER.topo.objects.iller, (a, b) => a !== b);
+    TR = topojson.merge(ILLER.topo, ILLER.topo.objects.iller.geometries);
+    gorunumler();
+  },
+  times(L, at, DUR) {
+    const end = i => L[i].end;
+    const wt = (i, sub, off = 0) => { const l = L[i], k = Math.max(0, l.text.indexOf(sub)) / l.text.length; return l.start + (l.end - l.start) * k + off; };
+    T = {
+      rew: at(1) - .05, map: end(1) - .05, izg: at(2) + 1.35, kon: wt(2, 'aynı', -.1),
+      basla: at(3) - .05, start: end(3) + .05,
+      kose: at(4) - .1, ig: at(5) - .1, igGeri: wt(5, 'GERİ', -.1),
+      buyuk: at(6) - .1, b27: wt(6, 'Toplam', -.1), genis2: wt(6, 'Toplam', -.3),
+      rize: at(7) - .1, r32: wt(7, 'otuz', -.1),
+      konya: at(8) - .1, lider: at(9) - .1, deniz: wt(9, 'hiçbirinin', -.1),
+      foto: end(9) + .05, mar: at(10), erz: wt(10, 'Erzurum', -.1), cor: wt(10, 'Çorum', -.1),
+      sans: at(11) - .1, sekiz: wt(11, 'Sekizinde', -.1),
+      tab: at(12) - .1, rov: at(13) - .1, r45: wt(13, 'kırk beş', -.1), istq: wt(13, 'İstanbul', -.1),
+      loop: DUR - .85, DUR,
+    };
+    // yarış saati anahtarları [video t, τ, yumuşak]
+    TK = [
+      [0, 9.05], [T.rew, 9.42], [T.rew + .1, 9.42, 1], [T.map - .1, 0], [T.start, 0],
+      [T.ig, .95], [T.buyuk, 2.15], [T.rize, 4.0], [T.lider, 6.6], [T.foto, 9.1], [T.mar, 9.40], [T.mar + 1.2, 9.70], [T.sans, 9.95],
+      [T.loop, 9.95], [T.loop + .01, 9.05],
+    ];
+    return T;
+  },
+  scenes: (T, at, DUR) => [
+    { name: 'kanca: 0,11 sn fotofiniş', start: 0, end: T.rew }, { name: 'geri sar', start: T.rew, end: T.map },
+    { name: 'harita → eşit levhalar', start: T.map, end: T.basla }, { name: 'başlangıç', start: T.basla, end: T.start },
+    { name: 'start + köşe', start: T.start, end: T.ig }, { name: 'Iğdır geri', start: T.ig, end: T.buyuk },
+    { name: 'büyükşehirler yokuşta', start: T.buyuk, end: T.rize }, { name: 'Rize 32 cm', start: T.rize, end: T.konya },
+    { name: 'Karaman / Konya', start: T.konya, end: T.lider }, { name: 'lider 8: denizi yok', start: T.lider, end: T.foto },
+    { name: 'fotofiniş: KAHRAMANMARAŞ', start: T.foto, end: T.sans }, { name: '8 açı: şans mı?', start: T.sans, end: T.tab },
+    { name: 'durdur-bul', start: T.tab, end: T.rov }, { name: 'rövanş 45°', start: T.rov, end: T.loop }, { name: 'döngü', start: T.loop, end: DUR },
+  ],
+  keys: (T, at, DUR) => [[0, 35.3, 39.0, 16.7], [DUR, 35.3, 39.0, 16.7]],
+  beats: (T, at, DUR) => [
+    { t: .3, ac: 'A', soru: 'Bu iki il kim, hangisi birinci?' },
+    { t: .9, odul: '0,11 sn fotofiniş' },
+    { t: T.rew + .3, odul: 'geri sarma: 81 levha yokuş yukarı' },
+    { t: T.map + .3, odul: 'Türkiye haritası' }, { t: T.izg + .4, odul: 'iller eşit levhalara dönüşür' }, { t: T.kon + .6, odul: 'Konya küçüldü, Yalova büyüdü' },
+    { t: T.basla + .2, ac: 'B', soru: 'Benim ilim bitişi görebilecek mi?' },
+    { t: T.start + .1, odul: 'start' },
+    { t: T.kose + .2, ac: 'C', soru: 'Kimler yokuşta kalacak?' }, { t: T.kose + 1.2, odul: 'köşe çarpmaları' },
+    { t: T.igGeri + .3, odul: 'Iğdır geri devrildi' },
+    { t: T.buyuk + .8, odul: 'İstanbul yokuşta' }, { t: T.buyuk + 3.2, odul: 'Antalya da kaldı' },
+    { t: T.b27 + .3, kapa: 'C' }, { t: T.b27 + .3, odul: '27 il' },
+    { t: T.rize + .2, ac: 'D', soru: 'Rakibim benden önde mi?' }, { t: T.r32 + .3, odul: 'Rize 32 cm önde' },
+    { t: T.konya + .6, odul: 'Karaman yokuşta, Konya gidiyor' }, { t: T.konya + 1.6, kapa: 'D' },
+    { t: T.lider + .4, odul: 'lider grubu' }, { t: T.deniz + .4, odul: 'ilk 8: denizi yok' },
+    { t: T.mar + .5, kapa: 'A' }, { t: T.mar + .5, odul: 'KAHRAMANMARAŞ' }, { t: T.erz + .4, odul: 'Erzurum 0,11 sn geride' },
+    { t: T.sans + .2, ac: 'E', soru: 'Şans mıydı?' }, { t: T.sans + 1.5, odul: '8 başlangıç açısı' },
+    { t: T.sekiz + .3, kapa: 'E' }, { t: T.sekiz + .3, odul: '8/8' },
+    { t: T.tab + .8, kapa: 'B' }, { t: T.tab + .8, odul: '81 il tablosu' },
+    { t: T.rov + .4, ac: 'Z', soru: 'İstanbul 45°de inebilecek mi?', sonraki: true },
+    { t: T.r45 + .3, odul: 'rampa 45°ye dikleşir' }, { t: T.istq + .3, odul: 'İstanbul tepede: soru' },
+    { t: T.loop + .2, odul: 'döngü: fotofiniş' },
+  ],
+  draw(t, g) {
+    const { pr, path, DUR } = g;
+    const tau = tauOf(t);
+    const W_ = (a, b, f = .25) => win(t, a, b, f);
+
+    // 1) açılış + döngü: fotofiniş, adlar gizli
+    const opA = Math.max(W_(-1, T.rew + .15, .2), prog(t, T.loop, DUR - .1));
+    serit(V.acilis, tau, opA);
+    // 2) geniş: geri sarma ve start
+    const gA = Math.max(W_(T.rew, T.map + .3, .25), W_(T.start - .02, T.ig + .1, .2), W_(T.genis2, T.rize + .1, .25));
+    if (gA > .001) {
+      serit(V.genis, tau, gA);
+      if (t > T.genis2 - .3) { // 27 gri levha vurgusu
+        const k = prog(t, T.b27, T.b27 + .5);
+        statPill(W / 2, 1190, '27 il bitişi göremeyecek', { align: 'center', size: 40, alpha: gA * k, color: C.text, accentDot: '#5E6E78' });
+      }
+    }
+    // 3) harita → eşit alanlı levhalar → ızgara → başlangıç
+    const mA = W_(T.map - .1, T.start + .05, .2);
+    if (mA > .001) {
+      const harita = 1 - prog(t, T.izg - .3, T.izg + .6);
+      if (harita > .001) {
+        ctx.save(); ctx.globalAlpha = mA * harita; ctx.fillStyle = C.land; ctx.beginPath(); path(TR); ctx.fill();
+        ctx.strokeStyle = 'rgba(15,28,38,.5)'; ctx.lineWidth = 1.3; ctx.beginPath(); path(MESH); ctx.stroke(); ctx.restore();
+      }
+      PLAKA.forEach((r, n) => {
+        const f = FBY[r.ad]; if (!f) return;
+        const c0 = path.centroid(f), s0 = Math.sqrt(Math.max(1, path.area(f)) / Math.PI);
+        const k1 = ease.inOutCubic(prog(t, T.izg + n * .012, T.izg + .8 + n * .012));      // harita → ızgara
+        const k2 = ease.inOutCubic(prog(t, T.basla + .1 + n * .006, T.start - .25 + n * .002)); // ızgara → başlangıç
+        const gq = izgaraXY(n);
+        const p0 = poz(r, 0), v = V.genis;
+        const st = [v.ox + n * v.lx + Math.cos(TH30) * (p0[0] - v.camU) * v.S + Math.sin(TH30) * p0[1] * v.S, v.oy + n * v.gap + Math.sin(TH30) * (p0[0] - v.camU) * v.S - Math.cos(TH30) * p0[1] * v.S];
+        let x = lerp(c0[0], gq[0], k1), y = lerp(c0[1], gq[1], k1), s = lerp(s0, IZG_S, k1), rot = 0;
+        x = lerp(x, st[0], k2); y = lerp(y, st[1], k2); s = lerp(s, v.S, k2); rot = lerp(0, TH30, k2);
+        const vis = prog(t, T.izg - .2, T.izg + .2);
+        const hl = (r === KNY || r === YAL) && t > T.kon && t < T.basla + .3;
+        levha(r, x, y, s, rot, 0, { alpha: mA * vis, fill: hl ? C.accent : C.land, lw: lerp(2.2, 1.6, k2) });
+      });
+      // Konya küçüldü / Yalova büyüdü
+      const kA = mA * W_(T.kon, T.basla + .2, .25);
+      [[KNY, 'küçüldü', -1], [YAL, 'büyüdü', 1]].forEach(([r, s, side]) => {
+        const n = PLAKA.indexOf(r), q = izgaraXY(n);
+        text(r.ad + ' ' + s, q[0] + side * 4, q[1] + (side < 0 ? -44 : 56), 34, { align: 'center', color: C.accent, alpha: kA, stroke: C.bg, strokeWidth: 7 });
+      });
+    }
+    // 4) Iğdır
+    const iA = W_(T.ig, T.buyuk + .05, .2);
+    if (iA > .001) {
+      const m = serit(V.ig, tau, iA)[0];
+      const x = poz(IGD, tau)[0];
+      etiket(m, IGD.ad, iA, { v: V.ig, size: 42, yan: true, sub: (x >= 0 ? '+' : '−') + fmt(Math.abs(x), 2) + ' m', subColor: x < 0 ? C.accent : C.text });
+      if (durdu(IGD, tau)) damga(m.c[0], m.c[1] + 190, 'GERİ DEVRİLDİ', iA * prog(tau, IGD.sure, IGD.sure + .15), { size: 34, bg: C.accent });
+      const s0 = m.P(0, 0, 0); text('başlangıç', s0[0] - 10, s0[1] + 44, 24, { weight: 600, color: C.mute, alpha: iA, align: 'center' });
+    }
+    // 5) büyükşehirler yokuşta
+    const bA = W_(T.buyuk, T.genis2 + .1, .2);
+    if (bA > .001) {
+      const ms = serit(V.buyuk, tau, bA);
+      ms.forEach(m => {
+        const st = durdu(m.r, tau), k = prog(tau, m.r.sure, m.r.sure + .12);
+        etiket(m, m.r.ad, bA, { v: V.buyuk, size: 34, yan: true, sub: fmt(Math.max(0, m.x), 1) + ' m', subColor: st ? '#AAB7BF' : C.text });
+        if (st) damga(m.c[0] + 150, m.c[1] - 10, 'YOKUŞTA', bA * k, { size: 28 });
+      });
+    }
+    // 6) Rize – Trabzon
+    const rA = W_(T.rize, T.konya + .05, .2);
+    if (rA > .001) {
+      const ms = serit({ ...V.rize, camU: V.rize.camU + .25 * prog(t, T.rize, T.konya) }, tau, rA);
+      ms.forEach(m => etiket(m, m.r.ad, rA, { v: V.rize, size: 38, yan: true, sub: fmt(m.r.mesafe, 2) + ' m', subColor: m.r === RIZ ? C.accent : '#AAB7BF' }));
+      // 32 cm ölçüsü: iki levhanın kütle merkezi hizası (rampaya dik kesikli çizgiler)
+      const k = prog(t, T.r32 - .3, T.r32 + .2);
+      if (k > .001) {
+        const v = { ...V.rize, camU: V.rize.camU + .25 * prog(t, T.rize, T.konya) };
+        const yA = ms[1].P(1, TRA.mesafe, 0), yB = ms[1].P(1, RIZ.mesafe, 0), up = 2.4 * v.S;
+        ctx.save(); ctx.globalAlpha = rA * k; ctx.strokeStyle = C.accent; ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+        [ms[0].P(0, RIZ.mesafe, 0), ms[1].P(1, TRA.mesafe, 0)].forEach(p => { ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] + 120); ctx.stroke(); });
+        ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(yA[0], yA[1] + 80); ctx.lineTo(yB[0], yB[1] + 80); ctx.stroke(); ctx.restore();
+        textTab(cm(RIZ.mesafe - TRA.mesafe) + ' cm', Math.max(yA[0], yB[0]) + 40, Math.max(yA[1], yB[1]) + 96, 46, { align: 'left', color: C.accent, alpha: rA * k, stroke: C.bg, strokeWidth: 8 });
+      }
+    }
+    // 7) Konya – Karaman
+    const kA = W_(T.konya, T.lider + .05, .2);
+    if (kA > .001) {
+      const ms = serit(V.konya, tau, kA);
+      ms.forEach(m => {
+        const out = m.c[0] > SAFE.x1 - 40;
+        if (m.r === KON) {
+          if (out) { const y = m.P(0, V.konya.camU + 8, 0)[1]; text('Konya → ' + KON.sira + '. bitirdi', SAFE.x1, Math.min(y, m.c[1]) - 70, 34, { align: 'right', alpha: kA, color: C.text, stroke: C.bg, strokeWidth: 8 }); }
+          else etiket(m, KON.ad, kA, { v: V.konya, size: 34, yan: true });
+        } else {
+          etiket(m, KAR.ad, kA, { v: V.konya, size: 34, yan: true, sub: fmt(KAR.mesafe, 2) + ' m', subColor: '#AAB7BF' });
+          if (durdu(KAR, tau)) damga(m.c[0] + 120, m.c[1] + 40, 'YOKUŞTA', kA, { size: 26 });
+        }
+      });
+    }
+    // 8) lider grubu: ilk 8, kamera lideri izler
+    const lA = W_(T.lider, T.foto + .1, .2);
+    if (lA > .001) {
+      const lx = Math.max(...ILK8.map(r => poz(r, tau)[0]));
+      const v = { ...V.lider, camU: lx - 1.5 };
+      const dk = prog(t, T.deniz - .2, T.deniz + .3);
+      const ms = serit(v, tau, lA * (1 - .82 * dk));
+      ms.forEach(m => text(m.r.ad, m.c[0] - v.S * 1.7, m.c[1] + 9, 27, { align: 'right', weight: 600, alpha: lA, color: C.text, stroke: C.bg, strokeWidth: 6 }));
+      // mini Türkiye: ilk 8 turuncu
+      if (dk > .001) {
+        const mp = d3.geoMercator().scale(2350 * (1 + .03 * prog(t, T.deniz, T.foto))).center([35.3, 39.0]).translate([W / 2, 1000]);
+        const mpath = d3.geoPath(mp, ctx);
+        ctx.save(); ctx.globalAlpha = lA * dk; ctx.fillStyle = 'rgba(232,226,212,.9)'; ctx.beginPath(); mpath(TR); ctx.fill();
+        ctx.fillStyle = C.accent; ILK8.forEach(r => { if (FBY[r.ad]) { ctx.beginPath(); mpath(FBY[r.ad]); ctx.fill(); } });
+        ctx.strokeStyle = 'rgba(15,28,38,.55)'; ctx.lineWidth = 1.3; ctx.beginPath(); mpath(MESH); ctx.stroke(); ctx.restore();
+        ILK8.forEach((r, n) => { const f = FBY[r.ad]; if (f) { const c = mpath.centroid(f); IKON.ciz(ctx, IKON.il(r.ad).ikon, c[0], c[1], 44, { alpha: lA * prog(t, T.deniz + n * .06, T.deniz + .25 + n * .06), bicim: 'rozet' }); } });
+      }
+    }
+    // 9) fotofiniş: Kahramanmaraş, Erzurum, Çorum
+    const fA = W_(T.foto, T.sans + .05, .2);
+    if (fA > .001) {
+      const ms = serit({ ...V.foto, hl: (r, ta) => r === MAR && bitti(MAR, ta) }, tau, fA);
+      ms.forEach(m => {
+        const b = bitti(m.r, tau);
+        etiket(m, b ? m.r.sira + '. ' + m.r.ad : m.r.ad, fA * (b ? 1 : .75), { v: V.foto, size: 34, yan: true, color: m.r === MAR && b ? C.accent : C.text, sub: b ? fmt(m.r.bitis, 2) + ' sn' : null });
+      });
+      const k = prog(t, T.erz + .2, T.erz + .5);
+      statPill(W / 2, 1200, 'fark: ' + fmt(FARK, 2) + ' sn', { align: 'center', size: 42, alpha: fA * k, tabular: true, color: C.accent });
+    }
+    // 10) şans mı? 8 başlangıç açısı
+    const sA = W_(T.sans, T.tab + .05, .25);
+    if (sA > .001) {
+      const pz = 1 + .035 * ease.inOutCubic(prog(t, T.sekiz, T.tab));
+      ctx.save(); ctx.translate(W / 2, 980); ctx.scale(pz, pz); ctx.translate(-W / 2, -980);
+      RANK8.forEach((q, k) => {
+        const col = k % 2, row = Math.floor(k / 2), x = 175 + col * 430, y = 760 + row * 150;
+        const a = sA * prog(t, T.sans + .5 + k * .18, T.sans + .8 + k * .18);
+        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(232,226,212,.06)'; ctx.strokeStyle = 'rgba(244,241,234,.16)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(x - 84, y - 62, 400, 126, 14); ctx.fill(); ctx.stroke(); ctx.restore();
+        levha(MAR, x, y, 34, 0, k * Math.PI / 4, { alpha: a, fill: C.land });
+        textTab((k * 45) + '°', x + 60, y - 14, 26, { alpha: a, color: C.mute });
+        textTab(fmt(q.sure, 2) + ' sn', x + 60, y + 24, 26, { alpha: a, color: C.text });
+        const sk = prog(t, T.sekiz + k * .06, T.sekiz + .2 + k * .06);
+        text(q.sira + '.', x + 270, y + 22, 64, { align: 'center', color: C.accent, alpha: a * sk });
+      });
+      ctx.restore();
+    }
+    // 11) rövanş: rampa 30° → 45°, İstanbul tepede
+    const vA = W_(T.rov, T.loop + .1, .25);
+    if (vA > .001) {
+      const th = lerp(TH30, Math.PI / 4, ease.inOutCubic(prog(t, T.r45 - .2, T.r45 + .8)));
+      const m = serit({ ...V.rovans, th, S: V.rovans.S * (1 + .12 * ease.inOutCubic(prog(t, T.rov, T.loop))) }, 0, vA)[0];
+      etiket(m, IST.ad, vA, { v: V.rovans, size: 42 });
+      textTab(Math.round(th * 180 / Math.PI) + '°', m.c[0] + 230, m.c[1] + 260, 72, { align: 'center', color: C.accent, alpha: vA });
+      const nb = 1 + .08 * Math.sin(Math.max(0, t - T.istq) * 6.3) * prog(t, T.istq, T.istq + .3);
+      soru(m.c[0] + 190, m.c[1] - 150, 90 * nb, vA * prog(t, T.istq, T.istq + .3));
+    }
+    // yarış saati (yarış görünen her yerde)
+    const sa = Math.max(W_(-1, T.map, .2) * (t < T.rew ? 0 : 1), W_(T.start - .05, T.sans, .2));
+    saat(t, sa);
+  },
+  header(t, g) {
+    const { DUR } = g;
+    tablo(t, win(t, T.tab, T.rov + .1, .3));
+    const ac = C.accent, Y1 = SAFE.y0 + 40 + 80, Y2 = Y1 + 104;
+    HYS.headerSeq(t, [
+      { a: -1, b: T.rew, render: (a, dy) => { text('Bu iki il arasında', SAFE.x0, Y1 - 6 + dy, 56, { weight: 600, color: C.mute, alpha: a });
+        textTab(fmt(FARK, 2) + ' SANİYE', SAFE.x0, Y2 + 10 + dy, 104, { color: ac, alpha: a }); } },
+      { a: T.rew, b: T.map, str: '81 İL · YOKUŞ YARIŞI', sub: 'biri birinci oldu', size: 76 },
+      { a: T.map, b: T.izg, str: '81 ili kestim', sub: 'hepsi aynı büyüklükte', size: 78 },
+      { a: T.izg, b: T.basla, str: 'Hepsi aynı alanda', sub: 'Konya küçüldü, Yalova büyüdü', size: 74 },
+      { a: T.basla, b: T.start, render: (a, dy) => { text('Senin ilin', SAFE.x0, Y1 - 6 + dy, 60, { weight: 600, color: C.mute, alpha: a });
+        text('bitişi görebilecek mi?', SAFE.x0, Y2 - 10 + dy, 76, { alpha: a, maxW: SAFE.x1 - SAFE.x0 }); } },
+      { a: T.start, b: T.ig, str: 'Tekerleğin köşesi olmaz', sub: 'ilin var', size: 66 },
+      { a: T.ig, b: T.buyuk, str: 'IĞDIR', sub: 'yarım metre gitti, sonra geri', size: 96, color: ac },
+      { a: T.buyuk, b: T.b27, str: 'YOKUŞTA KALDI', sub: 'İstanbul · İzmir · Antalya', size: 92 },
+      { a: T.b27, b: T.rize, str: '27 il yokuşta', sub: 'bitişi hiç göremeyecek', size: 92 },
+      { a: T.rize, b: T.konya, render: (a, dy) => { text('İkisi de yokuşta', SAFE.x0, Y1 - 6 + dy, 56, { weight: 600, color: C.mute, alpha: a });
+        text('RİZE ' + cm(RIZ.mesafe - TRA.mesafe) + ' cm ÖNDE', SAFE.x0, Y2 + 4 + dy, 92, { color: ac, alpha: a, maxW: SAFE.x1 - SAFE.x0 }); } },
+      { a: T.konya, b: T.lider, str: 'Karaman yokuşta', sub: 'Konya ' + KON.sira + '. bitirdi', size: 92 },
+      { a: T.lider, b: T.deniz, str: 'Öndeki 8 il', sub: 'ortak noktaları ne?', size: 92 },
+      { a: T.deniz, b: T.foto, str: 'Hiçbirinin denizi yok', sub: 'ilk 8: hepsi iç kesimde', size: 76 },
+      { a: T.foto, b: T.mar + .25, str: 'Son metre…', sub: 'ağır çekim', size: 92 },
+      { a: T.mar + .25, b: T.sans, render: (a, dy) => { text('BİRİNCİ', SAFE.x0, Y1 - 6 + dy, 52, { weight: 600, color: C.mute, alpha: a });
+        text(MAR.ad.toLocaleUpperCase('tr'), SAFE.x0, Y2 + 10 + dy, 104, { color: ac, alpha: a, maxW: SAFE.x1 - SAFE.x0 });
+        textTab(fmt(MAR.bitis, 2) + ' sn', SAFE.x0, Y2 + 74 + dy, 44, { alpha: a * prog(t, T.erz, T.erz + .3) }); } },
+      { a: T.sans, b: T.tab, str: 'Şans mı?', sub: '8 farklı başlangıç açısı', size: 96 },
+      { a: T.tab, b: T.rov, str: 'Senin ilin kaçıncı?', sub: 'Durdur, bul', size: 76, subColor: ac },
+      { a: T.rov, b: T.loop, render: (a, dy) => { text('RÖVANŞ', SAFE.x0, Y1 - 6 + dy, 56, { weight: 600, color: C.mute, alpha: a });
+        text('27 il · 45 derece', SAFE.x0, Y2 + 4 + dy, 84, { alpha: a, maxW: SAFE.x1 - SAFE.x0 });
+        text('İstanbul inebilecek mi?', SAFE.x0, Y2 + 78 + dy, 50, { weight: 600, color: ac, alpha: a * prog(t, T.istq, T.istq + .3) }); } },
+      { a: T.loop, b: DUR + 1, noFadeOut: true, render: (a, dy) => { text('Bu iki il arasında', SAFE.x0, Y1 - 6 + dy, 56, { weight: 600, color: C.mute, alpha: a });
+        textTab(fmt(FARK, 2) + ' SANİYE', SAFE.x0, Y2 + 10 + dy, 104, { color: ac, alpha: a }); } },
+    ]);
+  },
+  sounds(T, at, DUR) {
+    const out = [
+      { t: .02, type: 'pulse', gain: .2, f: 92 }, { t: .05, type: 'rise', dur: 3.1, gain: .07, f0: 160, f1: 340 },
+      { t: T.rew, type: 'whoosh', dur: 1.2, gain: .12 }, ...Array.from({ length: 18 }, (_, i) => ({ t: T.rew + .1 + i * .12, type: 'tick', gain: .04, f: 1700 - i * 40 })),
+      { t: T.map, type: 'whoosh', dur: .7, gain: .08 },
+      ...Array.from({ length: 27 }, (_, i) => ({ t: T.izg + i * .03, type: 'pop', gain: .045, f: 300 + i * 9 })),
+      { t: T.kon + .2, type: 'pop', gain: .12, f: 520 },
+      { t: T.basla, type: 'whoosh', dur: .9, gain: .08 }, { t: T.start - .35, type: 'rise', dur: .35, gain: .1, f0: 300, f1: 900 },
+      { t: T.start, type: 'ping', gain: .2, f: 1175 }, { t: T.start, type: 'sub', gain: .3 },
+      { t: T.igGeri + .1, type: 'rise', dur: .5, gain: .06, f0: 520, f1: 180 }, { t: T.igGeri + .55, type: 'pulse', gain: .26, f: 80 },
+      { t: T.buyuk, type: 'whoosh', dur: .8, gain: .08 },
+      { t: T.b27, type: 'pulse', gain: .28, f: 85 }, { t: T.b27 + .02, type: 'chime', gain: .12, notes: [392, 330, 262] },
+      { t: T.rize, type: 'whoosh', dur: .8, gain: .08 }, { t: T.r32, type: 'pop', gain: .14, f: 620 },
+      { t: T.konya, type: 'whoosh', dur: .8, gain: .08 },
+      { t: T.lider, type: 'whoosh', dur: .8, gain: .08 }, { t: T.deniz + .2, type: 'chime', gain: .16 },
+      { t: T.foto - .9, type: 'rise', dur: .9, gain: .13, f0: 220, f1: 760 },
+      // büyük an: yükseliş → sessizlik (foto … mar) → vuruş
+      { t: T.mar - .02, type: 'sub', gain: .44 }, { t: T.mar, type: 'ping2', gain: .38 },
+      { t: T.erz + .3, type: 'pop', gain: .1, f: 440 },
+      { t: T.sans, type: 'whoosh', dur: .8, gain: .08 },
+      ...Array.from({ length: 8 }, (_, k) => ({ t: T.sekiz + k * .06, type: 'chime', gain: .07, notes: [880 + k * 40] })),
+      ...Array.from({ length: 12 }, (_, i) => ({ t: T.tab + .1 + i * .05, type: 'tick', gain: .07, f: 1300 + i * 30 })),
+      { t: T.rov, type: 'whoosh', dur: .9, gain: .08 }, { t: T.r45 - .2, type: 'rise', dur: 1.0, gain: .1, f0: 180, f1: 520 },
+      { t: T.loop, type: 'whoosh', dur: .7, gain: .08 },
+    ];
+    // köşe çarpmaları: öndeki levhanın her ~0,9 rad dönüşünde bir "tak" (simülasyondan, yarış saatine göre)
+    let last = null;
+    for (let t = T.start; t < T.sans; t += 1 / 60) {
+      const tau = tauOf(t), L = lider(tau), k = Math.floor(Math.abs(poz(L, tau)[2]) / .9);
+      if (last !== null && k !== last && t > T.start + .05 && !(t > T.foto && t < T.mar)) out.push({ t, type: 'tick', gain: .05, f: 420 + (k % 3) * 60 });
+      last = k;
+    }
+    return out;
+  },
+});
+</script>
+</body>
+</html>
