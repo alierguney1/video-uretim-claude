@@ -66,7 +66,7 @@ farklı bir şey yayınlama. Metni değiştirme, uydurma.
       platformda vardı ama kayıtta yoktu). Her yüklemeden önce:
       - YouTube (ücretsiz, vidIQ kredisi harcamaz): `curl -sS "https://youtube.googleapis.com/youtube/v3/search?part=snippet&channelId=UC7kBWHh-RPkkY7LGZVxy7Zw&order=date&maxResults=50&type=video"`
         (yedek: `vidiq_user_videos`, 5 kredi; krediler 16 Kas'ta bitti)
-      - Instagram: `vidiq_instagram_owner_insights {platformAccountId: "40458087940456318", mode: "media", limit: 25, metrics: ["views"]}`
+      - Instagram: `vidiq_instagram_my_post_analytics (Instagram hesabı 40458087940456318, son gönderiler; eski owner_insights aracı 1 Ara 2026 itibarıyla kaldırıldı)`
       Başlık/açıklamada bölümün konusu (yer adı, ana sayı) geçen **ya da** süresi `sure_sn` ± 1,5 sn olup aynı konuyu
       anlatan bir gönderi varsa: **yükleme yapma**, `npm run yayin -- kaydet <ad> <platform> <url> --tarih <gönderi tarihi>
       --not "platformdan eşitlendi"` ile kaydet ve sonraki ögeye geç. Emin değilsen yükleme, raporda sor.
