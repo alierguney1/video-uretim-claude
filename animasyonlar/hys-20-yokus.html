@@ -37,7 +37,7 @@
 // Her levhanın konumu ve açısı simülasyondan okunur. Animasyonda el ile hareket yok; yalnız yarış saati
 // (ağır çekim / geri sarma) oynatılır ve ekranda yazılır.
 
-/*VO:BEGIN*/ const VO = {"duration":54.93,"lines":[{"id":"l1","start":0.15,"end":3.194,"text":"Bu iki il arasında sadece 0,11 saniye var."},{"id":"l2","start":3.394,"end":5.952,"text":"Biri, 81 ilin yokuş yarışını kazandı."},{"id":"l3","start":6.152,"end":9.543,"text":"Her ili aynı büyüklükte kestim, 30 derecelik yokuştan bıraktım."},{"id":"l4","start":9.743,"end":11.602,"text":"Senin ilin bitişi görebilecek mi?"},{"id":"l5","start":12.102,"end":14.399,"text":"Ama tekerleğin köşesi olmaz. İlin var."},{"id":"l6","start":14.599,"end":16.963,"text":"Iğdır yarım metre gitti, sonra geri devrildi."},{"id":"l7","start":17.163,"end":23.245,"text":"İstanbul, İzmir, Antalya… yokuşta kaldı. Toplam 27 il, bitişi hiç göremeyecek."},{"id":"l8","start":23.445,"end":27.154,"text":"Trabzon da kaldı, Rize de. Ama Rize, 32 santim önde."},{"id":"l9","start":27.354,"end":29.728,"text":"Karaman bu kez Konya'yı geçemedi."},{"id":"l10","start":29.928,"end":33.015,"text":"Öndeki sekizin ortak noktası: hiçbirinin denizi yok."},{"id":"l11","start":33.765,"end":38.02,"text":"Kahramanmaraş! Erzurum'u 0,11 saniyeyle geçti. Çorum üçüncü."},{"id":"l12","start":38.22,"end":43.249,"text":"Şans mı? 8 farklı açıdan tekrar attım. 8'inde de Kahramanmaraş."},{"id":"l13","start":43.449,"end":45.826,"text":"Senin ilin kaçıncı geldi? Durdur, bul."},{"id":"l14","start":46.026,"end":52.334,"text":"Yokuşta kalan 27 il rövanş istiyor: 45 derece. İstanbul inebilecek mi? Yaz."}]}; /*VO:END*/
+/*VO:BEGIN*/ const VO = {"duration":53.65,"lines":[{"id":"l1","start":0.15,"end":3.194,"text":"Bu iki il arasında sadece 0,11 saniye var."},{"id":"l2","start":3.394,"end":5.952,"text":"Biri, 81 ilin yokuş yarışını kazandı."},{"id":"l3","start":6.152,"end":9.543,"text":"Her ili aynı büyüklükte kestim, 30 derecelik yokuştan bıraktım."},{"id":"l4","start":9.743,"end":11.602,"text":"Senin ilin bitişi görebilecek mi?"},{"id":"l5","start":12.102,"end":14.399,"text":"Ama tekerleğin köşesi olmaz. İlin var."},{"id":"l6","start":14.599,"end":16.963,"text":"Iğdır yarım metre gitti, sonra geri devrildi."},{"id":"l7","start":17.163,"end":23.245,"text":"İstanbul, İzmir, Antalya… yokuşta kaldı. Toplam 27 il, bitişi hiç göremeyecek."},{"id":"l8","start":23.445,"end":27.154,"text":"Trabzon da kaldı, Rize de. Ama Rize, 32 santim önde."},{"id":"l9","start":27.354,"end":29.728,"text":"Karaman bu kez Konya'yı geçemedi."},{"id":"l10","start":29.928,"end":32.928,"text":"Peki öndekiler? İlk sekizin hiçbirinin denizi yok."},{"id":"l11","start":33.678,"end":37.933,"text":"Kahramanmaraş! Erzurum'u 0,11 saniyeyle geçti. Çorum üçüncü."},{"id":"l12","start":38.133,"end":43.162,"text":"Şans mı? 8 farklı açıdan tekrar attım. 8'inde de Kahramanmaraş."},{"id":"l13","start":43.362,"end":45.739,"text":"Senin ilin kaçıncı geldi? Durdur, bul."},{"id":"l14","start":45.939,"end":52.247,"text":"Yokuşta kalan 27 il rövanş istiyor: 45 derece. İstanbul inebilecek mi? Yaz."}]}; /*VO:END*/
 const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab, statPill } = HYS;
 
 // ── veri ──
@@ -129,7 +129,7 @@ function serit(v, tau, a) {
     const gri = durdu(r, tau) && v.griyeSon !== false;
     const fill = hl ? C.accent : gri ? '#5E6E78' : C.land;
     const al = a * (v.alpha ? v.alpha(r, tau) : 1);
-    levha(r, c[0], c[1], v.S, v.th ?? TH30, poz(r, tau)[2], { fill, alpha: al, lw: v.lw ?? 3, stroke: v.stroke ?? C.ocean });
+    levha(r, c[0], c[1], v.S, v.th ?? TH30, poz(r, tau)[2] + (v.dphi || 0), { fill, alpha: al, lw: v.lw ?? 3, stroke: v.stroke ?? C.ocean });
     if (v.ikon && al > .3) {
       if (v.gizle) soru(c[0], c[1], v.ikon, al);
       else ikon(r, c[0], c[1], v.ikon, al);
@@ -165,7 +165,8 @@ const V = {};
 function gorunumler() {
   V.genis = { ils: PLAKA, S: 11, gap: -5.6, lx: 3.25, ox: 190, oy: 1105, camU: 0, ikon: 0, isaret: false, zeminA: .18, zeminW: 1.5, bitisH: 2, bitisW: 3, lw: 1.6, bitisA: .6,
     hl: (r, tau) => tau > .3 && r === lider(tau) };
-  V.acilis = { ils: [MAR, ERZ], S: 92, gap: 300, ox: 520, oy: MID - 230, camU: 38.6, ikon: 74, gizle: true };
+  V.acilis = { ils: [MAR, ERZ], S: 92, gap: 290, ox: 520, oy: MID - 110, camU: 38.6, ikon: 74, gizle: true };
+  V.ikili = { ils: [MAR, IST], S: 74, gap: 280, ox: 600, oy: MID - 200, camU: 1.6, ikon: 62 };
   V.ig = { ils: [IGD], S: 120, gap: 0, ox: 560, oy: MID + 60, camU: .4, ikon: 86 };
   V.buyuk = { ils: [IST, IZM, ANT], S: 56, gap: 200, ox: 560, oy: MID - 210, camU: 5.0, ikon: 60 };
   V.rize = { ils: [RIZ, TRA], S: 104, gap: 290, ox: 600, oy: MID - 110, camU: 4.1, ikon: 74 };
@@ -233,8 +234,8 @@ HYS.run({
     const end = i => L[i].end;
     const wt = (i, sub, off = 0) => { const l = L[i], k = Math.max(0, l.text.indexOf(sub)) / l.text.length; return l.start + (l.end - l.start) * k + off; };
     T = {
-      rew: at(1) - .05, map: end(1) - .05, izg: at(2) + 1.35, kon: wt(2, 'aynı', -.1),
-      basla: at(3) - .05, start: end(3) + .05,
+      rew: at(1) - .05, map: end(1) - .05, izg: at(2) + .9, kon: at(2) + 2.1,
+      basla: end(2) - .3, start: at(3) + .3,
       kose: at(4) - .1, ig: at(5) - .1, igGeri: wt(5, 'GERİ', -.1),
       buyuk: at(6) - .1, b27: wt(6, 'Toplam', -.1), genis2: wt(6, 'Toplam', -.3),
       rize: at(7) - .1, r32: wt(7, 'otuz', -.1),
@@ -246,9 +247,9 @@ HYS.run({
     };
     // yarış saati anahtarları [video t, τ, yumuşak]
     TK = [
-      [0, 9.05], [T.rew, 9.42], [T.rew + .1, 9.42, 1], [T.map - .1, 0], [T.start, 0],
-      [T.ig, .95], [T.buyuk, 2.15], [T.rize, 4.0], [T.lider, 6.6], [T.foto, 9.1], [T.mar, 9.40], [T.mar + 1.2, 9.70], [T.sans, 9.95],
-      [T.loop, 9.95], [T.loop + .01, 9.05],
+      [0, 8.6], [T.rew, 9.42], [T.rew + .1, 9.42, 1], [T.map - .1, 0], [T.start, 0],
+      [T.kose, .3], [T.ig, 1.25], [T.buyuk, 2.15], [T.rize, 4.0], [T.lider, 6.6], [T.foto, 9.1], [T.mar, 9.40], [T.mar + 1.2, 9.70], [T.sans, 9.95],
+      [T.loop, 9.95], [T.loop + .01, 8.6],
     ];
     return T;
   },
@@ -293,7 +294,7 @@ HYS.run({
     const opA = Math.max(W_(-1, T.rew + .15, .2), prog(t, T.loop, DUR - .1));
     serit(V.acilis, tau, opA);
     // 2) geniş: geri sarma ve start
-    const gA = Math.max(W_(T.rew, T.map + .3, .25), W_(T.start - .02, T.ig + .1, .2), W_(T.genis2, T.rize + .1, .25));
+    const gA = Math.max(W_(T.rew, T.map + .3, .25), W_(T.start - .02, T.kose + .1, .2), W_(T.genis2, T.rize + .1, .25));
     if (gA > .001) {
       serit(V.genis, tau, gA);
       if (t > T.genis2 - .3) { // 27 gri levha vurgusu
@@ -312,7 +313,7 @@ HYS.run({
       PLAKA.forEach((r, n) => {
         const f = FBY[r.ad]; if (!f) return;
         const c0 = path.centroid(f), s0 = Math.sqrt(Math.max(1, path.area(f)) / Math.PI);
-        const k1 = ease.inOutCubic(prog(t, T.izg + n * .012, T.izg + .8 + n * .012));      // harita → ızgara
+        const k1 = ease.inOutCubic(prog(t, T.izg + n * .006, T.izg + .65 + n * .006));      // harita → ızgara
         const k2 = ease.inOutCubic(prog(t, T.basla + .1 + n * .006, T.start - .25 + n * .002)); // ızgara → başlangıç
         const gq = izgaraXY(n);
         const p0 = poz(r, 0), v = V.genis;
@@ -329,6 +330,12 @@ HYS.run({
         const n = PLAKA.indexOf(r), q = izgaraXY(n);
         text(r.ad + ' ' + s, q[0] + side * 4, q[1] + (side < 0 ? -44 : 56), 34, { align: 'center', color: C.accent, alpha: kA, stroke: C.bg, strokeWidth: 7 });
       });
+    }
+    // 3b) köşe: Kahramanmaraş akıp gider, İstanbul kenarına oturur (çift anlatım)
+    const cA = W_(T.kose, T.ig + .05, .2);
+    if (cA > .001) {
+      const ms = serit(V.ikili, tau, cA);
+      ms.forEach(m => etiket(m, m.r.ad, cA, { v: V.ikili, size: 36, yan: true, sub: fmt(Math.max(0, m.x), 1) + ' m', subColor: durdu(m.r, tau) ? '#AAB7BF' : C.text }));
     }
     // 4) Iğdır
     const iA = W_(T.ig, T.buyuk + .05, .2);
@@ -365,6 +372,9 @@ HYS.run({
         textTab(cm(RIZ.mesafe - TRA.mesafe) + ' cm', Math.max(yA[0], yB[0]) + 40, Math.max(yA[1], yB[1]) + 96, 46, { align: 'left', color: C.accent, alpha: rA * k, stroke: C.bg, strokeWidth: 8 });
       }
     }
+    // önde kim? (adı gizli, mesafe simülasyondan): ana soru açık kalsın
+    const oA = W_(T.rize + .2, T.lider, .25);
+    if (oA > .001) { const L = lider(tau); statPill(SAFE.x1, 640, 'önde: ? · ' + fmt(poz(L, tau)[0], 1) + ' m', { align: 'right', size: 30, tabular: true, alpha: oA, accentDot: C.accent }); }
     // 7) Konya – Karaman
     const kA = W_(T.konya, T.lider + .05, .2);
     if (kA > .001) {
@@ -431,7 +441,8 @@ HYS.run({
     const vA = W_(T.rov, T.loop + .1, .25);
     if (vA > .001) {
       const th = lerp(TH30, Math.PI / 4, ease.inOutCubic(prog(t, T.r45 - .2, T.r45 + .8)));
-      const m = serit({ ...V.rovans, th, S: V.rovans.S * (1 + .12 * ease.inOutCubic(prog(t, T.rov, T.loop))) }, 0, vA)[0];
+      const tit = .035 * Math.sin(t * 23) * prog(t, T.istq, T.istq + .3) * (1 - prog(t, T.loop - .2, T.loop));
+      const m = serit({ ...V.rovans, th, dphi: tit, S: V.rovans.S * (1 + .12 * ease.inOutCubic(prog(t, T.rov, T.loop))) }, 0, vA)[0];
       etiket(m, IST.ad, vA, { v: V.rovans, size: 42 });
       textTab(Math.round(th * 180 / Math.PI) + '°', m.c[0] + 230, m.c[1] + 260, 72, { align: 'center', color: C.accent, alpha: vA });
       const nb = 1 + .08 * Math.sin(Math.max(0, t - T.istq) * 6.3) * prog(t, T.istq, T.istq + .3);
@@ -446,14 +457,15 @@ HYS.run({
     tablo(t, win(t, T.tab, T.rov + .1, .3));
     const ac = C.accent, Y1 = SAFE.y0 + 40 + 80, Y2 = Y1 + 104;
     HYS.headerSeq(t, [
-      { a: -1, b: T.rew, render: (a, dy) => { text('Bu iki il arasında', SAFE.x0, Y1 - 6 + dy, 56, { weight: 600, color: C.mute, alpha: a });
-        textTab(fmt(FARK, 2) + ' SANİYE', SAFE.x0, Y2 + 10 + dy, 104, { color: ac, alpha: a }); } },
+      { a: -1, b: T.rew, render: (a, dy) => { text('81 İL YOKUŞTAN AŞAĞI', SAFE.x0, Y1 - 6 + dy, 58, { alpha: a, maxW: SAFE.x1 - SAFE.x0 });
+        textTab(fmt(FARK, 2) + ' SANİYE', SAFE.x0, Y2 + 10 + dy, 104, { color: ac, alpha: a });
+        text('birinci ile ikinci arası', SAFE.x0, Y2 + 64 + dy, 38, { weight: 600, color: C.mute, alpha: a }); } },
       { a: T.rew, b: T.map, str: '81 İL · YOKUŞ YARIŞI', sub: 'biri birinci oldu', size: 76 },
       { a: T.map, b: T.izg, str: '81 ili kestim', sub: 'hepsi aynı büyüklükte', size: 78 },
       { a: T.izg, b: T.basla, str: 'Hepsi aynı alanda', sub: 'Konya küçüldü, Yalova büyüdü', size: 74 },
-      { a: T.basla, b: T.start, render: (a, dy) => { text('Senin ilin', SAFE.x0, Y1 - 6 + dy, 60, { weight: 600, color: C.mute, alpha: a });
+      { a: T.basla, b: T.kose, render: (a, dy) => { text('Senin ilin', SAFE.x0, Y1 - 6 + dy, 60, { weight: 600, color: C.mute, alpha: a });
         text('bitişi görebilecek mi?', SAFE.x0, Y2 - 10 + dy, 76, { alpha: a, maxW: SAFE.x1 - SAFE.x0 }); } },
-      { a: T.start, b: T.ig, str: 'Tekerleğin köşesi olmaz', sub: 'ilin var', size: 66 },
+      { a: T.kose, b: T.ig, str: 'Tekerleğin köşesi olmaz', sub: 'ilin var', size: 66 },
       { a: T.ig, b: T.buyuk, str: 'IĞDIR', sub: 'yarım metre gitti, sonra geri', size: 96, color: ac },
       { a: T.buyuk, b: T.b27, str: 'YOKUŞTA KALDI', sub: 'İstanbul · İzmir · Antalya', size: 92 },
       { a: T.b27, b: T.rize, str: '27 il yokuşta', sub: 'bitişi hiç göremeyecek', size: 92 },
@@ -461,7 +473,7 @@ HYS.run({
         text('RİZE ' + cm(RIZ.mesafe - TRA.mesafe) + ' cm ÖNDE', SAFE.x0, Y2 + 4 + dy, 92, { color: ac, alpha: a, maxW: SAFE.x1 - SAFE.x0 }); } },
       { a: T.konya, b: T.lider, str: 'Karaman yokuşta', sub: 'Konya ' + KON.sira + '. bitirdi', size: 92 },
       { a: T.lider, b: T.deniz, str: 'Öndeki 8 il', sub: 'ortak noktaları ne?', size: 92 },
-      { a: T.deniz, b: T.foto, str: 'Hiçbirinin denizi yok', sub: 'ilk 8: hepsi iç kesimde', size: 76 },
+      { a: T.deniz, b: T.foto, str: 'Hiçbirinin denizi yok', sub: 'ilk kıyı ili ancak 9.: ' + Y.sonuc[8].ad, size: 76 },
       { a: T.foto, b: T.mar + .25, str: 'Son metre…', sub: 'ağır çekim', size: 92 },
       { a: T.mar + .25, b: T.sans, render: (a, dy) => { text('BİRİNCİ', SAFE.x0, Y1 - 6 + dy, 52, { weight: 600, color: C.mute, alpha: a });
         text(MAR.ad.toLocaleUpperCase('tr'), SAFE.x0, Y2 + 10 + dy, 104, { color: ac, alpha: a, maxW: SAFE.x1 - SAFE.x0 });
@@ -471,8 +483,9 @@ HYS.run({
       { a: T.rov, b: T.loop, render: (a, dy) => { text('RÖVANŞ', SAFE.x0, Y1 - 6 + dy, 56, { weight: 600, color: C.mute, alpha: a });
         text('27 il · 45 derece', SAFE.x0, Y2 + 4 + dy, 84, { alpha: a, maxW: SAFE.x1 - SAFE.x0 });
         text('İstanbul inebilecek mi?', SAFE.x0, Y2 + 78 + dy, 50, { weight: 600, color: ac, alpha: a * prog(t, T.istq, T.istq + .3) }); } },
-      { a: T.loop, b: DUR + 1, noFadeOut: true, render: (a, dy) => { text('Bu iki il arasında', SAFE.x0, Y1 - 6 + dy, 56, { weight: 600, color: C.mute, alpha: a });
-        textTab(fmt(FARK, 2) + ' SANİYE', SAFE.x0, Y2 + 10 + dy, 104, { color: ac, alpha: a }); } },
+      { a: T.loop, b: DUR + 1, noFadeOut: true, render: (a, dy) => { text('81 İL YOKUŞTAN AŞAĞI', SAFE.x0, Y1 - 6 + dy, 58, { alpha: a, maxW: SAFE.x1 - SAFE.x0 });
+        textTab(fmt(FARK, 2) + ' SANİYE', SAFE.x0, Y2 + 10 + dy, 104, { color: ac, alpha: a });
+        text('birinci ile ikinci arası', SAFE.x0, Y2 + 64 + dy, 38, { weight: 600, color: C.mute, alpha: a }); } },
     ]);
   },
   sounds(T, at, DUR) {

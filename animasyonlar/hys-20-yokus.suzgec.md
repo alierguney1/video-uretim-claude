@@ -2,7 +2,10 @@
 
 İlk sürüm: `hys-20-yokus.html` (54,93 sn, check temiz, kontak sayfası incelendi). Süzgeçler: `viral-hooks`
 (hook-checklist, anti-patterns), `viral-short-form` (retention), `viral-captions-and-ctas` (bait-check).
-Durum: **onay bekliyor.** Onaydan sonra kod güncellenir, check + kontak tekrarlanır.
+Durum: **onaylandı ve uygulandı (Ali, 1 Ara: "tamam bunları da yap").** Uygulananlar: (1) açılış yazısı "81 İL YOKUŞTAN AŞAĞI" + yarış ×0,25;
+(2) start 11,7 → 10,0 sn; (3) köşe sahnesi Kahramanmaraş / İstanbul çift şerit; (4) "önde: ? · x m" göstergesi (Rize–Karaman sahneleri);
+(5) kuyruk 1,4 sn (53,65 sn), rövanşta titreme. Cilalama: "ve sonra" testi → l10 "Peki öndekiler?" ile bağlandı; alt başlık "ilk kıyı ili ancak 9.: Kastamonu".
+check temiz, kontak + spektrogram incelendi, final render + kapak (istanbul) gömüldü.
 
 ## 1. KANCA (0–3,2 sn) · puan 6/10
 

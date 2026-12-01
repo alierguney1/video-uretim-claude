@@ -1,0 +1,74 @@
+{
+  "kaynak": "hys-20-yokus.html",
+  "varyantlar": [
+    {
+      "ad": "kacinci",
+      "tur": "kendi ilin",
+      "t": 12.9,
+      "karart": 0.08,
+      "baslik": [
+        "81 İLİ YOKUŞTAN",
+        "*BIRAKTIM*"
+      ],
+      "baslikY": 260,
+      "boyut": 130,
+      "alt": "Senin ilin *kaçıncı* geldi?",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "eyes",
+          "x": 880,
+          "y": 1300,
+          "boyut": 170,
+          "aci": -8
+        }
+      ]
+    },
+    {
+      "ad": "istanbul",
+      "tur": "imkânsız iddia",
+      "t": 19.8,
+      "karart": 0.06,
+      "baslik": [
+        "İSTANBUL",
+        "*YOKUŞTA KALDI*"
+      ],
+      "baslikY": 260,
+      "boyut": 135,
+      "alt": "81 il yarıştı. *27'si* inemedi",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "face-screaming-in-fear",
+          "x": 880,
+          "y": 1320,
+          "boyut": 170,
+          "aci": 8
+        }
+      ]
+    },
+    {
+      "ad": "saniye",
+      "tur": "gizem nesnesi",
+      "t": 1.2,
+      "karart": 0.05,
+      "baslik": [
+        "*0,11 SANİYE*",
+        "HANGİ İL?"
+      ],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "81 ilin *yokuş yarışı*",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "thinking-face",
+          "x": 880,
+          "y": 1320,
+          "boyut": 170,
+          "aci": -8
+        }
+      ]
+    }
+  ]
+}

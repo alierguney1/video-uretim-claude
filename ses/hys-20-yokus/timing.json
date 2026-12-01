@@ -1,5 +1,5 @@
 {
-  "duration": 54.93,
+  "duration": 53.65,
   "lines": [
     {
       "id": "l1",
@@ -58,31 +58,31 @@
     {
       "id": "l10",
       "start": 29.928,
-      "end": 33.015,
-      "text": "Öndeki sekizin ortak noktası: hiçbirinin denizi yok."
+      "end": 32.928,
+      "text": "Peki öndekiler? İlk sekizin hiçbirinin denizi yok."
     },
     {
       "id": "l11",
-      "start": 33.765,
-      "end": 38.02,
+      "start": 33.678,
+      "end": 37.933,
       "text": "Kahramanmaraş! Erzurum'u 0,11 saniyeyle geçti. Çorum üçüncü."
     },
     {
       "id": "l12",
-      "start": 38.22,
-      "end": 43.249,
+      "start": 38.133,
+      "end": 43.162,
       "text": "Şans mı? 8 farklı açıdan tekrar attım. 8'inde de Kahramanmaraş."
     },
     {
       "id": "l13",
-      "start": 43.449,
-      "end": 45.826,
+      "start": 43.362,
+      "end": 45.739,
       "text": "Senin ilin kaçıncı geldi? Durdur, bul."
     },
     {
       "id": "l14",
-      "start": 46.026,
-      "end": 52.334,
+      "start": 45.939,
+      "end": 52.247,
       "text": "Yokuşta kalan 27 il rövanş istiyor: 45 derece. İstanbul inebilecek mi? Yaz."
     }
   ]

@@ -3,7 +3,8 @@
 Seri: Harita Yalan Söyler · Bölüm 20 · Ali (1 Ara 2026): fikir havuzu §0000000 sıra 1, "1'i yapalım".
 Turnuva serisinin 1. turu. hys-19'un (il kartondan kesilir, parmakta dengelenir) doğal devamı: bu kez kesilen il yokuştan bırakılıyor.
 
-Durum: **sahne listesi onaylandı (Ali, 1 Ara: "devam et")**. İlk sürüm: `hys-20-yokus.html`, check temiz, kontak sayfası incelendi.
+Durum: **render + kapak hazır** (out/hys-20-yokus/hys-20-yokus-kapakli.mp4, 53,65 sn, kapak: istanbul). Süzgeç: `hys-20-yokus.suzgec.md`.
+Yayın paketi: `hys-20-yokus.yayin.json` (YouTube / Instagram / TikTok), **onay: false** (Ali'nin yayın onayı bekleniyor).
 
 **Tek cümle:** 81 il aynı alana kesilip 30°'lik yokuştan aynı itişle bırakıldı. **Kahramanmaraş, Erzurum'u 0,12 saniyeyle
 geçip birinci oldu.** 81 ilin 27'si bitişi göremedi: İstanbul, İzmir, Antalya, Adana, Trabzon da yokuşta kaldı.
