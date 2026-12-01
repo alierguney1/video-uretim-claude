@@ -5,6 +5,48 @@ Bu dosya diğer ajanların aynı araştırmayı sıfırdan tekrarlamaması için
 > Temel kural ([MOTION_RULES.md](../MOTION_RULES.md) · [STYLE.md](../STYLE.md)):
 > Ekrandaki her sayı **kodda gerçek veriden** hesaplanır. Uydurma istatistik yok. Her video kendi kancası, ters köşesi, ara ödülleri ve döngüsüyle ayrışır.
 
+## 0000000. Yeni mekanikler: pazar sinyali + kendi yorumlarımız (1 Ara 2026)
+
+**Girdiler (gerçek sinyal, uydurma yok):** YouTube Data API ile TR ve EN Shorts araması (Haz 2025 – Kas 2026, izlenmeye göre),
+kendi kanalımızın 13 Short'u ve tüm yorumları (YT, 1 Ara). vidIQ kredisi yine yok.
+
+**Kendi kanalımız (YT, 1 Ara):** 21,7 B toplam izlenme, 15 abone. En iyi iki YT bölümü küresel paradoks: "eğri çizgi" 3.674,
+Kırşehir 3.157. Türkiye içi bölümler 1,0–1,6 B. **En çok yorum "senin ilin" mekaniğinden:** plaka-nüfus 11, Konya 8
+("Büyüdü (giresun) 52->62", "73-52 Bayburt", "63 Şanlıurfalıyım", "Gümüşhane"). İnsanlar sorulmadan ilini yazıyor.
+**Açık borçlar:** (1) Grönland yorumunda "Türkiye'nin gerçek boyutu yakında ayrı videoda!" dedik. (2) Batı yorumunda
+"benim ilimde kaç dakika?" isteği. (3) Kırşehir yorumları: "Dünyanın merkezi Burdur / Çorum".
+
+**Pazar sinyali (izlenme / yorum):**
+
+| Video | Kanal | İzlenme | Yorum | Ders |
+| --- | --- | --: | --: | --- |
+| Türkiye Gerçekte Ne Kadar Büyük? | Evrim Ağacı | 9,55 M | 2.343 | Türkiye'nin gerçek boyutu talebi dev; yorum: "ne o minnacık görünüyor ülkemiz" |
+| Türkiye Haritasını Yorumlarla Kuruyoruz · 1. Gün | Haritayı Yönet | 781 B | **38.795** | "Şehrini yaz" = yorum oranı %5. Seri boyunca "380k yorum". Yorumlar: "İzmirliler buraya 👇" |
+| Can Countries Roll Down a Hill (seri) | Had I Known | 0,3–3,7 M | — | Ülke şekilleri fizik yarışında; yorum: "Do one where Greece wins" (taraftarlık) |
+| Every part of this chicken is a real country | MossBox | 7,7 M | 10.167 | Şekil pareidolisi; TR'de "Nesnelere Benzeyen Ülkeler" 2,1 M |
+| Negara negara yang hampir bersentuhan | Harus Tahu | 3,7 M | — | "Neredeyse komşu" formatı |
+| If all the ice melted, which city survives | The Missing Context | 4,85 M | — | Su yükselir, herkes kendi şehrini bekler |
+| Cumhuriyet döneminde adı değişen il | Coğrafya Dersim | 1,17 M | — | "Plaka yoklaması" fikrini (aşağıda) güçlendiriyor |
+| Türkiye Avrupa'da Olsaydı? / Haritalarda Neden Küçük | Haritalar Konuşuyor / Bilgiye Katıl | 1,07 M / 950 B | — | Türkiye ölçeği tekrar tekrar tutuyor |
+
+**Ali'nin kuralı korunuyor:** "yeniden sırala → eski → yeni" (plaka) tekrarı yok. Aşağıdakilerin hepsi **yeni bir mekanik**
+getiriyor ama kanıtlanmış iki motoru koruyor: *herkesin bir sonucu var* (yorum) + *kazanan/kaybeden ikilisi* (gönderme).
+
+| Sıra | Fikir | Yeni mekanik | Kanca (ilk 2 sn) | Kanca türü | Veri / ilk hesap | Karar |
+| :-: | --- | --- | --- | --- | --- | --- |
+| 1 | **81 İl Yokuş Yarışı** (turnuva serisi) | Fizik yarışı + eleme turu: 81 il poligonu eşit alana ölçeklenir, aynı rampadan yuvarlanır. Gruplar → çeyrek → final, her bölüm bir tur | "81 ili tekerlek yaptım. Senin ilin kaçıncı geldi?" | yarış / tahmin et | Gerçek 2B katı cisim simülasyonu `tools/` içinde önceden hesaplanır, yörünge JSON, kare `t`'den okunur. Taslak yuvarlaklık (Polsby-Popper, düşük çözünürlüklü topo): en yuvarlak Rize, Zonguldak, Bartın, Kars; en girintili Muğla, İzmir, Çanakkale. **Kıyı girintisi sonucu belirler, yüksek çözünürlüklü sınırla tekrar hesapla** | **En yüksek.** Kanalın hiç kullanmadığı mekanik, seri + taraftarlık (yorum: "Bursa finale"), harita yorgunluğunu kırar |
+| 2 | **Türkiye'nin gerçek boyutu: Avrupa'ya karşı** (borç kapanışı) | Türkiye haritada Avrupa ülkelerinin üstüne kayar, her durakta Mercator'un yediği oran sayaçta | "Türkiye, Almanya'nın 2 katından büyük. Haritada neden aynı boyda?" | yanlış inanış | Kaba hesap: Türkiye/Almanya alanı ~2,2 kat; Mercator ölçeği Türkiye ~1,66, Almanya ~2,55 → haritada ~1,4 kat görünür. Kodda poligonla kesinleşir. Evrim Ağacı'ndan farkı: Grönland değil Avrupa; **gurbetçi akrabaya gönderme** (Almanya, Hollanda, Fransa) | **Yüksek.** Yorumda söz verdik; talep 9,5 M ile kanıtlı. Kapanışta cliffhanger: "Türkiye kendi içinde de yalan söylüyor: Kastamonu Adana'dan büyük görünür" → 27 Kas #2 |
+| 3 | **Neredeyse komşu iller / Arada kalan il** | Merak boşluğu iki ilin arasındaki dar şeritte: "Bu ~9 km kimin?" Cevap üçüncü il | "Ankara ile Karabük komşu değil. Aradaki birkaç km kimin?" | gizem | Taslak (komşu olmayan il çiftlerinde en kısa sınır mesafesi): Ankara–Karabük ~9 km, İzmir–Denizli ~12 km, Rize–Bayburt ~15 km, Isparta–Denizli ~15 km, Kocaeli–Bilecik ~16 km. **Topo düşük çözünürlüklü** (Kilis–Hatay, Şırnak–Batman 0 km çıktı = topoloji hatası): HGM/GADM sınırıyla iki kaynaktan doğrulamadan ekrana yazılmaz | **Yüksek.** Rakip ikililer + "arada kalan" il üç ayrı kitle |
+| 4 | **"İlini yaz" seri motoru** | Format: sabit yorum "İlini yaz, en çok yazılan il sıradaki bölüm". Her bölüm bir ilin haritada söylediği yalan: Mercator şişmesi, hangi ülke kadar, gün doğumu, merkezden en uzak sınır (Mersin ~199 km, Yalova ~32 km), komşu sayısı (Konya/Erzincan/Erzurum 9, Kilis 1) | "En çok yorum Sivas'tan geldi. Sivas, haritan sana yalan söylüyor." | kimlik / söz | Tek `il-karti` şablonu, 81 ilin verisi tek JSON'da. Yorum kanıtı: kendi kanalımızda sorulmadan il yazılıyor; Haritayı Yönet'te %5 yorum oranı | **Yüksek, format.** Kendi oyununu kopyalamaz: biz il kurmuyoruz, gerçek hesap veriyoruz. Fikir sıkıntısını kalıcı çözer |
+| 5 | **81 ilden bir hayvan** (şekil pareidolisi) | Harita yok: il silüetleri döndürülüp birleşerek tavuk/kartal olur, her parça etiketli | "Bu tavuğun her parçası Türkiye'de bir il. Gagası hangisi?" | görsel bulmaca | Sadece döndürme + ölçek, ölçek oranı ekranda (dürüstlük). Uydurma sayı yok | **Orta-yüksek.** Durdur-bul doğal; TR'de 2,1 M ve EN'de 7,7 M kanıtı. "Harita yalan söyler" çatısına "haritada hiç bu açıdan bakmadın" diye bağlanır |
+| 6 | **Buzullar erise hangi ile deniz gelir?** | Su seviyesi sayacı metre metre yükselir, her il kendi anını bekler | "Buzullar tamamen erise Türkiye'de hangi il denize kavuşur?" | ya …olursa | Yükselti modeli (ETOPO/SRTM) + tüm buzullar erirse yükselme miktarı resmî kaynakla (USGS vb.) doğrulanmalı. Bizim IG yorumu: "Karaman'a deniz gelmiş" | **Araştır.** Ters köşe çıkmazsa (yalnız kıyı illeri) ele |
+
+**Mevcut havuza destek:** "Plaka yoklaması" (adı değişen iller) 1,17 M'lik rakip videoyla kanıtlandı, öne alınabilir.
+"Dünyanın merkezi" yorumları (Burdur, Çorum) "Her il kendini merkez sanıyor, hangisi haklı?" diye kısa bir devam bölümü olabilir.
+
+**Önerilen sıra** (09-gunes, hys-18-uzun-gece olarak yayında): **2 (gerçek boyut)** → **1 (yarış, 1. tur)** → 3 → 1'in 2. turu →
+4'ün ilk bölümü (yarış yorumlarından en çok yazılan il). 5 araya, 6 hesaplanınca.
+
 ## 000000. Arama verisiyle fikirler (29 Kas 2026)
 
 Kaynak: Google Trends TR günlük (zayıf: futbol, İstanbul rüzgârı, tapu), Google otomatik tamamlama (TR), vidIQ trend Shorts
