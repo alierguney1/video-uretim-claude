@@ -47,6 +47,8 @@ const BITIS = 40, TH30 = Y.parkur.egimDerece * Math.PI / 180;
 const MAR = BY['Kahramanmaraş'], ERZ = BY['Erzurum'], COR = BY['Çorum'], IGD = BY['Iğdır'];
 const IST = BY['İstanbul'], IZM = BY['İzmir'], ANT = BY['Antalya'], RIZ = BY['Rize'], TRA = BY['Trabzon'], KON = BY['Konya'], KAR = BY['Karaman'];
 const KNY = KON, YAL = BY['Yalova'];
+// Kapak karesi (tools/kapak.mjs ?nohead ile açar): ızgarada etiket ve vurgu yok, 81 il sade. Render'ı etkilemez.
+const KAPAK = new URLSearchParams(location.search).has('nohead');
 const ILK8 = Y.sonuc.slice(0, 8);
 const DNF = Y.sonuc.filter(r => r.bitis === null);
 const PLAKA = [...Y.sonuc].sort((a, b) => a.plaka - b.plaka);
@@ -321,11 +323,11 @@ HYS.run({
         let x = lerp(c0[0], gq[0], k1), y = lerp(c0[1], gq[1], k1), s = lerp(s0, IZG_S, k1), rot = 0;
         x = lerp(x, st[0], k2); y = lerp(y, st[1], k2); s = lerp(s, v.S, k2); rot = lerp(0, TH30, k2);
         const vis = prog(t, T.izg - .2, T.izg + .2);
-        const hl = (r === KNY || r === YAL) && t > T.kon && t < T.basla + .3;
+        const hl = !KAPAK && (r === KNY || r === YAL) && t > T.kon && t < T.basla + .3;
         levha(r, x, y, s, rot, 0, { alpha: mA * vis, fill: hl ? C.accent : C.land, lw: lerp(2.2, 1.6, k2) });
       });
       // Konya küçüldü / Yalova büyüdü
-      const kA = mA * W_(T.kon, T.basla + .2, .25);
+      const kA = KAPAK ? 0 : mA * W_(T.kon, T.basla + .2, .25);
       [[KNY, 'küçüldü', -1], [YAL, 'büyüdü', 1]].forEach(([r, s, side]) => {
         const n = PLAKA.indexOf(r), q = izgaraXY(n);
         text(r.ad + ' ' + s, q[0] + side * 4, q[1] + (side < 0 ? -44 : 56), 34, { align: 'center', color: C.accent, alpha: kA, stroke: C.bg, strokeWidth: 7 });

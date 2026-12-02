@@ -2,12 +2,25 @@
   "ad": "hys-20-yokus",
   "onay": false,
   "zaman": null,
-  "kapak": "istanbul",
+  "kapak": "yaris-izgara",
   "not": "Yayın onayı bekliyor (Ali). Veri: tools/hys-20-yaris.mjs (geoBoundaries TUR ADM1, fizik simülasyonu: aynı alan, 30°, aynı itiş, kuzey yukarı; 8 başlangıç açısıyla sağlamlık testi).",
   "youtube": {
     "baslik": "81 ili tekerlek yapıp yokuştan bıraktım 😳 İstanbul yokuşta kaldı #harita #türkiye",
     "aciklama": "81 ili aynı büyüklükte kesip 30 derecelik yokuştan bıraktım. Kazanan Kahramanmaraş, Erzurum sadece 0,11 saniye geride! 🏁\n\n• 1. Kahramanmaraş 9,52 sn · 2. Erzurum 9,63 sn · 3. Çorum 9,88 sn\n• 27 il bitişi hiç göremedi: İstanbul, İzmir, Antalya, Trabzon, Rize, Adana…\n• Trabzon da Rize de yokuşta kaldı, ama Rize 32 santim önde\n• Karaman yokuşta kaldı, Konya 18. bitirdi\n• Ankara 35. sırada bitişi görebildi\n• İlk 8'in hiçbirinin denize kıyısı yok\n• Tuhaf detay: Iğdır yarım metre gitti, sonra geri devrildi. Geri giden tek il\n\nŞans mı? Yarışı 8 farklı başlangıç açısıyla tekrarladım: 8'inde de Kahramanmaraş birinci. Orta sıralar başlangıç açısına göre değişebilir; tablodaki sıra bu yarışın sırası.\n\nSenin ilin kaçıncı geldi? Sonda durdur, 81 il tabloda.\n\nNasıl hesaplandı: Her il düzgün kalınlıkta bir levha, alanı aynı, kuzey yukarı başlıyor. Kaymadan yuvarlanıyor; köşesi yere her çarptığında enerji kaybediyor (açısal momentum korunumu). Herkese aynı ilk itiş. Yarış çoğunlukla ağır çekimde gösteriliyor, hız ekranda yazıyor.\nAdalar hariç, her ilin en büyük kara parçası yarıştı (İstanbul: Avrupa yakası, Çanakkale: Anadolu yakası). Sınırlar: geoBoundaries TUR ADM1.\n\n#harita #türkiye #iller #kahramanmaraş #fizik",
-    "etiketler": ["81 il", "iller", "harita", "türkiye", "kahramanmaraş", "erzurum", "istanbul", "trabzon", "rize", "fizik simülasyonu", "yokuş yarışı", "memleket"],
+    "etiketler": [
+      "81 il",
+      "iller",
+      "harita",
+      "türkiye",
+      "kahramanmaraş",
+      "erzurum",
+      "istanbul",
+      "trabzon",
+      "rize",
+      "fizik simülasyonu",
+      "yokuş yarışı",
+      "memleket"
+    ],
     "gizlilik": "public",
     "kategori": 27,
     "sabitYorum": "Senin ilin kaçıncı geldi? 👇 Rövanşta yokuşta kalan 27 il 45 derecelik yokuşta yarışacak. İstanbul bu kez inebilecek mi, tahminini yaz."

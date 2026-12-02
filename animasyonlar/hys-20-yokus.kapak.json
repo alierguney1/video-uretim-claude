@@ -69,6 +69,75 @@
           "aci": -8
         }
       ]
+    },
+    {
+      "ad": "yaris-izgara",
+      "tur": "kendi ilin",
+      "t": 9.0,
+      "karart": 0.05,
+      "baslik": [
+        "81 İLİ",
+        "*YARIŞTIRDIM*"
+      ],
+      "baslikY": 250,
+      "boyut": 160,
+      "alt": "Senin ilin *kaçıncı* geldi?",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "eyes",
+          "x": 880,
+          "y": 1330,
+          "boyut": 170,
+          "aci": -8
+        }
+      ]
+    },
+    {
+      "ad": "yaris-istanbul",
+      "tur": "imkânsız iddia",
+      "t": 12.9,
+      "karart": 0.05,
+      "baslik": [
+        "İLLERİ",
+        "*YARIŞTIRDIM*"
+      ],
+      "baslikY": 250,
+      "boyut": 160,
+      "alt": "İstanbul *yokuşta kaldı*",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "face-screaming-in-fear",
+          "x": 880,
+          "y": 1330,
+          "boyut": 170,
+          "aci": 8
+        }
+      ]
+    },
+    {
+      "ad": "yaris-foto",
+      "tur": "gizem nesnesi",
+      "t": 1.2,
+      "karart": 0.05,
+      "baslik": [
+        "81 İLİ",
+        "*YARIŞTIRDIM*"
+      ],
+      "baslikY": 250,
+      "boyut": 160,
+      "alt": "Kazanan *0,11 saniye* önde",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "thinking-face",
+          "x": 880,
+          "y": 1330,
+          "boyut": 170,
+          "aci": -8
+        }
+      ]
     }
   ]
 }
