@@ -7,7 +7,18 @@
   "youtube": {
     "baslik": "Yılın en uzun gecesi Türkiye'de nerede? 😳 Kars değil, Erzurum değil #21aralık #harita",
     "aciklama": "21 Aralık yılın en uzun gecesi. Peki Türkiye'de en uzun gece hangi ilde? Kars değil, Erzurum değil: Sinop. 🌙\n\n• En uzun gece: Sinop, 14 saat 54 dakika\n• En kısa gece: Hatay, 14 saat 19 dakika (35 dk fark)\n• Geceyi doğu değil, kuzey uzatıyor\n• Güneş ilk Hakkari'de doğuyor (07:16), Edirne'ye 81 dakika sonra varıyor (08:37)\n• Akşam ilk Iğdır kararıyor (16:42), en son İzmir (17:54)\n• Asıl tuzak: en uzun gece bitince sabahlar aydınlanmıyor. En geç güneş doğuşu Ocak'ın ilk haftasında (İstanbul'da 4 Ocak, 08:29)\n\nSenin ilinde güneş kaçta doğuyor? Sonda durdur, 81 il tabloda.\n\nHesap: NOAA güneş denklemleri, 21 Aralık 2026, il merkezi, deniz seviyesi (±2 dk), TSİ.\n\n#21aralık #enuzungece #harita #türkiye #sinop #güneş #kış",
-    "etiketler": ["21 aralık", "en uzun gece", "yılın en uzun gecesi", "harita", "türkiye", "sinop", "güneş doğuşu", "kış gündönümü", "hakkari", "edirne"],
+    "etiketler": [
+      "21 aralık",
+      "en uzun gece",
+      "yılın en uzun gecesi",
+      "harita",
+      "türkiye",
+      "sinop",
+      "güneş doğuşu",
+      "kış gündönümü",
+      "hakkari",
+      "edirne"
+    ],
     "gizlilik": "public",
     "kategori": 27,
     "sabitYorum": "Senin ilinde güneş kaçta doğuyor? İlini ve saatini yaz 👇 (Sinop: 08:04)"
@@ -22,5 +33,11 @@
     "yorum": true,
     "aiEtiketi": true,
     "muzikOnay": true
+  },
+  "yayinlandi": {
+    "youtube": {
+      "url": "https://youtube.com/shorts/wyVpduF80DI",
+      "tarih": "2026-11-27"
+    }
   }
 }
