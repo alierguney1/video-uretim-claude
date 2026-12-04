@@ -5,6 +5,70 @@ Bu dosya diğer ajanların aynı araştırmayı sıfırdan tekrarlamaması için
 > Temel kural ([MOTION_RULES.md](../MOTION_RULES.md) · [STYLE.md](../STYLE.md)):
 > Ekrandaki her sayı **kodda gerçek veriden** hesaplanır. Uydurma istatistik yok. Her video kendi kancası, ters köşesi, ara ödülleri ve döngüsüyle ayrışır.
 
+## 00000000. Viral denetim + 8 yeni fikir (4 Ara 2026)
+
+**Girdiler:** YouTube Data API: kanalın 13 Short'u ve tüm yorumları, TR'de 1 Kas sonrası en çok izlenen kısa harita/il
+videoları (7 arama). vidIQ kredisi yok, Instagram verisi bu turda yok. `hys-20-yokus` hâlâ yayında değil (onay bekliyor).
+
+**Kanal (YT, 4 Ara):** Türkiye içi bölümler 1,3–1,7 B'de sabit; yorum yalnız "senin ilin" bölümlerinde (plaka-nüfus 11, Konya 8).
+**Ödenmemiş borç:** "En doğu?" iki ayrı yorumda soruldu (11 ve 12'nin altında); 12'nin sabit yorumu "cevap sonraki videoda" diyor.
+Üç haftadır cevapsız.
+
+**Pazar (TR, 1 Kas – 4 Ara, izlenme / yorum):**
+
+| Video | Kanal | İzlenme | Yorum | Bize dersi |
+| --- | --- | --: | --: | --- |
+| 1990'da Türkiye Fırat'ı 30 gün durdurdu | ERN Maps | 1,63 M | 1.240 | Su + harita + tarihî olay |
+| Uzunluk Yarışı: Türkiye ve 5 ülke | Neşeli Ülkeler | 1,36 M | 208 | **Yarış formatı** (hys-20'yi destekliyor) |
+| Cumhuriyet döneminde adı değişen il | Coğrafya Dersim | 1,17 M | 161 | İl tarihi / plaka kimliği |
+| Türkiye Avrupa'da olsaydı? | Haritalar Konuşuyor | 1,08 M | 716 | Türkiye ölçeği (gerçek boyut borcu) |
+| Türkiye'nin doğusunda kış neden sert? | Akıbet TV | 907 B | 492 | **Mevsim: kış / soğuk** |
+| Türkiye'nin en yaygın isimleri Türkçe değil | Everytime Bilgi | 690 B | **4.078** | İsim kimliği = yorum motoru |
+| Bu ülke %93,4 kusursuz daire | Geo on the go | 625 B | 597 | Şekil / yuvarlaklık (hys-20) |
+| Türkiye'ye iki Almanya sığar | compalecof | 302 B | 22 | Gerçek boyut, rakip doluyor |
+| 81 İli Gezmenin En Kısa Yolu | Kafa Haritası | 181 B | 86 | hys-09'un konusu, rakip büyüdü |
+| Sular yükselirse en son hangi il batar? | Franko | 141 B | 52 | 1 Ara #6'yı rakip yaptı |
+| 81 İl Turnuvası Bölüm 4 | ÇizgiGece | 54 B | **2.590** | Turnuva = %4,8 yorum oranı (taraftarlık) |
+
+### Kayıtlı fikirlerin viral puanı (1–10; normal insan testi + pazar kanıtı)
+
+| Fikir (kaynak) | Puan | Gerekçe | Karar |
+| --- | :-: | --- | --- |
+| **81 İl Yokuş Yarışı** (1 Ara #1, `hys-20`) | **8** | Yarış 1,36 M, turnuva %4,8 yorum, daire 625 B. Herkesin bir sırası var + Kahramanmaraş/Erzurum ikilisi | **Hemen yayınla.** 53,65 sn hedefin (30–45) üstünde: tutmazsa 45 sn'lik kesim dene |
+| İlini yaz seri motoru (1 Ara #4) | 8 | Kendi yorumlarımız sorulmadan il yazıyor | Yarış yorumlarıyla başlat |
+| Google Haritalar ilini şişiriyor (27 Kas #2) | 8 | Herkeste Google Haritalar var, kanal adının özü, 63 ters çift | Gerçek boyutla aynı bölüm ya da hemen ardı |
+| Gerçek boyut: Avrupa (1 Ara #2) | 7 | Talep kanıtlı (1,08 M + borç yorumu) ama bu ay 2 rakip yaptı | Yalnız Mercator oran sayacı + illerle farklılaşırsa |
+| Adı değişen il / plaka yoklaması (29 Kas #1) | 7 | 1,17 M kanıt, ama rakip 9 Kas'ta yaptı | Yeni fikir N2'ye birleştir |
+| En soğuk il (29 Kas #3) | 7 | Kış ilgisi 907 B; MGM ters köşe vermezse ele | Aralık ortası, doğrulamaya bağlı |
+| Piyango haritası (29 Kas #2) | 7 | 31 Aralık penceresi, kişi başına oran = harita yalanı; resmî il listesi bulunmazsa ölü | Veri ara |
+| Neredeyse komşu iller (1 Ara #3) | 7 | Gizem güçlü, sınır verisi iki kaynakla doğrulanmalı | Ocak |
+| İlçe ↔ komşu il (27 Kas #5) | 7 | Kimlik en güçlü, veri ağır | Ocak |
+| 81 ilden hayvan (1 Ara #5) | 6 | İzletir, göndertmez; kanal kimliğinden uzak | Araya |
+| İlin hangi ülke kadar (27 Kas #3) | 6 | Yabancı kıyas (NY dersi: 0,39/1000 paylaşım) | Düşük |
+| 81 il arabayla (29 Kas #4) | 5 | hys-09'un tekrarı, rakip aynı konuda | Ele |
+| Buzullar erise (1 Ara #6) | 5 | Rakip 26 Kas'ta yaptı (141 B), ters köşe belirsiz | Ele |
+| Denizden en uzak il (27 Kas #4) | 5 | Kimse sormuyor | Ele |
+
+### 8 yeni fikir
+
+Hesaplananlar repo verisiyle (`veri/hys-14/merkezler.json` GeoNames il merkezi, `veri/hys-14/hgm-alan.json` HGM alan).
+**"Doğrulanacak"** yazanlar kaynak bulunmadan ekrana çıkmaz.
+
+| # | Fikir | Kanca (ilk 2 sn) | Neden viral | Veri | Puan |
+| :-: | --- | --- | --- | --- | :-: |
+| N1 | **Yılbaşını 81 ilin 81'i de yanlış saatte kutluyor** | "Bu gece 81 ilin hiçbiri yeni yıla gece yarısında girmeyecek." | Türkiye saati (UTC+3) 45° D boylamına göre. Gerçek güneş gece yarısı **Iğdır'da 00:06:58**, Ankara 00:51, İstanbul 01:07, **Çanakkale 01:17:30** (fark 70,5 dk). 81 ilin 81'i erken kutluyor. Herkesin bir saati var (durdur-bul) + Iğdır'ın en doğru il olması **"en doğu" borcunu kapatır**. Doğudan batıya akan havai fişek dalgası | Hesaplandı (NOAA zaman denklemi −3,15 dk, 31 Ara 21:00 UTC, il merkezi). Yayın 29–31 Aralık | **9** |
+| N2 | **Senin ilin senden genç mi?** | "1999'dan önce doğduysan Düzce'den büyüksün." | İl sayısı sayacı 1923 → 81; yeni iller ana ilden kopar (Konya→Karaman, Bolu→Düzce). Çifte kimlik: doğum yılı + il. Yorum: "98 doğumluyum, Düzce'den büyüğüm". Kazanan/kaybeden: ana il toprak kaybeder. Adı değişen il 1,17 M | Kuruluş yılları ve ana iller Resmî Gazete + ikinci kaynaktan **doğrulanacak** | **8,5** |
+| N3 | **Atatürk Barajı'nı senin iline boşaltsak** | "Bu barajın suyunu Yalova'ya döksek 20 katlı bina boyunda su basar." | Her ile bir derinlik: **Yalova 61 m, Kilis 34,5 m, İstanbul 8,9 m, Konya 1,2 m** (Türkiye'nin tamamına yayınca 6 cm). Su yükselme sayacı, küçük iller "kazanır". Fırat videosu 1,63 M | Hesap HGM alanıyla; hacim 48,7 km³ DSİ'den **doğrulanacak** | 7,5 |
+| N4 | **81 İl Ligi** (yarışın serileşmesi) | "Geçen hafta Kahramanmaraş kazandı. Bu hafta kural değişti." | Her hafta yeni fizik testi (yokuş, karton denge = hys-19, suda yüzme / devrilme, rüzgâr), toplam puan tablosu. Turnuva yorum oranı %4,8. Ali'nin "çok tekrar" itirazına cevap: mekanik her hafta değişir, tablo kalıcı | hys-19 + hys-20 verisi hazır | 8 |
+| N5 | **Silüetten ili tanı (10 soru)** | "İlk 3'ü herkes bilir. 10'uncuyu bilen yok." | Puanını yorumlara yazdırır; 697 B / 1.187 yorum (şehir tanıma) ve 839 B (Türkiye'yi bul). Üretimi kolay. **Risk:** Ali 26 Kas'ta plaka testini beğenmedi; harita yalanıyla bağla (son soru Mercator'da şişen il) | Sınırlar hazır | 7,5 |
+| N6 | **Senin ilinde en çok verilen bebek adı** | "Türkiye'nin yarısında bu yıl aynı isim kazandı." (veriye bağlı) | İsim videosu 4.078 yorum aldı; isim + il çifte kimlik. **Risk:** etnik isim tartışması, moderasyon planı şart | TÜİK Doğum İstatistikleri il bazında isim tablosu **varsa**; yoksa ele | 7,5 |
+| N7 | **Yol yalan söyler: haritada yan yana, yolda uzak** | "Rize ile Bayburt kuşuçuşu yakın. Arabayla kaç saat sürer?" | Komşu il çiftlerinde kuşuçuşu / karayolu oranı; en kötü çift iki ilin insanına gider. Kanal adına tam oturur | OSRM gerçek yol mesafesi, il çiftleri hesaplanacak | 7 |
+| N8 | **Türkiye'nin en uzun ili** | "En büyük il belli. Peki en uzun il hangisi?" | İlin içine çizilebilen en uzun düz çizgi, uzunluk yarışı formatı (1,36 M). Konya kancası hys-14'te kullanıldı, ters köşe sonuca bağlı | Poligondan hesaplanacak (yüksek çözünürlüklü sınır) | 6,5 |
+
+**Önerilen sıra:** hys-20 yarış (hemen) → N2 il yaşı (~9 Ara) → Google Haritalar şişirmesi / gerçek boyut (~13 Ara) →
+en soğuk il, doğrulanırsa (~17 Ara) → yarış 2. tur (N4) → **N1 yılbaşı (29–30 Ara, takvime kilitli)** → N3 / piyango (Ocak başı).
+Kanca türleri sırayla: yarış → yaş/kimlik → yanlış inanış → yanlış inanış (aradaya yarış girer) → imkânsız iddia.
+
 ## 000000. Arama verisiyle fikirler (29 Kas 2026)
 
 Kaynak: Google Trends TR günlük (zayıf: futbol, İstanbul rüzgârı, tapu), Google otomatik tamamlama (TR), vidIQ trend Shorts
