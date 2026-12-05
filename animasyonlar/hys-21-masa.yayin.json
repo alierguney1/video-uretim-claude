@@ -2,22 +2,33 @@
   "ad": "hys-21-masa",
   "onay": false,
   "zaman": null,
-  "kapak": "tek-il",
-  "not": "Yayın onayı bekliyor (Ali). hys-20 (yokuş yarışı) yayınlandıktan en az 3 gün sonra çıkmalı: Maraş ters köşesi ona dayanıyor. Veri: tools/hys-21-lig.mjs (geoBoundaries TUR ADM1, eşit alanlı karton, devrilme açısı = atan(d/h)).",
+  "kapak": "masa",
+  "not": "Yayın onayı bekliyor (Ali). Lig tablosu 1. testi (yokuş, hys-20) içeriyor ve 'puanların nasıl kazanıldığı profilde' diyor: hys-20 önce yayınlanmalı. Veri: tools/hys-21-lig.mjs (geoBoundaries TUR ADM1, eşit alanlı karton, devrilme açısı = atan(d/h)).",
   "youtube": {
-    "baslik": "81 ili kartondan kesip masayı eğdim: sadece 1 il ayakta kaldı 😳 #81ilLigi #harita",
-    "aciklama": "81 ili aynı alanda kartondan kesip masaya diktim, masayı yavaş yavaş eğdim. En son hangi il düştü?\n\n• İlk düşen: Bartın, 32,6°\n• Geçen haftanın yokuş şampiyonu Kahramanmaraş: 34,0°'de, sondan ikinci\n• Yokuşun ilk 8'i, masada ilk 16'da düştü: yuvarlak olan yuvarlanır\n• İstanbul 60,3°'de düştü; yokuşta da ancak 60°'yi geçince iniyor\n• 64°: beş il yarım derece içinde düştü\n• Ayakta kalan tek il: Yalova (72,75°), Türkiye'nin en küçük ili\n• 81 İl Ligi 2. hafta lideri: Bursa (104 puan). Sonuncu: İzmir (57)\n\nGelecek hafta: dar kapı. İzmir dipten çıkabilecek mi?\n\nHesap: geoBoundaries TUR ADM1, eşit alanlı karton, en sağlam kenar üstünde devrilme açısı; kayma yok (çıta).\n\n#81ilLigi #harita #türkiye #yalova #kahramanmaraş #fizik #shorts",
-    "etiketler": ["81 il", "81 il ligi", "harita", "türkiye", "yalova", "kahramanmaraş", "bursa", "izmir", "fizik deneyi", "iller"],
+    "baslik": "81 ili kartondan kesip masaya diktim, masayı eğdim: sadece 1 il ayakta kaldı 😳 #harita #türkiye",
+    "aciklama": "Türkiye'nin 81 ilini aynı boyda kartondan kestim, masaya diktim ve masayı yavaş yavaş eğdim. En son hangi il düştü?\n\n• İlk düşen: Bartın, 32,6°\n• Yuvarlak olan yuvarlanır, uzun olan dayanır\n• Ankara ve İzmir 50° civarında gitti; İstanbul 60,3°'ye kadar dayandı\n• 64°: beş il yarım derece içinde düştü\n• Ayakta kalan tek il: Yalova (72,75°), Türkiye'nin en küçük ili\n• Kürsü: 1. Yalova, 2. Bolu (64,81°), 3. Erzincan (64,74°)\n\n81 İl Ligi: her testte yalnızca ilk 3 puan alır (3-2-1). İki testten sonra Yalova ve Kahramanmaraş 3'er puanla önde. Puanların nasıl kazanıldığı profildeki videolarda.\n\nSence senin ilin kaçıncı düştü? Yorumlara yaz 👇\n\nHesap: geoBoundaries TUR ADM1, her il aynı alanda (π m²) karton, en sağlam kenarı üstünde devrilme açısı; kayma yok (çıta).\n\n#81ilLigi #harita #türkiye #yalova #fizik #shorts",
+    "etiketler": [
+      "81 il",
+      "81 il ligi",
+      "harita",
+      "türkiye",
+      "yalova",
+      "bolu",
+      "erzincan",
+      "bartın",
+      "fizik deneyi",
+      "iller"
+    ],
     "gizlilik": "public",
     "kategori": 27,
-    "sabitYorum": "Kendi ilini tabloda buldun mu? Kaçıncı? 👇 (Bursa 104 puanla lider, İzmir 57 ile son)"
+    "sabitYorum": "Senin ilin kaçıncı düştü? Yorumlara yaz 👇 (1. Yalova 72,75° · 2. Bolu · 3. Erzincan · ilk düşen Bartın)"
   },
   "instagram": {
-    "aciklama": "81 ili kartondan kesip masayı eğdim: en son hangi il düştü? 😳\nGeçen haftanın yokuş şampiyonu Maraş bu kez sondan ikinci. Çünkü yuvarlak olan yuvarlanır: yokuşta avantaj, masada felaket.\nAyakta kalan tek il: Yalova, 72,75°. Türkiye'nin en küçük ili.\nAma ligde lider o değil: Bursa. Sonuncu İzmir. Gelecek hafta dar kapı. İzmir dipten çıkar mı? Yaz 👇\nYalovalı arkadaşına gönder: 81 il içinde ayakta kalan sizinki 🏆\n.\nHesap: geoBoundaries il sınırları, eşit alanlı karton, devrilme açısı.\n.\n#81ilLigi #harita #türkiye #yalova #haritayalansoyler",
+    "aciklama": "81 ili kartondan kesip masaya diktim, masayı eğdim: en son hangi il düştü? 😳\nİlk giden Bartın (32,6°). Yuvarlak olan yuvarlanır, uzun olan dayanır.\nAyakta kalan tek il: Yalova, 72,75°. Türkiye'nin en küçük ili. Kürsüde Bolu ve Erzincan.\n81 İl Ligi'nde yalnızca ilk 3 puan alır; puanların nasıl kazanıldığı profildeki videolarda.\nSence senin ilin kaçıncı düştü? Yorumlara yaz 👇\nYalovalı arkadaşına gönder: 81 il içinde ayakta kalan sizinki 🏆\n.\nHesap: geoBoundaries il sınırları, eşit alanlı karton, devrilme açısı.\n.\n#81ilLigi #harita #türkiye #yalova #haritayalansoyler",
     "aiEtiketi": true
   },
   "tiktok": {
-    "aciklama": "81 ili kartondan kesip masayı eğdim: sadece 1 il ayakta kaldı 😳 Geçen haftanın şampiyonu Maraş sondan ikinci. Ligde lider Bursa, sonuncu İzmir. Gelecek hafta dar kapı: İzmir dipten çıkar mı? Yaz 👇\nYalovalı arkadaşına gönder 🏆\n.\n#81ilLigi #harita #türkiye #yalova #haritayalansoyler",
+    "aciklama": "81 ili kartondan kesip masaya diktim, masayı eğdim: sadece 1 il ayakta kaldı 😳 Kürsü: Yalova, Bolu, Erzincan. Sence senin ilin kaçıncı düştü? Yorumlara yaz 👇\nYalovalı arkadaşına gönder 🏆\n.\n#81ilLigi #harita #türkiye #yalova #haritayalansoyler",
     "gizlilik": "PUBLIC_TO_EVERYONE",
     "yorum": true,
     "aiEtiketi": true,

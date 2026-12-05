@@ -1,63 +1,56 @@
 {
   "voice": "Charon",
-  "style": "enerjik ve merak uyandıran, hızlı tempolu, spor yorumcusu gibi heyecanlı, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; büyük andan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+  "style": "net, sıcak ve merak uyandıran, spor yorumcusu gibi enerjik ama anlaşılır; ilk cümleyi tane tane söyle, büyük andan önce kısa gerilim, isimlerde vurgu.",
   "tempo": 1.2,
   "lead": 0.15,
   "gap": 0.15,
-  "tail": 2.2,
+  "tail": 1.6,
   "lines": [
     {
       "id": "l1",
-      "text": "Masayı yetmiş iki dereceye eğdim. Seksen bir ilden sadece BİRİ ayakta kaldı.",
-      "caption": "Masayı 72 dereceye eğdim. 81 ilden sadece biri ayakta kaldı."
+      "text": "Türkiye'nin seksen bir ilini aynı boyda kartondan kestim ve masaya diktim.",
+      "caption": "Türkiye'nin 81 ilini aynı boyda kartondan kestim ve masaya diktim."
     },
     {
       "id": "l2",
-      "text": "Geçen haftanın şampiyonu Maraş mı? Sondan İKİNCİ düştü.",
-      "caption": "Geçen haftanın şampiyonu Maraş mı? Sondan ikinci düştü."
+      "text": "Şimdi masayı eğiyorum. Sence en son hangisi düşecek?"
+    },
+    {
+      "id": "l3",
+      "text": "Otuz üç derece: ilk giden BARTIN. Sonra peş peşe düşüyorlar.",
+      "caption": "33 derece: ilk giden Bartın. Sonra peş peşe düşüyorlar."
     },
     {
       "id": "l4",
-      "text": "Otuz üç derece: ilk giden BARTIN. Sonra Maraş, Niğde, Erzurum.",
-      "caption": "33 derece: ilk giden Bartın. Sonra Maraş, Niğde, Erzurum."
+      "text": "Neden? Yuvarlak olan yuvarlanır, uzun olan dayanır."
     },
     {
       "id": "l5",
-      "text": "Yokuşun ilk sekizi, burada ilk on altıda düştü. Neden?",
-      "caption": "Yokuşun ilk 8'i, burada ilk 16'da düştü. Neden?"
+      "text": "Elli derece: Ankara ve İzmir gitti. İstanbul altmışa kadar dayandı.",
+      "caption": "50 derece: Ankara ve İzmir gitti. İstanbul 60'a kadar dayandı."
     },
     {
       "id": "l6",
-      "text": "Yuvarlak olan yuvarlanır. Yokuşta avantaj, masada FELAKET."
-    },
-    {
-      "id": "l7",
-      "text": "Elli derece: Ankara, İzmir gitti. Rize yine Trabzon'u geçti.",
-      "caption": "50 derece: Ankara, İzmir gitti. Rize yine Trabzon'u geçti."
-    },
-    {
-      "id": "l8",
-      "text": "İstanbul altmışa kadar dayandı. Tuhafı şu: yokuşta takılan İstanbul da ancak altmış dereceyi geçince iniyor.",
-      "caption": "İstanbul 60'a kadar dayandı. Tuhafı şu: yokuşta takılan İstanbul da ancak 60 dereceyi geçince iniyor."
-    },
-    {
-      "id": "l9",
       "text": "Altmış dört derece: beş il, yarım derecede düştü.",
       "caption": "64 derece: beş il, yarım derecede düştü.",
       "holdAfter": 0.5
     },
     {
+      "id": "l7",
+      "text": "Ayakta tek il kaldı: YALOVA. Türkiye'nin en küçük ili."
+    },
+    {
+      "id": "l8",
+      "text": "Kürsü: Yalova, Bolu, Erzincan."
+    },
+    {
+      "id": "l9",
+      "text": "Seksen bir İl Ligi'nde sadece ilk üç puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin.",
+      "caption": "81 İl Ligi'nde sadece ilk 3 puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin."
+    },
+    {
       "id": "l10",
-      "text": "Ayakta tek il: YALOVA. Türkiye'nin en küçük ili."
-    },
-    {
-      "id": "l11",
-      "text": "Ama lider o değil: hiçbir testte ilk on beşe giremeyen BURSA.",
-      "caption": "Ama lider o değil: hiçbir testte ilk 15'e giremeyen Bursa."
-    },
-    {
-      "id": "l12",
-      "text": "Sonuncu İzmir. Gelecek hafta: dar kapı. İzmir dipten çıkabilecek mi? Yaz."
+      "text": "Sence senin ilin kaçıncı düştü? Yorumlara yaz."
     }
   ]
 }

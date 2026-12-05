@@ -69,3 +69,12 @@ P0/P1 (uygulandı): 7,74–8,30 sn (kare 464–498) ana sayaç "0,0°" Maraş ba
 tamamen sönünce gelir (s3/s6/s8 + 0,3 sn). 5,04 sn (302) masa geçişte düzleşiyordu. 12,6–15,6 sn duraklat ikonu sayaçla çakışıyordu.
 P2 (bırakıldı): 19,6 / 28,9 sn çapraz geçişte iki başlık 0,25 sn üst üste (kısa, okunurluğu bozmuyor).
 "Ve sonra" testi: l4 → l5 "ama" (yokuşun ilk 8'i… neden?), l5 → l6 "çünkü", l8 → l9 "bu yüzden" değil "ve sonra" (kabul: sayım akışı), l10 → l11 "ama" ✓.
+
+## v2 (5 Ara 2026) — Ali geri bildirimi sonrası yeniden üretim
+
+- Kanca v1 (gizli "?" karton) **ret:** izleyici ne olduğunu anlamıyor. Yeni kural: önce açıklık. v2 kancası: harita → karton → masa,
+  ilk cümle kurulumu söyler, soru ekranda 1,3 sn'de ("en son hangisi düşer?").
+- 81 satırlık lig tablosu ve Bursa/İzmir anlatısı çıktı → kürsü + yalnız puanı olan 6 il (3-2-1).
+- "Gelecek hafta dar kapı" çıktı. Kapanış: "Sence senin ilin kaçıncı düştü? Yorumlara yaz." (bait-check: içerik sorusu, tek istek ✓).
+- Süre 46,6 → 39,1 sn. `check` 0 uyarı. Kontak: açıklama paneli, kürsü, tablo altyazının üstüne alındı; kapanıştaki
+  "Yorumlara yaz" hapı altyazıyla tekrar ettiği için kaldırıldı.

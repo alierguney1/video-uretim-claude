@@ -146,3 +146,24 @@ Kanca türü sonuçtan başla + gizem (cevap saklı, "?" ile); rövanş ayrı sa
 1. **Rövanş cevabı ilk 7 saniyede mi?** Yeni izleyici yokuşu bilmiyor; ama hys-20'nin sabit yorumu bu soruyu soruyor. Öneri: 2 sn, tek `statPill`.
 2. **Süre ~43 sn.** hys-20 53,65 sn'ydi; burada 45 sn tavan.
 3. **Yayın sırası:** hys-20 yayınlanmadan bu bölüm anlamsız. hys-20'den en az 3 gün sonra.
+
+## v2 (5 Ara 2026, Ali geri bildirimi) — geçerli sürüm
+
+Geri bildirim: "ilk başta ne olduğu anlaşılmıyor", "sondaki sıralama ne alaka, sadece dereceye girenler puan alsın",
+"haftaya ne olacağını söylemesin", kapanış her zaman "Yorumlara yaz". Maraş / yokuş bağlantısı anlatıdan çıktı.
+
+| # | sn | Seslendirme | Ekran |
+| :-: | --- | --- | --- |
+| 1 | 0–4,2 | "Türkiye'nin 81 ilini aynı boyda kartondan kestim ve masaya diktim." | Türkiye haritası; iller batıdan doğuya kalkıp karton olarak masadaki yerine uçar. Başlık "Türkiye'nin 81 ili · en son hangisi düşer? / AYNI BOY KARTON / EĞİK MASADA" |
+| 2 | 4,3–7,8 | "Şimdi masayı eğiyorum. Sence en son hangisi düşecek?" | Masa 0 → 30°, sayaç; "EN SON HANGİSİ DÜŞER?" |
+| 3 | 7,9–11,7 | "33 derece: ilk giden Bartın. Sonra peş peşe düşüyorlar." | AYAKTA n/81, ŞİMDİ DÜŞTÜ |
+| 4 | 11,8–15,0 | "Neden? Yuvarlak olan yuvarlanır, uzun olan dayanır." | Bartın vs Mersin, kütle merkezi |
+| 5 | 15,1–19,3 | "50 derece: Ankara ve İzmir gitti. İstanbul 60'a kadar dayandı." | Izgara 44 → 62° |
+| 6 | 19,4–22,3 (+0,5) | "64 derece: beş il, yarım derecede düştü." | Son beş |
+| 7 | 22,9–26,2 | "Ayakta tek il kaldı: YALOVA. Türkiye'nin en küçük ili." | Büyük masa + 80 ilin yığını, Yalova turuncu |
+| 8 | 26,4–28,8 | "Kürsü: Yalova, Bolu, Erzincan." | 1-2-3 kürsü |
+| 9 | 29,0–34,9 | "81 İl Ligi'nde sadece ilk 3 puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin." | Puan durumu (yalnız puanı olan 6 il, YOKUŞ / MASA / PUAN), kural satırı, "→ profildeki videolar" |
+| 10 | 35,0–39,1 | "Sence senin ilin kaçıncı düştü? Yorumlara yaz." | Harita geri gelir (son kare = ilk kare) |
+
+Lig: 3-2-1. Yokuş: Kahramanmaraş, Erzurum, Çorum. Masa: Yalova, Bolu, Erzincan. Toplam: Yalova 3, Maraş 3, Bolu 2, Erzurum 2, Erzincan 1, Çorum 1.
+Kanca türü: kurulum + soru (yeni kural: önce açıklık). Kapak: "81 İLİ MASAYA DİKTİM" (masa).
