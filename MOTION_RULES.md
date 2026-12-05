@@ -51,7 +51,7 @@ Algoritmanın ölçtüğü şey 3–5 arası; "AI ile yapılmış" olması ne ö
 
 * **Merak motoru (her videoda):** Senaryo [promptlar/03-senaryo.md](promptlar/03-senaryo.md)'ye göre
   yazılır: cold open, merak boşluğu, katmanlı açık döngü, gizem, gerilim, ters köşe, cliffhanger/döngü
-  araçlarından en az 5'i. Kanca türü ne olursa olsun bu araçlar kullanılır; kanca türü sadece ilk saniyenin biçimidir.
+  araçlarından 2–3'ü. **Önce açıklık:** ilk 2 sn kurulumu açık gösterir ve söyler; araçlar bunun üstüne gelir (5 Ara 2026).
 
 **Orta: neden kalsınlar?**
 * **Açık döngü.** Kancada vaat edilen sonuç en büyük ana kadar saklanır. Yolda her **3–5 sn'de (V) bir ara ödül** gelsin: yeni sayı, yeni ölçek, yeni "aaa".
@@ -64,7 +64,7 @@ Algoritmanın ölçtüğü şey 3–5 arası; "AI ile yapılmış" olması ne ö
 
 **Hikâye mekaniği** (gerekçe ve kaynaklar: [docs/hikaye-rehberi.md](docs/hikaye-rehberi.md))
 * **Döngü haritası zorunlu.** Brifte tablo, kodda `window.__beats`. Her an en az bir açık soru, aynı anda
-  en fazla üç; ana soru son %40'ta cevaplanır; her soru kapanır ya da açıkça sonraki videoya bırakılır.
+  en fazla üç; ana soru son %40'ta cevaplanır; her soru kapanır ya da yorum sorusuna bırakılır.
   `check` bunları ölçer.
 * **İstek, engel, bedel** ilk 15 sn'de söylenmiş olur. Bedel yoksa hikâye yok.
 * **Ama / bu yüzden.** Ardışık iki cümle ya da sahne arasına "ve sonra" giriyorsa biri gereksizdir.
@@ -75,11 +75,11 @@ Algoritmanın ölçtüğü şey 3–5 arası; "AI ile yapılmış" olması ne ö
 **Son: tekrar izlet, gönderilsin**
 * Video **en büyük andan hemen sonra biter.** Outro, "abone ol" kartı, logo kapanışı yok.
 * Dikey videoda son kare ilk kareye bağlanır (döngü). İzleyici fark etmeden ikinci tura girer.
-* **Cliffhanger:** son cümle ya yeni bir soru açar (bir sonraki bölüm, yorum sorusu) ya da ilk cümleye geri akar. Cevabı önceden hesaplanmamış soruyla bitirme.
+* **Kapanış:** son cümle her zaman yorum çağrısı ("… Yorumlara yaz.") ya da ilk cümleye geri akar. Sonraki bölüm duyurulmaz. Cevabı önceden hesaplanmamış soruyla bitirme.
 * **Tek izlemede yakalanmayacak bir detay** koy (hızlı geçen bir sayı, köşede küçük bir not). Tekrar izlemeyi bu getirir.
 * **Gönderilme sebebi** brifte tek cümleyle yazılır: "Bunu kime, neden gönderir?" Cevap yoksa fikir zayıf.
-* **Seride bölüm sonu:** bölüm kendi ana sorusunu cevaplar, sonra yeni bir soru açar (rota sonraki şehre
-  çizilmeye başlar ve kesilir). Ana soruyu cevapsız bırakıp "devamı sonraki bölümde" demek yasak.
+* **Seride bölüm sonu:** bölüm kendi ana sorusunu cevaplar ve yorum çağrısıyla biter. Sonraki bölümün konusu
+  söylenmez; "devamı sonraki bölümde" demek yasak.
 * Abartı içeren şokun yanına küçük bir dürüstlük notu ekle. Yorumlarda güven kazandırır.
 * **Psikolojik teknik gerçek bir cevabı bekletmek içindir, olmayanı vaat etmek için değil.** Yalan kanca,
   sahte askı, uydurma diyalog, sahte aciliyet yok (rehber §8). YouTube izleyiciye video puanlatıyor;

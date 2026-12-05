@@ -14,14 +14,14 @@ ne istediğini bulunca uzun yaz.
 8. **Kanca türü:** MOTION_RULES.md §2 kataloğundan biri. Aynı tür art arda en fazla 2 kez.
 9. **Ara ödüller + merak haritası:** Açık döngü boyunca her 3–5 sn'de gelen küçük "aaa"ların listesi ve
    saniyeleri. Altına [03-senaryo.md](03-senaryo.md) §4'teki **merak haritası** tablosu (hangi soru hangi
-   saniyede açılıp kapanıyor), **ters köşe** satırı ve **cliffhanger/döngü** satırı. Hiçbiri boş kalamaz.
+   saniyede açılıp kapanıyor), **ters köşe** satırı ve **kapanış (yorum çağrısı)/döngü** satırı. Hiçbiri boş kalamaz.
 10. **Gönderilme sebebi:** "Bunu kime, neden gönderir?" Tek cümle. Yazılamıyorsa fikir zayıf.
 11. **Farklılık:** Son 5 videodan kanca türü ve yapı olarak nasıl ayrılıyor.
 12. **Yayın paketi:** kapak saniyesi, başlık, açıklama, 3–5 etiket, AI etiketi (gerekli mi), kaynak.
 13. **Hikâye omurgası:** istek · engel · bedel (tek cümle), hikâye testi puanı (16 üzerinden,
     [docs/hikaye-rehberi.md](../docs/hikaye-rehberi.md) §7), orta nokta kırılması, tuhaf detay + kaynağı.
 14. **Döngü haritası:** hangi soru kaç. saniyede açılıp kaç. saniyede kapanıyor, ara ödüller nerede,
-    sonraki videoya hangi soru bırakılıyor. Tablo olarak; kodda `window.__beats` olur.
+    yorumlara hangi soru bırakılıyor (sonraki bölüm vaadi yok). Tablo olarak; kodda `window.__beats` olur.
 15. **Ses planı:** saniye · görsel olay · ses · katman tablosu ([docs/ses-rehberi.md](../docs/ses-rehberi.md) §5):
     her durağın ortamı, büyük an üçlüsü (yükseliş → sessizlik → vuruş), seri ses imzası. Kodda `SOUNDS` olur.
 

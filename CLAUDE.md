@@ -10,10 +10,13 @@ her piksel kodla çizilir. Her işte **[MOTION_RULES.md](MOTION_RULES.md)** geç
    `animasyonlar/<ad>.brief.md` olarak kaydet. Kanca türü, ara ödüller, gönderilme sebebi ve
    farklılık satırları zorunlu: `animasyonlar/` içindeki son brifleri ve `yayinlar.csv`'yi oku,
    aynı kanca türünü art arda 2'den fazla kullanma. `STYLE.md` varsa sabit kimliğe uy.
-   **Senaryo her zaman merak motoruyla yazılır:** [promptlar/03-senaryo.md](promptlar/03-senaryo.md).
-   Cold open, merak boşluğu, katmanlı açık döngüler, gizem, gerilim, ters köşe ve cliffhanger/döngü
-   araçlarından en az 5'i kullanılır; brifte "merak haritası" tablosu zorunludur. Bilgi vermek yetmez,
-   izleyici her an bir cevap beklemeli.
+   **Önce açıklık, sonra merak** (Ali, 5 Ara 2026; veri: [docs/metrikler-2026-12-05.md](docs/metrikler-2026-12-05.md)).
+   İlk 2 sn'de izleyici videonun ne olduğunu **görür ve duyar** (kurulum açık: "81 ili kartondan kestim, masayı eğiyorum").
+   Bağlamsız "?" ya da şifreli görüntüyle açılış yok. Merak araçları ([promptlar/03-senaryo.md](promptlar/03-senaryo.md))
+   bunun üstüne **2–3 tane** kullanılır; brifte "merak haritası" tablosu kalır.
+   **Süre 30–40 sn.** En iyi 3 bölüm ≤ 39 sn; 43–52 sn bölümler ~1,4 bin görüntülenmede kaldı.
+   **Gelecek bölüm vaadi yok** ("haftaya…", "devamı sonraki videoda"): video kendi içinde biter.
+   **Kapanış her zaman yorum çağrısı:** son cümle "… Yorumlara yaz." (tek başına "Yaz." değil).
    **Normal insan testi (zorunlu):** fikir, sıradan birinin zaten bir fikri olduğu ya da kendiliğinden sorduğu bir şey
    olmalı ve belirli bir kişiye gönderilmeli. Üç soru: [docs/viral-analiz-2026-11.md §4a](docs/viral-analiz-2026-11.md).
    "Doğru ama kimse sormuyor" konular elenir (ders: hys-04 v2, New York–İstanbul enlemi).
@@ -57,6 +60,10 @@ Her seri ayrı kanal, ayrı kimlik; üretim hattı (araçlar, sözleşme, TTS) o
 | --- | --- | --- | --- | --- |
 | Harita Yalan Söyler | `hys-` | [STYLE.md](STYLE.md) | [lib/harita-motoru.js](lib/harita-motoru.js) | 12 bölüm, 6'sı yayında |
 | Seyir Defteri (çalışma adı) | `sd-` | **ayrı repo:** `alierguney1/haritada-hikayeler` | `lib/piksel-motoru.js` (orada) | Pilot `sd-01` orada |
+
+**81 İl Ligi (HYS içi seri):** her bölüm bir fizik testi; yalnızca ilk 3 puan alır (3-2-1). Bölüm sonunda puan sıralaması
+(yalnızca puanı olan iller) gösterilir ve "Puanların nasıl kazanıldığını profildeki bölümlerde görebilirsin" denir.
+Sonraki testin adı söylenmez.
 
 Bu repoya yalnızca HYS bölümleri girer. Ortak araçlarda (`lib/ses.js`, `tools/`, `template.html`) yapılan
 iyileştirme diğer repoya da elle taşınır.
