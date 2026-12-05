@@ -102,6 +102,25 @@ alan, her il π m²). Masa testi:
 | 9 | 35–40 | "Türkiye'nin en küçük ili Yalova. Geçen hafta 78., bu hafta şampiyon. Ama lig tablosunda lider o değil: hiçbir testte ilk 15'e girmeyen Bursa." | Yalova taç; lig tablosu (81 il, durdur-bul): Bursa 104 üstte, İzmir 57 dipte; kural satırı "1. = 81 puan" | Lig tablosu |
 | 10 | 40–43 | "Gelecek hafta kural yine değişiyor: dar kapı. İzmir dipten çıkabilecek mi? Yaz." | Kapı silüeti, İzmir kartonu kapı önünde (yarım hareket) → masa düz, ilk kare (döngü) | Kapı → masa |
 
+## Üretilen yapı (son, 46,6 sn) — taslak tablodan farkları
+
+| # | sn | Seslendirme | Ekran |
+| :-: | --- | --- | --- |
+| 1 | 0–5,0 | "Masayı 72 dereceye eğdim. 81 ilden sadece biri ayakta kaldı." | **Cold open:** tek büyük masa 72°, ayakta duran kartonun yerinde turuncu "?" (Yalova gizli), solda 80 ilin yığını; 0. karede Bolu yığına düşüyor (hareket). Başlık "AYAKTA KALAN / TEK İL?" |
+| 2 | 5,1–7,9 | "Geçen haftanın şampiyonu Maraş mı? Sondan ikinci düştü." | Maraş büyük panel: "YOKUŞTA 1. → MASADA 80.", 34°'de devrilir |
+| 3 | 8,1–12,0 | "33 derece: ilk giden Bartın. Sonra Maraş, Niğde, Erzurum." | 9×9 ızgara (plaka sırası), masa 0 → 41°, AYAKTA n/81 + ŞİMDİ DÜŞTÜ |
+| 4 | 12,2–15,6 | "Yokuşun ilk 8'i, burada ilk 16'da düştü. Neden?" | Duraklat; 8 turuncu halka |
+| 5 | 15,7–19,5 | "Yuvarlak olan yuvarlanır. Yokuşta avantaj, masada felaket." | Maraş vs Mersin: kütle merkezi + devrilme köşesi |
+| 6 | 19,7–23,3 | "50 derece: Ankara, İzmir gitti. Rize yine Trabzon'u geçti." | Izgara 41 → 56° |
+| 7 | 23,4–28,9 | "İstanbul 60'a kadar dayandı. Tuhafı şu: yokuşta takılan İstanbul da ancak 60 dereceyi geçince iniyor." | Bölünmüş ekran (rövanş buraya katıldı): yokuş 60,0° kaldı / 60,5° iner + "Rövanş 45°: kaldı"; masa 60,26° |
+| 8 | 29,0–31,3 (+0,5 sessizlik) | "64 derece: beş il, yarım derecede düştü." | Bolu, Erzincan, Adana, Mersin, Iğdır |
+| 9 | 32,0–34,9 | "Ayakta tek il: YALOVA. Türkiye'nin en küçük ili." | Kanca karesine dönüş: "?" turuncuya döner, Yalova |
+| 10 | 35,0–38,7 | "Ama lider o değil: hiçbir testte ilk 15'e giremeyen Bursa." | Lig tablosu 3×27 (durdur-bul) |
+| 11 | 38,9–44,4 | "Sonuncu İzmir. Gelecek hafta: dar kapı. İzmir dipten çıkabilecek mi? Yaz." | İzmir dipte → kapı silüeti, İzmir kapı önünde |
+| — | 45,0–46,6 | — | Döngü: kanca karesi (son kare = ilk kare) |
+
+Kanca türü sonuçtan başla + gizem (cevap saklı, "?" ile); rövanş ayrı sahne olmaktan çıkıp tuhaf detaya katıldı; kural satırı (lig puanı) seslendirmeden çıktı, tabloda dipnot.
+
 ## Ara ödüller
 
 3 sn rövanş cevabı · 11 sn ilk düşen Bartın · 14 sn "yokuşun ilk 8'i ilk 16'da" · 19 sn Maraş 34° / Yalova 73° · 23 sn Ankara düştü ·

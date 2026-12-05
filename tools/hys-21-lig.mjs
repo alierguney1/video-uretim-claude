@@ -194,3 +194,57 @@ yaz('KAPI (en dar geçen kazanır)', kapiS, 'kapi_cm', ' cm');
 yaz('KATLAMA (en simetrik kazanır)', katS, 'katlama_yuzde', '%');
 yaz('DEVRİLME (en sağlam kazanır)', devS, 'devrilme_derece', '°');
 yaz('DEVRİLME tek yön (masa sağa eğilir, en sağlam kazanır)', dev1S, 'devrilme1_derece', '°');
+
+// ---- Animasyon verisi: masa duruşu (tek yön), yokuş sırası, lig puanı ----
+// Duruş çerçevesi: taban kenarı y = 0 üstünde, gövde yukarıda (y > 0), devrilme köşesi (alçak uç) x = 0'da, gövde x < 0'da.
+// Masa saat yönünde (sağ uç aşağı) eğilir. Gerekirse karton ters çevrilir (ayna), uzak uç aşağıda kalsın diye.
+function dp(pts, eps) { // Douglas-Peucker (kapalı halka için iki yarıya bölerek)
+  const d = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-12; return Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / L; };
+  const rec = (a, b) => { let m = -1, mi = -1; for (let i = a + 1; i < b; i++) { const v = d(pts[i], pts[a], pts[b]); if (v > m) { m = v; mi = i; } } return m > eps ? [...rec(a, mi), ...rec(mi, b).slice(1)] : [pts[a], pts[b]]; };
+  const h = Math.floor(pts.length / 2);
+  return [...rec(0, h), ...rec(h, pts.length - 1).slice(1)];
+}
+function durus(pts) {
+  const h = zarf(pts);
+  let en = null;
+  for (let i = 0; i < h.length; i++) {
+    const a = h[i], b = h[(i + 1) % h.length];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    const t = -a[0] * ux - a[1] * uy; if (t <= 0 || t >= L) continue;
+    const hgt = Math.abs(-a[0] * uy + a[1] * ux);
+    const aci = Math.atan(Math.max(t, L - t) / hgt);
+    if (!en || aci > en.aci) en = { aci, a, ux, uy, L, t, hgt };
+  }
+  // kenar x ekseni, gövde yukarı: (p - a) · u  ve  (p - a) × u ... CCW zarfta iç taraf solda → yukarı
+  const tf = p => [(p[0] - en.a[0]) * en.ux + (p[1] - en.a[1]) * en.uy, -(p[0] - en.a[0]) * en.uy + (p[1] - en.a[1]) * en.ux];
+  let P = pts.map(tf), H = h.map(tf);
+  const ayna = en.t > en.L - en.t; // uzak uç a (solda) → aynala, sağa al
+  if (ayna) { P = P.map(([x, y]) => [-x, y]); H = H.map(([x, y]) => [-x, y]); }
+  const sag = Math.max(...H.filter(q => Math.abs(q[1]) < 1e-9).map(q => q[0]));
+  P = P.map(([x, y]) => [x - sag, y]); H = H.map(([x, y]) => [x - sag, y]);
+  // yatma: köşe etrafında saat yönünde dönünce taban kenarına bitişik sağ zarf kenarı masaya oturur
+  // köşeden bakınca en küçük kutup açısındaki zarf köşesi yere ilk değen olur: dönme miktarı o açı
+  let yatma = Infinity;
+  for (const q of H) { if (Math.abs(q[1]) < 1e-9) continue; yatma = Math.min(yatma, Math.atan2(q[1], q[0])); }
+  let cm = tf([0, 0]); if (ayna) cm = [-cm[0], cm[1]]; cm = [cm[0] - sag, cm[1]]; // kütle merkezi (orijindeydi)
+  const sade = dp(P.concat([P[0]]), 0.006).slice(0, -1);
+  return { aci: en.aci * 180 / Math.PI, ayna, yatma, cm, pts: sade.map(([x, y]) => [+x.toFixed(3), +y.toFixed(3)]) };
+}
+const yok = JSON.parse(fs.readFileSync(path.join(OUT, 'yokus.json')));
+const masa = [];
+for (const f of feats) {
+  const ad = ISO_AD[f.properties.shapeISO.slice(3)];
+  const il = iller.find(i => i.ad === ad);
+  const d = durus(sekil(f).pts);
+  if (Math.abs(d.aci - il.devrilme1_derece) > 0.01) throw new Error('duruş açısı tutmuyor: ' + ad);
+  if (Math.abs(Math.atan2(-d.cm[0], d.cm[1]) * 180 / Math.PI - d.aci) > 0.01) throw new Error('kütle merkezi tutmuyor: ' + ad);
+  masa.push({ ad, plaka: il.plaka, aci: il.devrilme1_derece, sira: il.devrilme1_derece_sira, yokus: yok.sira[ad],
+    kapi: il.kapi_cm_sira, ayna: d.ayna, yatma: +d.yatma.toFixed(4), cm: d.cm.map(v => +v.toFixed(3)), pts: d.pts });
+}
+for (const m of masa) m.lig = (82 - m.yokus) + (82 - m.sira);
+const ligS = masa.slice().sort((a, b) => b.lig - a.lig || a.ad.localeCompare(b.ad, 'tr'));
+ligS.forEach((m, i) => { m.ligSira = i + 1; });
+fs.writeFileSync(path.join(OUT, 'masa.js'), 'window.MASA = ' + JSON.stringify({ iller: masa.sort((a, b) => a.plaka - b.plaka), istanbul: yok.istanbul }) + ';\n');
+console.log('\nmasa.js: ' + masa.length + ' il, ortalama nokta ' + Math.round(masa.reduce((s, m) => s + m.pts.length, 0) / 81) +
+  ', ayna ' + masa.filter(m => m.ayna).length + '. Lig ilk 3: ' + ligS.slice(0, 3).map(m => m.ad + ' ' + m.lig).join(', ') + ' · son: ' + ligS.at(-1).ad + ' ' + ligS.at(-1).lig);

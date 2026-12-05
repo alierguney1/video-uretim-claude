@@ -1,0 +1,26 @@
+{
+  "ad": "hys-21-masa",
+  "onay": false,
+  "zaman": null,
+  "kapak": "tek-il",
+  "not": "Yayın onayı bekliyor (Ali). hys-20 (yokuş yarışı) yayınlandıktan en az 3 gün sonra çıkmalı: Maraş ters köşesi ona dayanıyor. Veri: tools/hys-21-lig.mjs (geoBoundaries TUR ADM1, eşit alanlı karton, devrilme açısı = atan(d/h)).",
+  "youtube": {
+    "baslik": "81 ili kartondan kesip masayı eğdim: sadece 1 il ayakta kaldı 😳 #81ilLigi #harita",
+    "aciklama": "81 ili aynı alanda kartondan kesip masaya diktim, masayı yavaş yavaş eğdim. En son hangi il düştü?\n\n• İlk düşen: Bartın, 32,6°\n• Geçen haftanın yokuş şampiyonu Kahramanmaraş: 34,0°'de, sondan ikinci\n• Yokuşun ilk 8'i, masada ilk 16'da düştü: yuvarlak olan yuvarlanır\n• İstanbul 60,3°'de düştü; yokuşta da ancak 60°'yi geçince iniyor\n• 64°: beş il yarım derece içinde düştü\n• Ayakta kalan tek il: Yalova (72,75°), Türkiye'nin en küçük ili\n• 81 İl Ligi 2. hafta lideri: Bursa (104 puan). Sonuncu: İzmir (57)\n\nGelecek hafta: dar kapı. İzmir dipten çıkabilecek mi?\n\nHesap: geoBoundaries TUR ADM1, eşit alanlı karton, en sağlam kenar üstünde devrilme açısı; kayma yok (çıta).\n\n#81ilLigi #harita #türkiye #yalova #kahramanmaraş #fizik #shorts",
+    "etiketler": ["81 il", "81 il ligi", "harita", "türkiye", "yalova", "kahramanmaraş", "bursa", "izmir", "fizik deneyi", "iller"],
+    "gizlilik": "public",
+    "kategori": 27,
+    "sabitYorum": "Kendi ilini tabloda buldun mu? Kaçıncı? 👇 (Bursa 104 puanla lider, İzmir 57 ile son)"
+  },
+  "instagram": {
+    "aciklama": "81 ili kartondan kesip masayı eğdim: en son hangi il düştü? 😳\nGeçen haftanın yokuş şampiyonu Maraş bu kez sondan ikinci. Çünkü yuvarlak olan yuvarlanır: yokuşta avantaj, masada felaket.\nAyakta kalan tek il: Yalova, 72,75°. Türkiye'nin en küçük ili.\nAma ligde lider o değil: Bursa. Sonuncu İzmir. Gelecek hafta dar kapı. İzmir dipten çıkar mı? Yaz 👇\nYalovalı arkadaşına gönder: 81 il içinde ayakta kalan sizinki 🏆\n.\nHesap: geoBoundaries il sınırları, eşit alanlı karton, devrilme açısı.\n.\n#81ilLigi #harita #türkiye #yalova #haritayalansoyler",
+    "aiEtiketi": true
+  },
+  "tiktok": {
+    "aciklama": "81 ili kartondan kesip masayı eğdim: sadece 1 il ayakta kaldı 😳 Geçen haftanın şampiyonu Maraş sondan ikinci. Ligde lider Bursa, sonuncu İzmir. Gelecek hafta dar kapı: İzmir dipten çıkar mı? Yaz 👇\nYalovalı arkadaşına gönder 🏆\n.\n#81ilLigi #harita #türkiye #yalova #haritayalansoyler",
+    "gizlilik": "PUBLIC_TO_EVERYONE",
+    "yorum": true,
+    "aiEtiketi": true,
+    "muzikOnay": true
+  }
+}

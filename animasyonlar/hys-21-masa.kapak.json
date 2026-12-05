@@ -1,0 +1,88 @@
+{
+  "kaynak": "hys-21-masa.html",
+  "varyantlar": [
+    {
+      "ad": "tek-il",
+      "tur": "gizem nesnesi",
+      "t": 2.5,
+      "karart": 0.05,
+      "baslik": [
+        "SADECE *1 İL*",
+        "AYAKTA KALDI"
+      ],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "Masa *72°* · Hangisi?",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "eyes",
+          "x": 590,
+          "y": 1080,
+          "boyut": 170,
+          "aci": -8
+        }
+      ],
+      "zoom": {
+        "x": 560,
+        "y": 1330,
+        "olcek": 1.12,
+        "dx": -45,
+        "dy": -40
+      }
+    },
+    {
+      "ad": "sampiyon",
+      "tur": "ters köşe",
+      "t": 6.54,
+      "karart": 0.1,
+      "baslik": [
+        "ŞAMPİYON",
+        "*SONDAN 2.*"
+      ],
+      "baslikY": 260,
+      "boyut": 150,
+      "alt": "Geçen hafta *1.* olan il",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "exploding-head",
+          "x": 330,
+          "y": 1180,
+          "boyut": 170,
+          "aci": -8
+        }
+      ],
+      "zoom": {
+        "x": 800,
+        "y": 1150,
+        "olcek": 1.25,
+        "dx": -40,
+        "dy": 40
+      }
+    },
+    {
+      "ad": "ilin",
+      "tur": "kendi ilin",
+      "t": 36.81,
+      "karart": 0.6,
+      "baslik": [
+        "İLİN KAÇINCI",
+        "*DÜŞTÜ?*"
+      ],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "81 İl Ligi · *2. hafta*",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "chequered-flag",
+          "x": 900,
+          "y": 1340,
+          "boyut": 160,
+          "aci": 8
+        }
+      ]
+    }
+  ]
+}

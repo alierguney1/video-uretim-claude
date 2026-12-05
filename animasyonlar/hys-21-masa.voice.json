@@ -1,0 +1,63 @@
+{
+  "voice": "Charon",
+  "style": "enerjik ve merak uyandıran, hızlı tempolu, spor yorumcusu gibi heyecanlı, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; büyük andan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+  "tempo": 1.2,
+  "lead": 0.15,
+  "gap": 0.15,
+  "tail": 2.2,
+  "lines": [
+    {
+      "id": "l1",
+      "text": "Masayı yetmiş iki dereceye eğdim. Seksen bir ilden sadece BİRİ ayakta kaldı.",
+      "caption": "Masayı 72 dereceye eğdim. 81 ilden sadece biri ayakta kaldı."
+    },
+    {
+      "id": "l2",
+      "text": "Geçen haftanın şampiyonu Maraş mı? Sondan İKİNCİ düştü.",
+      "caption": "Geçen haftanın şampiyonu Maraş mı? Sondan ikinci düştü."
+    },
+    {
+      "id": "l4",
+      "text": "Otuz üç derece: ilk giden BARTIN. Sonra Maraş, Niğde, Erzurum.",
+      "caption": "33 derece: ilk giden Bartın. Sonra Maraş, Niğde, Erzurum."
+    },
+    {
+      "id": "l5",
+      "text": "Yokuşun ilk sekizi, burada ilk on altıda düştü. Neden?",
+      "caption": "Yokuşun ilk 8'i, burada ilk 16'da düştü. Neden?"
+    },
+    {
+      "id": "l6",
+      "text": "Yuvarlak olan yuvarlanır. Yokuşta avantaj, masada FELAKET."
+    },
+    {
+      "id": "l7",
+      "text": "Elli derece: Ankara, İzmir gitti. Rize yine Trabzon'u geçti.",
+      "caption": "50 derece: Ankara, İzmir gitti. Rize yine Trabzon'u geçti."
+    },
+    {
+      "id": "l8",
+      "text": "İstanbul altmışa kadar dayandı. Tuhafı şu: yokuşta takılan İstanbul da ancak altmış dereceyi geçince iniyor.",
+      "caption": "İstanbul 60'a kadar dayandı. Tuhafı şu: yokuşta takılan İstanbul da ancak 60 dereceyi geçince iniyor."
+    },
+    {
+      "id": "l9",
+      "text": "Altmış dört derece: beş il, yarım derecede düştü.",
+      "caption": "64 derece: beş il, yarım derecede düştü.",
+      "holdAfter": 0.5
+    },
+    {
+      "id": "l10",
+      "text": "Ayakta tek il: YALOVA. Türkiye'nin en küçük ili."
+    },
+    {
+      "id": "l11",
+      "text": "Ama lider o değil: hiçbir testte ilk on beşe giremeyen BURSA.",
+      "caption": "Ama lider o değil: hiçbir testte ilk 15'e giremeyen Bursa."
+    },
+    {
+      "id": "l12",
+      "text": "Sonuncu İzmir. Gelecek hafta: dar kapı. İzmir dipten çıkabilecek mi? Yaz."
+    }
+  ]
+}
