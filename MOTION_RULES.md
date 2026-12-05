@@ -76,6 +76,7 @@ Algoritmanın ölçtüğü şey 3–5 arası; "AI ile yapılmış" olması ne ö
 * Video **en büyük andan hemen sonra biter.** Outro, "abone ol" kartı, logo kapanışı yok.
 * Dikey videoda son kare ilk kareye bağlanır (döngü). İzleyici fark etmeden ikinci tura girer.
 * **Kapanış:** son cümle her zaman yorum çağrısı ("… Yorumlara yaz.") ya da ilk cümleye geri akar. Sonraki bölüm duyurulmaz. Cevabı önceden hesaplanmamış soruyla bitirme.
+* **Tam sıralama karesi:** il sıralaması olan her bölümde 81 ilin tam sırası 3–4 sn durdur-bul tablosu olarak görünür; kapanıştaki yorum çağrısı bu kareye bağlanır ("Durdur, bul ve yorumlara yaz.").
 * **Tek izlemede yakalanmayacak bir detay** koy (hızlı geçen bir sayı, köşede küçük bir not). Tekrar izlemeyi bu getirir.
 * **Gönderilme sebebi** brifte tek cümleyle yazılır: "Bunu kime, neden gönderir?" Cevap yoksa fikir zayıf.
 * **Seride bölüm sonu:** bölüm kendi ana sorusunu cevaplar ve yorum çağrısıyla biter. Sonraki bölümün konusu

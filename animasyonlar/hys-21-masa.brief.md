@@ -163,7 +163,8 @@ Geri bildirim: "ilk başta ne olduğu anlaşılmıyor", "sondaki sıralama ne al
 | 7 | 22,9–26,2 | "Ayakta tek il kaldı: YALOVA. Türkiye'nin en küçük ili." | Büyük masa + 80 ilin yığını, Yalova turuncu |
 | 8 | 26,4–28,8 | "Kürsü: Yalova, Bolu, Erzincan." | 1-2-3 kürsü |
 | 9 | 29,0–34,9 | "81 İl Ligi'nde sadece ilk 3 puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin." | Puan durumu (yalnız puanı olan 6 il, YOKUŞ / MASA / PUAN), kural satırı, "→ profildeki videolar" |
-| 10 | 35,0–39,1 | "Sence senin ilin kaçıncı düştü? Yorumlara yaz." | Harita geri gelir (son kare = ilk kare) |
+| 10 | 35,0–38,8 | "Senin ilin kaçıncı düştü? Durdur, bul ve yorumlara yaz." | **Durdur-bul:** 81 ilin tam düşüş sırası (sıra · il · açı, 3×27), kürsü turuncu |
+| — | 39,0–40,0 | — | Harita geri gelir (son kare = ilk kare) |
 
 Lig: 3-2-1. Yokuş: Kahramanmaraş, Erzurum, Çorum. Masa: Yalova, Bolu, Erzincan. Toplam: Yalova 3, Maraş 3, Bolu 2, Erzurum 2, Erzincan 1, Çorum 1.
 Kanca türü: kurulum + soru (yeni kural: önce açıklık). Kapak: "81 İLİ MASAYA DİKTİM" (masa).

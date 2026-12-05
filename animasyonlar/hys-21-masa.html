@@ -33,7 +33,7 @@
 // (geoBoundaries TUR ADM1, her il π m² karton, en sağlam kenarında; masa tek yöne eğilir, alçak uçta çıta).
 // Ekrandaki her açı ve sıra masa.js'ten okunur. Kartlar tam kendi devrilme açısında düşer.
 
-/*VO:BEGIN*/ const VO = {"duration":39.08,"lines":[{"id":"l1","start":0.15,"end":4.151,"text":"Türkiye'nin 81 ilini aynı boyda kartondan kestim ve masaya diktim."},{"id":"l2","start":4.301,"end":7.761,"text":"Şimdi masayı eğiyorum. Sence en son hangisi düşecek?"},{"id":"l3","start":7.911,"end":11.674,"text":"33 derece: ilk giden Bartın. Sonra peş peşe düşüyorlar."},{"id":"l4","start":11.824,"end":14.969,"text":"Neden? Yuvarlak olan yuvarlanır, uzun olan dayanır."},{"id":"l5","start":15.119,"end":19.259,"text":"50 derece: Ankara ve İzmir gitti. İstanbul 60'a kadar dayandı."},{"id":"l6","start":19.409,"end":22.288,"text":"64 derece: beş il, yarım derecede düştü."},{"id":"l7","start":22.938,"end":26.201,"text":"Ayakta tek il kaldı: YALOVA. Türkiye'nin en küçük ili."},{"id":"l8","start":26.351,"end":28.842,"text":"Kürsü: Yalova, Bolu, Erzincan."},{"id":"l9","start":28.992,"end":34.874,"text":"81 İl Ligi'nde sadece ilk 3 puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin."},{"id":"l10","start":35.024,"end":37.481,"text":"Sence senin ilin kaçıncı düştü? Yorumlara yaz."}]}; /*VO:END*/
+/*VO:BEGIN*/ const VO = {"duration":39.99,"lines":[{"id":"l1","start":0.15,"end":4.151,"text":"Türkiye'nin 81 ilini aynı boyda kartondan kestim ve masaya diktim."},{"id":"l2","start":4.301,"end":7.761,"text":"Şimdi masayı eğiyorum. Sence en son hangisi düşecek?"},{"id":"l3","start":7.911,"end":11.674,"text":"33 derece: ilk giden Bartın. Sonra peş peşe düşüyorlar."},{"id":"l4","start":11.824,"end":14.969,"text":"Neden? Yuvarlak olan yuvarlanır, uzun olan dayanır."},{"id":"l5","start":15.119,"end":19.259,"text":"50 derece: Ankara ve İzmir gitti. İstanbul 60'a kadar dayandı."},{"id":"l6","start":19.409,"end":22.288,"text":"64 derece: beş il, yarım derecede düştü."},{"id":"l7","start":22.938,"end":26.201,"text":"Ayakta tek il kaldı: YALOVA. Türkiye'nin en küçük ili."},{"id":"l8","start":26.351,"end":28.842,"text":"Kürsü: Yalova, Bolu, Erzincan."},{"id":"l9","start":28.992,"end":34.874,"text":"81 İl Ligi'nde sadece ilk 3 puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin."},{"id":"l10","start":35.024,"end":38.092,"text":"Senin ilin kaçıncı düştü? Durdur, bul, yorumlara yaz."}]}; /*VO:END*/
 const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab, label, statPill, fmtNum } = HYS;
 
 // ── veri ──
@@ -249,6 +249,27 @@ function lig(t, a) {
   text('Her testte 1. → 3 puan · 2. → 2 · 3. → 1', 540, y0 + LIG.length * rh + 10, 34, { align: 'center', weight: 700, color: C.mute, alpha: a * prog(t, T.s9 + 1, T.s9 + 1.4) });
 }
 
+// ── durdur-bul: 81 ilin tam düşüş sırası (yorumlar buradan gelir) ──
+const SIRA = [...M].sort((a, b) => a.sira - b.sira);
+function siraTable(t, a) {
+  if (a <= .001) return;
+  const cols = 3, rows = 27, x0 = 44, colW = 332, y0 = 606, rowH = 26;
+  panelBg(a, 520, 1440);
+  for (let c = 0; c < cols; c++) textTab('sıra il            açı', x0 + c * colW, y0 - 34, 18, { color: C.mute, alpha: a * .9 });
+  SIRA.forEach((m, n) => {
+    const c = Math.floor(n / rows), r = n % rows, x = x0 + c * colW, y = y0 + r * rowH;
+    const al = a * prog(t, T.s10 + .03 + n * .006, T.s10 + .2 + n * .006);
+    if (al <= .001) return;
+    const hot = m.sira <= 3;
+    if (hot) { ctx.save(); ctx.globalAlpha = al * .2; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.roundRect(x - 6, y - 22, colW - 10, 28, 6); ctx.fill(); ctx.restore(); }
+    textTab(String(m.sira).padStart(2, ' ') + '.', x, y, 20, { color: C.mute, alpha: al });
+    let size = 21; ctx.font = `700 ${size}px ${SANS}`; const room = colW - 150, need = ctx.measureText(m.ad).width; if (need > room) size = Math.max(14, size * room / need);
+    text(m.ad, x + 46, y, size, { weight: hot ? 800 : 600, color: hot ? C.accent : C.text, alpha: al });
+    textTab(f1(m.aci) + '°', x + colW - 22, y, 20, { align: 'right', color: hot ? C.accent : C.mute, alpha: al });
+  });
+  text('Sıra: masada en son düşen 1., ilk düşen 81. · açı: devrilme açısı', x0, y0 + rows * rowH + 4, 18, { weight: 600, color: C.mute, alpha: a, maxW: W - 88 });
+}
+
 HYS.run({
   vo: VO, cover: 2.2, flat: true, seed: 21, captionStyle: 'kinetic', drone: { gain: .022 },
   times(L, at, DUR) {
@@ -260,7 +281,7 @@ HYS.run({
       s6: at(5) - .1, bes: wt(5, 'beş', -.1), sessiz: at(5, 'end') + .05,
       s7: at(6) - .1, yal: wt(6, 'YALOVA', -.1), kucuk: wt(6, 'Türkiye', -.1),
       s8: at(7) - .1, s9: at(8) - .1, profil: wt(8, 'Puanların', -.1),
-      s10: at(9) - .1, yorum: wt(9, 'Yorumlara', -.1), DUR,
+      s10: at(9) - .1, yorum: wt(9, 'yorumlara', -.1), DUR,
     };
     TH = [
       [T.tilt, 0], [T.s3 + .25, 30.5],
@@ -277,7 +298,7 @@ HYS.run({
     { name: 'ilk dalga: Bartın', start: T.s3, end: T.s4 }, { name: 'neden: yuvarlak', start: T.s4, end: T.s5 },
     { name: '50–60°: Ankara, İzmir, İstanbul', start: T.s5, end: T.s6 }, { name: '64°: beş il', start: T.s6, end: T.s7 },
     { name: 'YALOVA', start: T.s7, end: T.s8 }, { name: 'kürsü', start: T.s8, end: T.s9 },
-    { name: 'lig puan durumu', start: T.s9, end: T.s10 }, { name: 'yorum + döngü', start: T.s10, end: DUR },
+    { name: 'lig puan durumu', start: T.s9, end: T.s10 }, { name: 'durdur-bul: 81 il sırası + yorum', start: T.s10, end: DUR - 1.0 }, { name: 'döngü: harita', start: DUR - 1.0, end: DUR },
   ],
   keys: (T, at, DUR) => [[0, 35, 39, 1], [DUR, 35, 39, 1]],
   beats: (T, at, DUR) => [
@@ -293,13 +314,14 @@ HYS.run({
     { t: T.yal, kapa: 'A' }, { t: T.yal + .1, odul: 'YALOVA' }, { t: T.kucuk + .3, odul: 'en küçük il' },
     { t: T.kucuk + .6, ac: 'K', soru: 'İkinci ve üçüncü kim?' }, { t: T.s8 + .2, odul: 'kürsü' }, { t: wt(7, 'Erzincan'), kapa: 'K' }, { t: T.s9 + .3, ac: 'L', soru: 'Ligde kim önde?' }, { t: T.s9 + 1.0, odul: 'puan durumu' },
     { t: T.profil, kapa: 'L' }, { t: T.profil, ac: 'P', soru: 'Puanlar nasıl kazanıldı?', sonraki: true }, { t: T.profil + .3, odul: 'profildeki videolar' },
-    { t: T.s10 + .1, ac: 'Y', soru: 'Benim ilim kaçıncı düştü?', sonraki: true }, { t: T.s10 + .4, odul: 'harita geri geldi' },
+    { t: T.s10 + .1, ac: 'Y', soru: 'Benim ilim kaçıncı düştü?', sonraki: true }, { t: T.s10 + .4, odul: '81 ilin tam sıralaması (durdur-bul)' }, { t: DUR - .8, odul: 'harita geri geldi' },
   ],
   draw(t, g) {
     const { DUR } = g; DUR_ = DUR;
     const pWhy = win(t, T.s4, T.s5 + .1, .25);
     const pHero = win(t, T.s7 - .15, T.s8 + .1, .25), pKur = win(t, T.s8, T.s9 + .1, .25), pLig = win(t, T.s9, T.s10 + .1, .3);
-    const mapA = t < T.s3 ? 1 : prog(t, T.s10 - .1, T.s10 + .35);
+    const pSira = win(t, T.s10, DUR - 1.0, .25);
+    const mapA = t < T.s3 ? 1 : prog(t, DUR - .95, DUR - .5);
     const gridA = (t < T.s10 ? 1 : 1 - prog(t, T.s10 - .1, T.s10 + .25)) * (1 - Math.max(pWhy, pHero, pKur, pLig));
     const hotSet = new Set();
     if (t >= T.s3 && t < T.s4) hotSet.add('Bartın');
@@ -331,6 +353,7 @@ HYS.run({
     hero(t, pHero, prog(t, T.yal - .1, T.yal + .25));
     kursu(t, pKur);
     lig(t, pLig);
+    siraTable(t, pSira);
     if (pLig > .001) statPill(540, 1288, 'Puanlar nasıl kazanıldı? → profildeki videolar', { size: 32, align: 'center', alpha: pLig * prog(t, T.profil, T.profil + .3), accentDot: C.accent });
   },
   header(t, g) {
@@ -389,7 +412,7 @@ HYS.run({
     text('2 test sonra', SAFE.x1, Y1 - 20, 40, { align: 'right', weight: 700, color: C.mute, alpha: h9 });
     // yorum çağrısı
     const h10 = win(t, T.s10 + .02, DUR - .85, .25);
-    text('sence', X, Y1 - 20, 44, { weight: 600, color: C.mute, alpha: h10 });
+    text('81 ilin düşüş sırası · durdur, bul', X, Y1 - 20, 44, { weight: 600, color: C.mute, alpha: h10, maxW: 960 });
     text('SENİN İLİN', X, Y2 - 10, 84, { alpha: h10, maxW: 960 });
     text('KAÇINCI DÜŞTÜ?', X, Y3 - 14, 96, { color: C.accent, alpha: h10, maxW: 960 });
     // dipnot (masa eğilmeye başlarken)
@@ -415,7 +438,8 @@ HYS.run({
     [wt(7, 'Yalova'), wt(7, 'Bolu'), wt(7, 'Erzincan')].forEach((x, i) => S.push({ t: x, type: 'pop', gain: .14, f: 420 - i * 60 }));
     S.push(...LIG.map((o, n) => ({ t: T.s9 + .2 + n * .12, type: 'tick', gain: .06, f: 1250 + n * 40 })));
     S.push({ t: T.profil + .05, type: 'chime', gain: .16 });
-    S.push({ t: T.s10, type: 'whoosh', dur: .7, gain: .08 });
+    S.push({ t: T.s10, type: 'whoosh', dur: .7, gain: .08 }, ...Array.from({ length: 14 }, (_, i) => ({ t: T.s10 + .05 + i * .05, type: 'tick', gain: .05, f: 1250 + i * 30 })));
+    S.push({ t: DUR - 1.0, type: 'whoosh', dur: .6, gain: .07 });
     return S;
   },
 });

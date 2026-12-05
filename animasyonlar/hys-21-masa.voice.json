@@ -4,7 +4,7 @@
   "tempo": 1.2,
   "lead": 0.15,
   "gap": 0.15,
-  "tail": 1.6,
+  "tail": 1.9,
   "lines": [
     {
       "id": "l1",
@@ -50,7 +50,8 @@
     },
     {
       "id": "l10",
-      "text": "Sence senin ilin kaçıncı düştü? Yorumlara yaz."
+      "text": "Senin ilin kaçıncı düştü? Durdur, bul ve yorumlara yaz.",
+      "caption": "Senin ilin kaçıncı düştü? Durdur, bul, yorumlara yaz."
     }
   ]
 }

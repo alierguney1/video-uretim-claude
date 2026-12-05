@@ -17,6 +17,8 @@ her piksel kodla çizilir. Her işte **[MOTION_RULES.md](MOTION_RULES.md)** geç
    **Süre 30–40 sn.** En iyi 3 bölüm ≤ 39 sn; 43–52 sn bölümler ~1,4 bin görüntülenmede kaldı.
    **Gelecek bölüm vaadi yok** ("haftaya…", "devamı sonraki videoda"): video kendi içinde biter.
    **Kapanış her zaman yorum çağrısı:** son cümle "… Yorumlara yaz." (tek başına "Yaz." değil).
+   **Tam sıralama karesi (her zaman):** illerin sıralandığı her bölümde 81 ilin tam sırası 3–4 sn durdur-bul tablosu
+   olarak gösterilir (sıra · il · değer, 3 sütun × 27 satır, altyazıyla çakışmaz). İzleyici ilini oradan bulup yorum yazar.
    **Normal insan testi (zorunlu):** fikir, sıradan birinin zaten bir fikri olduğu ya da kendiliğinden sorduğu bir şey
    olmalı ve belirli bir kişiye gönderilmeli. Üç soru: [docs/viral-analiz-2026-11.md §4a](docs/viral-analiz-2026-11.md).
    "Doğru ama kimse sormuyor" konular elenir (ders: hys-04 v2, New York–İstanbul enlemi).

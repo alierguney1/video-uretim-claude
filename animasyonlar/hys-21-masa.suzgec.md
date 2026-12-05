@@ -78,3 +78,4 @@ P2 (bırakıldı): 19,6 / 28,9 sn çapraz geçişte iki başlık 0,25 sn üst ü
 - "Gelecek hafta dar kapı" çıktı. Kapanış: "Sence senin ilin kaçıncı düştü? Yorumlara yaz." (bait-check: içerik sorusu, tek istek ✓).
 - Süre 46,6 → 39,1 sn. `check` 0 uyarı. Kontak: açıklama paneli, kürsü, tablo altyazının üstüne alındı; kapanıştaki
   "Yorumlara yaz" hapı altyazıyla tekrar ettiği için kaldırıldı.
+- **Tam sıralama karesi** (Ali, 5 Ara): kapanışta 81 ilin düşüş sırası 3,7 sn durdur-bul tablosu; kapanış "Durdur, bul ve yorumlara yaz." Süre 40,0 sn.
