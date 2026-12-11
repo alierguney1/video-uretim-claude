@@ -1,0 +1,74 @@
+{
+  "kaynak": "hys-22-siradan.html",
+  "varyantlar": [
+    {
+      "ad": "ustuste",
+      "tur": "imkânsız iddia (kurulum)",
+      "t": 2.5,
+      "karart": 0.05,
+      "baslik": [
+        "81 İLİ",
+        "*ÜST ÜSTE* KOYDUM"
+      ],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "En *sıradan* il belli oldu",
+      "altY": 1460,
+      "emoji": [
+        {
+          "ad": "exploding-head",
+          "x": 900,
+          "y": 1300,
+          "boyut": 150,
+          "aci": 8
+        }
+      ]
+    },
+    {
+      "ad": "hangisi",
+      "tur": "gizem nesnesi",
+      "t": 26.6,
+      "karart": 0.05,
+      "baslik": [
+        "EN SIRADAN İL",
+        "*HANGİSİ?*"
+      ],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "81 il · tek *ortalama* şekil",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "eyes",
+          "x": 860,
+          "y": 1250,
+          "boyut": 150,
+          "aci": -8
+        }
+      ]
+    },
+    {
+      "ad": "ikiz",
+      "tur": "kendi ilin",
+      "t": 34.6,
+      "karart": 0.05,
+      "baslik": [
+        "İLİNİN *İKİZİ*",
+        "HANGİSİ?"
+      ],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "Isparta = Kırşehir *%82*",
+      "altY": 1500,
+      "emoji": [
+        {
+          "ad": "thinking-face",
+          "x": 900,
+          "y": 1320,
+          "boyut": 150,
+          "aci": 8
+        }
+      ]
+    }
+  ]
+}

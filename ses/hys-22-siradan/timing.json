@@ -1,0 +1,59 @@
+{
+  "duration": 42.45,
+  "lines": [
+    {
+      "id": "l1",
+      "start": 0.15,
+      "end": 4.504,
+      "text": "Türkiye'nin 81 ilini aynı boyda kartondan kestim ve hepsini üst üste koydum."
+    },
+    {
+      "id": "l2",
+      "start": 4.624,
+      "end": 9.377,
+      "text": "Ortaya bu şekil çıktı: Türkiye'nin ortalama ili. Peki ona en çok hangi il benziyor?"
+    },
+    {
+      "id": "l3",
+      "start": 9.497,
+      "end": 14.271,
+      "text": "Önce en az benzeyen: Edirne. Sadece %29. İzmir ve Yalova da dipte."
+    },
+    {
+      "id": "l4",
+      "start": 14.391,
+      "end": 20.273,
+      "text": "Büyük şehirler de sıradan değil: Konya 42., Ankara 50., İstanbul 57."
+    },
+    {
+      "id": "l5",
+      "start": 20.393,
+      "end": 21.991,
+      "text": "Merkezdeki Kırşehir bile 13."
+    },
+    {
+      "id": "l6",
+      "start": 22.111,
+      "end": 27.136,
+      "text": "Son üç: Diyarbakır %76. Bartın da 76. Ama biri açık ara önde."
+    },
+    {
+      "id": "l7",
+      "start": 27.756,
+      "end": 31.811,
+      "text": "Türkiye'nin şekil olarak en sıradan ili: Kütahya. %80."
+    },
+    {
+      "id": "l8",
+      "start": 31.931,
+      "end": 37.192,
+      "text": "Bir de ikizler var: Isparta ile Kırşehir %82 aynı. Bursa'nın ikizi ise Diyarbakır."
+    },
+    {
+      "id": "l9",
+      "start": 37.312,
+      "end": 41.253,
+      "text": "Senin ilin kaçıncı, ikizi hangisi? Durdur, bul, yorumlara yaz."
+    }
+  ]
+}

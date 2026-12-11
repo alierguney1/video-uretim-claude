@@ -1,0 +1,55 @@
+{
+  "voice": "Charon",
+  "style": "net, sıcak ve merak uyandıran, enerjik ama anlaşılır; ilk cümleyi tane tane söyle, büyük andan önce kısa gerilim, isimlerde vurgu, hafif esprili.",
+  "tempo": 1.2,
+  "lead": 0.15,
+  "gap": 0.12,
+  "tail": 1.2,
+  "lines": [
+    {
+      "id": "l1",
+      "text": "Türkiye'nin seksen bir ilini aynı boyda kartondan kestim ve hepsini üst üste koydum.",
+      "caption": "Türkiye'nin 81 ilini aynı boyda kartondan kestim ve hepsini üst üste koydum."
+    },
+    {
+      "id": "l2",
+      "text": "Ortaya bu şekil çıktı: Türkiye'nin ortalama ili. Peki ona en çok hangi il benziyor?"
+    },
+    {
+      "id": "l3",
+      "text": "Önce en az benzeyen: EDİRNE. Sadece yüzde yirmi dokuz. İzmir ve Yalova da dipte.",
+      "caption": "Önce en az benzeyen: Edirne. Sadece %29. İzmir ve Yalova da dipte."
+    },
+    {
+      "id": "l4",
+      "text": "Büyük şehirler de sıradan değil: Konya kırk ikinci, Ankara ellinci, İstanbul elli yedinci.",
+      "caption": "Büyük şehirler de sıradan değil: Konya 42., Ankara 50., İstanbul 57."
+    },
+    {
+      "id": "l5",
+      "text": "Merkezdeki Kırşehir bile on üçüncü.",
+      "caption": "Merkezdeki Kırşehir bile 13."
+    },
+    {
+      "id": "l6",
+      "text": "Son üç: Diyarbakır yüzde yetmiş altı. Bartın da yetmiş altı. Ama biri açık ara önde.",
+      "caption": "Son üç: Diyarbakır %76. Bartın da 76. Ama biri açık ara önde.",
+      "holdAfter": 0.5
+    },
+    {
+      "id": "l7",
+      "text": "Türkiye'nin şekil olarak en sıradan ili: KÜTAHYA. Yüzde seksen.",
+      "caption": "Türkiye'nin şekil olarak en sıradan ili: Kütahya. %80."
+    },
+    {
+      "id": "l8",
+      "text": "Bir de ikizler var: Isparta ile Kırşehir yüzde seksen iki aynı. Bursa'nın ikizi ise Diyarbakır.",
+      "caption": "Bir de ikizler var: Isparta ile Kırşehir %82 aynı. Bursa'nın ikizi ise Diyarbakır."
+    },
+    {
+      "id": "l9",
+      "text": "Senin ilin kaçıncı, ikizi hangisi? Durdur, bul ve yorumlara yaz.",
+      "caption": "Senin ilin kaçıncı, ikizi hangisi? Durdur, bul, yorumlara yaz."
+    }
+  ]
+}
