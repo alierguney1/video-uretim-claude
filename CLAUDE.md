@@ -48,6 +48,10 @@ her piksel kodla çizilir. Her işte **[MOTION_RULES.md](MOTION_RULES.md)** geç
    brifteki yayın paketinin başlık/açıklama/etiketleri; şema [docs/otomatik-yayin.md](docs/otomatik-yayin.md)).
    Günlük zamanlanmış oturum YouTube + Instagram'a vidIQ ile yükler ve `npm run yayin -- kaydet` ile kaydeder.
    Kullanıcıdan yükleme yapmasını isteme.
+   **Teslim mesajı (Ali, 11 Ara 2026, her zaman):** video çıktısı (MP4) her verildiğinde, aynı mesajda tüm platformların
+   paylaşım metinleri **kopyalanabilir kod blokları** olarak verilir: YouTube (başlık ≤ 100 karakter, açıklama, etiketler,
+   sabit yorum), Instagram (açıklama) ve TikTok (açıklama), her biri ayrı blok. Metin `<ad>.yayin.json` ile birebir aynıdır;
+   biri değişirse ikisi birlikte güncellenir. Taslak/ara çıktıda da (kontak sayfası değil, MP4) bu bloklar verilir.
 11. **Kayıt.** `yayinlar.csv`'ye satır ekle (metrikler boş; otomatik yayında `kaydet` bunu yapar). Kullanıcı 48 saat / 7 gün metriklerini
    verince doldur. Her 10 satırda bir kanca türü / kapak formülü / süre / yapı karşılaştırması yap ve
    MOTION_RULES.md'deki (V) değerlerini güncellemeyi öner.
