@@ -3,7 +3,10 @@
 Seri: Harita Yalan Söyler · Bölüm 23 · tek bölüm, takvime kilitli (yayın **30 Aralık**, en geç 31 Aralık öğlen).
 Kaynak: `docs/fikirler.md` N1 (4 Ara, puan 9) + 17 Ara pazar güncellemesi (il bazında rakip yok). Ali (17 Ara): "1. videoyu üret".
 
-Durum: **brif + sahne listesi, onay bekliyor.** Animasyon kodu yazılmadı (yalnız veri hesabı).
+Durum: **üretildi (17 Ara).** Ali sahne listesini onayladı ("Ok ok devam"). 39,6 sn · check temiz · kontak sayfası + spektrogram incelendi ·
+viral süzgeç + cilalama: `hys-23-yilbasi.suzgec.md` · kapak `hicbiri` gömüldü · yayın kuyruğu 30 Ara 18:00 (`hys-23-yilbasi.yayin.json`).
+**Briften sapmalar:** seslendirme 47,9 sn çıktı → kısaltıldı; %49 seste değil yalnız ekranda; ilk cümle "Saat 12. 81 il aynı anda yeni yıla giriyor.";
+kesin metin `hys-23-yilbasi.voice.json`, süreler `ses/hys-23-yilbasi/timing.json`.
 
 **Tek cümle:** Yılbaşında saat 00:00'da 81 il yeni yıla aynı anda giriyor, ama güneşe göre hiçbir ilde gece yarısı değil.
 Gerçek gece yarısı önce Iğdır'a geliyor (00:07), en son Çanakkale'ye (01:17). Arada 70 dakikalık bir dalga var.

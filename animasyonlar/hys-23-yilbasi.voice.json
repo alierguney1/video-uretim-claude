@@ -1,0 +1,60 @@
+{
+  "voice": "Charon",
+  "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+  "tempo": 1.12,
+  "lead": 0.15,
+  "gap": 0.22,
+  "tail": 1.9,
+  "lines": [
+    {
+      "id": "l1",
+      "text": "Saat on iki. Seksen bir il aynı anda yeni yıla giriyor.",
+      "caption": "Saat 12. 81 il aynı anda yeni yıla giriyor."
+    },
+    {
+      "id": "l2",
+      "text": "Ama güneşe göre HİÇBİR ilde gece yarısı değil.",
+      "caption": "Ama güneşe göre hiçbir ilde gece yarısı değil."
+    },
+    {
+      "id": "l3",
+      "text": "Çünkü saatimiz, Türkiye'nin DIŞINDAKİ bu çizgiye göre.",
+      "caption": "Çünkü saatimiz Türkiye'nin dışındaki bu çizgiye göre."
+    },
+    {
+      "id": "l4",
+      "text": "Gerçek gece yarısı önce Iğdır'a geliyor: sıfır sıfır yedi.",
+      "caption": "Gerçek gece yarısı önce Iğdır'a geliyor: 00:07."
+    },
+    {
+      "id": "l5",
+      "text": "Ankara'ya ancak sıfır sıfır elli birde.",
+      "caption": "Ankara'ya ancak 00:51'de."
+    },
+    {
+      "id": "l7",
+      "text": "Peki en son hangi il? Edirne mi, Çanakkale mi?",
+      "holdAfter": 0.6
+    },
+    {
+      "id": "l8",
+      "text": "ÇANAKKALE. Bir on yedi. Edirne'den otuz beş saniye sonra.",
+      "caption": "Çanakkale: 01:17. Edirne'den 35 saniye sonra."
+    },
+    {
+      "id": "l9",
+      "text": "Ama iki bin on altıya kadar, kışın saatler bir saat gerideydi.",
+      "caption": "Ama 2016'ya kadar kışın saatler bir saat gerideydi.",
+      "pauseBefore": 0.2
+    },
+    {
+      "id": "l10",
+      "text": "O zaman gece yarısına en yakın il: ANTALYA. Sadece yirmi dört saniye.",
+      "caption": "O zaman gece yarısına en yakın il: Antalya. Sadece 24 saniye."
+    },
+    {
+      "id": "l11",
+      "text": "Senin ilinde gece yarısı kaçta? Durdur, bul ve yorumlara yaz."
+    }
+  ]
+}

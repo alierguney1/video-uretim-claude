@@ -24,7 +24,7 @@ Skill'ler: `viral-reverse-engineering` (paylaşım tetiği), `hook-writer` (kanc
 | Yeni yıla ilk giren ülke | ROKA | 31 B | 7 | Dünya ölçeğinde yılbaşı doydu; **81 il ölçeğinde rakip yok** |
 
 **Karar değişiklikleri:**
-- **N1 yılbaşı → 1. sıra (9).** **Brif yazıldı: `animasyonlar/hys-23-yilbasi.brief.md`** (veri `veri/hys-23/yilbasi.json`; 2016 öncesi UTC+2'de Antalya 24 sn = ters köşe). Türkiye içinde il bazlı "gerçek gece yarısı" yapan rakip bulunmadı. Iğdır en yakın il olduğu için "en doğu" borcunu da kapatır. Yayın 29–31 Ara; render en geç 28 Ara.
+- **N1 yılbaşı → 1. sıra (9).** **Üretildi (17 Ara): `hys-23-yilbasi`, yayın kuyruğunda 30 Ara 18:00** (veri `veri/hys-23/yilbasi.json`; 2016 öncesi UTC+2'de Antalya 24 sn = ters köşe). Türkiye içinde il bazlı "gerçek gece yarısı" yapan rakip bulunmadı. Iğdır en yakın il olduğu için "en doğu" borcunu da kapatır. Yayın 29–31 Ara; render en geç 28 Ara.
 - **En soğuk il → ele** (7 → 5). Pazar doydu; ancak MGM verisi gerçek bir ters köşe verirse geri gelir.
 - **hys-09-gunes → ele.** 21 Aralık konusunu `hys-18-uzun-gece` kullandı, pencere 21 Ara'da kapanıyor.
 - **N2 il yaşı → Ocak ilk hafta.** Talep kanıtlandı (200 B + 82 B) ama rakipler il tarihine yaklaşıyor; gecikme riski var.
