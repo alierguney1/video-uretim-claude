@@ -106,6 +106,7 @@ Hesaplananlar repo verisiyle (`veri/hys-14/merkezler.json` GeoNames il merkezi, 
 **Önerilen sıra:** hys-20 yarış (hemen) → N2 il yaşı (~9 Ara) → Google Haritalar şişirmesi / gerçek boyut (~13 Ara) →
 en soğuk il, doğrulanırsa (~17 Ara) → yarış 2. tur (N4) → **N1 yılbaşı (29–30 Ara, takvime kilitli)** → N3 / piyango (Ocak başı).
 Kanca türleri sırayla: yarış → yaş/kimlik → yanlış inanış → yanlış inanış (aradaya yarış girer) → imkânsız iddia.
+
 ## 0000000. Yeni mekanikler: pazar sinyali + kendi yorumlarımız (1 Ara 2026)
 
 **Girdiler (gerçek sinyal, uydurma yok):** YouTube Data API ile TR ve EN Shorts araması (Haz 2025 – Kas 2026, izlenmeye göre),
