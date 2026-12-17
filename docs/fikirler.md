@@ -5,6 +5,44 @@ Bu dosya diğer ajanların aynı araştırmayı sıfırdan tekrarlamaması için
 > Temel kural ([MOTION_RULES.md](../MOTION_RULES.md) · [STYLE.md](../STYLE.md)):
 > Ekrandaki her sayı **kodda gerçek veriden** hesaplanır. Uydurma istatistik yok. Her video kendi kancası, ters köşesi, ara ödülleri ve döngüsüyle ayrışır.
 
+## 000000000. Pazar güncellemesi + yılbaşı kancaları (17 Ara 2026)
+
+**Girdiler:** YouTube Data API, TR, Shorts, 20 Kas – 17 Ara, 11 arama (görüntülenme sıralı). vidIQ ücretli çağrı yapılmadı.
+Skill'ler: `viral-reverse-engineering` (paylaşım tetiği), `hook-writer` (kanca üretim + puanlama), `vidiq-shorts-inspiration`.
+
+**Pazar sinyalleri (izlenme / yorum):**
+
+| Video | Kanal | İzlenme | Yorum | Bize dersi |
+| --- | --- | --: | --: | --- |
+| En Uzun Ülke Hangisi? | Haritalar Konuşuyor | 936 B | 303 | Yarış/uzunluk hâlâ en güçlü format (N8 ve hys-20'yi destekliyor) |
+| Kar alarmı: il il son durum | Görkem Yavuz | 353 B | **1.973** | Kış + "il il" = yorum motoru |
+| Yaşamak için en iyi şehir? İstanbul sonuncu | TYRON | 233 B | 544 | Sıralama + İstanbul kaybeder = rekabet tetiği |
+| İllerin adı nereden geliyor? | Franko | 200 B | 122 | İl tarihi talebi canlı (N2) |
+| 1920'de Türkiye'yi böyle paylaştılar, senin şehrin kimindi? | Everytime Bilgi | 82 B | 316 | "Senin şehrin" + tarih (N2'ye yakın, rakip yaklaşıyor) |
+| Türkiye'nin en soğuk 10 şehri | KESİN BİLGİ | 60 B | 55 | **En soğuk il doydu:** son 1 ayda 8+ rakip Short |
+| Türkiye'nin tam ortası (2 ayrı kanal) | Franko / Harita Kurdu | 49 B / 37 B | 58 / 37 | Merkez konusu rakiplerde |
+| Yeni yıla ilk giren ülke | ROKA | 31 B | 7 | Dünya ölçeğinde yılbaşı doydu; **81 il ölçeğinde rakip yok** |
+
+**Karar değişiklikleri:**
+- **N1 yılbaşı → 1. sıra (9).** Türkiye içinde il bazlı "gerçek gece yarısı" yapan rakip bulunmadı. Iğdır en yakın il olduğu için "en doğu" borcunu da kapatır. Yayın 29–31 Ara; render en geç 28 Ara.
+- **En soğuk il → ele** (7 → 5). Pazar doydu; ancak MGM verisi gerçek bir ters köşe verirse geri gelir.
+- **hys-09-gunes → ele.** 21 Aralık konusunu `hys-18-uzun-gece` kullandı, pencere 21 Ara'da kapanıyor.
+- **N2 il yaşı → Ocak ilk hafta.** Talep kanıtlandı (200 B + 82 B) ama rakipler il tarihine yaklaşıyor; gecikme riski var.
+
+**N1 kanca adayları (`hook-writer`, 5 mekanizma):**
+
+| # | Mekanizma | Kanca (ilk 2 sn, ses + ekran) | Not |
+| :-: | --- | --- | --- |
+| 1 | İmkânsız iddia | "Bu gece 81 ilin hiçbiri yeni yıla gece yarısında girmeyecek." | **Seçilen.** Son üç kanca (gizem, sonuçtan başla, kurulum+soru) ile çakışmıyor |
+| 2 | Kimlik | "İstanbul'daysan yeni yıla 67 dakika erken gireceksin." | Ekran yazısı olarak 1'in altına: "Senin ilin kaç dakika erken?" |
+| 3 | Görsel paradoks | (ekranda 00:00, harita karanlık) "Yeni yıl Türkiye'ye tek seferde gelmiyor. 70 dakikalık bir dalga." | Sessiz izlemede en güçlüsü; havai fişek dalgası doğudan batıya |
+| 4 | Pratik / sonuç | "Çanakkale'deysen geri sayımı 77 dakika erken yapıyorsun." | Bir ili hedef alıyor, gönderme tetiği dar |
+| 5 | Borç / seri | "En doğu sorusunun cevabını yılbaşı gecesi veriyorum." | Yalnız sabit yorum veya kapak alt satırı; kanca olarak zayıf |
+
+**Paylaşım tetiği:** kimlik (her ilin kendi dakikası, durdur-bul) + gündem (yılbaşı gecesi aile/arkadaş grupları) + sosyal para
+("biliyor muydun, aslında 01:07'de"). **Yasak:** "Türkiye'nin saati yanlış" yargısı yok; sadece güneşe göre saat.
+**Kodla doğrulanacak:** "Türkiye'nin hiçbir noktası" iddiası (en doğu boylam ~44,8° D < 45° + zaman denklemi ~+3 dk).
+
 ## 00000000. Viral denetim + 8 yeni fikir (4 Ara 2026)
 
 **Girdiler:** YouTube Data API: kanalın 13 Short'u ve tüm yorumları, TR'de 1 Kas sonrası en çok izlenen kısa harita/il
