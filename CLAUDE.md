@@ -1,74 +1,41 @@
 # CLAUDE.md
 
-Bu repo kodla (Canvas 2D / SVG / Three.js) animasyon üretir: görüntü modeli yok,
-her piksel kodla çizilir. Her işte **[MOTION_RULES.md](MOTION_RULES.md)** geçerlidir.
+Bu repo kodla (Canvas 2D / SVG / Three.js) animasyon üretir; görüntü modeli yok. Kurallar: [MOTION_RULES.md](MOTION_RULES.md),
+seri kimliği: [STYLE.md](STYLE.md).
 
-## İş akışı (sırayı atlama)
+## İş akışı
 
-1. **Brif.** Kullanıcı sadece konu verdiyse [promptlar/02-brif.md](promptlar/02-brif.md)'deki
-   12 parçayı sen doldur, kararları tek satırla gerekçelendir. Brifi
-   `animasyonlar/<ad>.brief.md` olarak kaydet. Kanca türü, ara ödüller, gönderilme sebebi ve
-   farklılık satırları zorunlu: `animasyonlar/` içindeki son brifleri ve `yayinlar.csv`'yi oku,
-   aynı kanca türünü art arda 2'den fazla kullanma. `STYLE.md` varsa sabit kimliğe uy.
-   **Senaryo her zaman merak motoruyla yazılır:** [promptlar/03-senaryo.md](promptlar/03-senaryo.md).
-   Cold open, merak boşluğu, katmanlı açık döngüler, gizem, gerilim, ters köşe ve cliffhanger/döngü
-   araçlarından en az 5'i kullanılır; brifte "merak haritası" tablosu zorunludur. Bilgi vermek yetmez,
-   izleyici her an bir cevap beklemeli.
-2. **Sahne listesi + süreler + geçiş nesneleri.** Göster, **onay al**. Onaydan önce kod yazma.
-3. **Kod.** `template.html` dosyasını `animasyonlar/<ad>.html` olarak kopyala. `CONFIG`, `SCENES`,
-   `SOUNDS` ve çizim fonksiyonlarını değiştir. Sözleşme kısmına (en alttaki blok) dokunma.
-4. **Denetim.** `npm run check -- animasyonlar/<ad>.html`. ✗ varsa düzelt; ! uyarılarını değerlendir.
-5. **Kontak sayfası.** `npm run contact -- animasyonlar/<ad>.html`, sonra `out/<ad>/contact.png`
-   dosyasını **Read ile aç ve gerçekten bak**. Taşan yazı, çakışma, okunmayan metin, güvenli alan
-   dışı öge, kopuk geçiş, ölü zaman ara. Bulduklarını saniye + kare numarasıyla yaz, düzelt, tekrarla.
-6. **Cilalama.** İlk sürüm taslaktır: [promptlar/10-cilalama.md](promptlar/10-cilalama.md)'deki
-   direktör turunu uygula (en fazla 3 tur, hedef her başlıkta 8+).
-7. **Render.** `npm run render -- animasyonlar/<ad>.html` → `out/<ad>/<ad>.mp4` + `cover.png`.
-   Müzik/seslendirme dosyası varsa `--audio dosya.mp3`.
-8. **Kapak.** [promptlar/12-kapak.md](promptlar/12-kapak.md): `animasyonlar/<ad>.kapak.json` (en az 3 varyant, farklı
-   formüller) → `npm run kapak -- animasyonlar/<ad>.kapak.json` → `out/<ad>/kapak-onizleme.png` dosyasını **Read ile aç**,
-   kontrol listesini uygula → seçileni `--sec <varyant>` ile 0. kareye göm; yayında `<ad>-kapakli.mp4` kullanılır.
-9. **Kayıt.** `yayinlar.csv`'ye satır ekle (metrikler boş). Kullanıcı 48 saat / 7 gün metriklerini
-   verince doldur. Her 10 satırda bir kanca türü / kapak formülü / süre / yapı karşılaştırması yap ve
-   MOTION_RULES.md'deki (V) değerlerini güncellemeyi öner.
+1. **Brif** → `animasyonlar/<ad>.brief.md`, [promptlar/02-brif.md](promptlar/02-brif.md)'deki 12 parça. Zorunlu satırlar: kanca türü,
+   ara ödüller, merak haritası ([promptlar/03-senaryo.md](promptlar/03-senaryo.md), en az 5 merak aracı), gönderilme sebebi, farklılık.
+   Önce son brifleri ve `yayinlar.csv`'yi oku.
+2. **Sahne listesi + süreler + geçiş nesneleri.** Göster, **onay al**; onaydan önce kod yazma.
+3. **Kod:** `template.html`'i kopyala; en alttaki sözleşme bloğuna dokunma.
+4. `npm run check -- animasyonlar/<ad>.html` temiz geçmeli.
+5. `npm run contact -- animasyonlar/<ad>.html` → `out/<ad>/contact.png`'yi **Read ile aç ve bak**. Buna bakmadan "bitti" deme.
+6. **Cilalama:** [promptlar/10-cilalama.md](promptlar/10-cilalama.md), en fazla 3 tur, her başlıkta 8+.
+7. `npm run render -- animasyonlar/<ad>.html` (ses dosyası varsa `--audio dosya.mp3`).
+8. **Kapak:** [promptlar/12-kapak.md](promptlar/12-kapak.md), en az 3 varyant → `npm run kapak -- animasyonlar/<ad>.kapak.json`, önizlemeyi
+   aç, `--sec <varyant>` ile göm. Yayında `<ad>-kapakli.mp4` kullanılır.
+9. **Kayıt:** `yayinlar.csv`'ye satır; kullanıcı metrikleri verince doldur.
 
-"Kod çalışıyor" ile "görüntü doğru" aynı şey değil. Kontak sayfasına bakmadan "bitti" deme.
+Fikirler: [docs/fikirler.md](docs/fikirler.md). Paralel ajanlar çalıştığı için başlamadan `git fetch origin`; `check` temizse
+değişiklikleri bekletmeden varsayılan dala (`claude/clever-newton-v18p72`) pushla.
 
-## Kodlama notları (bu repoda öğrenilen dersler)
+Kullanıcı kare ile konuşabilir ("12 kare geciktir"; 60 kare = 1 sn). Düzeltmeden sonra ilgili anı göster:
+`npm run contact -- animasyonlar/<ad>.html --times 4.2,4.4`.
 
-- **Türkçe glifler:** Google Fonts İ Ş Ğ ı ş ğ harflerini ayrı alt küme dosyasında verir.
-  `document.fonts.load(font, 'İŞĞışğ…')` örnek metinle çağrılmazsa ilk kare yanlış fontla çizilir
-  (şablondaki `GLYPHS` bunu çözer; yeni font eklersen `CONFIG.fonts`'a da ekle).
-- **Tabular rakam:** Canvas'ta `font-variant-numeric` yok. Değişen sayılar için şablondaki
-  `textTab()` kullan, yoksa sayaç titrer.
-- **Easing taşması:** Yaylı/geri tepen eğriler boyut ve yarıçapı negatife düşürebilir.
-  `roundRect` negatif yarıçapta hata fırlatır; boyutları `Math.max(0, …)` ile sınırla.
-  `check` tüm kareleri çizerek bunu yakalar.
-- **Canvas durumu da durumdur:** `lineCap`, `setLineDash`, `textAlign`, `globalAlpha` bir karede ayarlanıp
-  bırakılırsa sonraki kareye taşınır ve aynı `t` farklı kare verir. Şablondaki `draw()` her kareyi
-  `ctx.save()/restore()` içinde çizer; bu yapıyı koru. `check`'in `?t=` satırı bunu yakalar.
-- **Durum:** Her şey `t`'den hesaplanır. Bir olayın "ne zaman olduğunu" bilmek gerekiyorsa
-  (ör. ses tıkı) zamanı ters hesapla (`monthTime` örneği), kare kare sayaç tutma.
-- **Ses:** `SOUNDS` dizisine `{t, type, gain}` ekle. Aynı liste canlı oynatmada Web Audio ile,
-  render'da `OfflineAudioContext` ile WAV olarak çalınır; görüntüyle kayma olmaz.
-- **WebGL/Three.js:** `preserveDrawingBuffer: true`, döngü yerine `__setTime(t)` içinde `renderer.render`.
-- **Gerçek veri:** Kullanıcının vermediği sayı, özellik, müşteri, arayüz uydurma. Emin olmadığın
-  bilgiyi ekrana yazma; hesaplanabiliyorsa kodda hesapla (ör. `1.01 ** 365`).
-- **Bayrak ve ikon:** haritada geçen her ülke/il `lib/ikon-katmani.js` ile bayrağını/ikonunu alır (MOTION_RULES §3b).
-  Dört script'i (`ikonlar.js`, `ikon-seti.js`, `iller.js`, `ikon-katmani.js`) `harita-motoru.js`'den önce ekle; motor
-  `IKON.hazirla()`'yı kendisi bekler. Yeni il ikonu `lib/ikonlar.js`'e kendi SVG'miz olarak (32x32, düz renk) eklenir,
-  `npm run ikonlar` ile katalogda göz ile kontrol edilir.
-- **CDN engelliyse:** `tools/lib.mjs` jsDelivr isteklerini aynı sürümün npm paketinden sunar (`.cache/cdn/`); bulut ortamında render bu yüzden çalışır.
-- **V2 seri motoru (`lib/harita-motoru.js`):** Yeni bölümlerde `textTab`, `headerSeq`, `captionStyle: 'kinetic'`, `tracer`, `meter`, `statPill`, `arrow`, çakışmasız `label` ve çok katmanlı ses (`sub`, `pop`, `chime`, `rise`, `pulse` + ana kompresör) hazırdır. Eski bölümler (`captionStyle: 'box'`, `headerBand`) bozulmaz.
-- **`headerBand()` tuzağı (`y = 0..610`):** `headerBand()` `EP.draw()`'dan sonra `#0B141B` gölgesi basar. Üst yarıda net kalması gereken köşe rozeti, kart veya `Durdur-Bul` tablosunu `EP.header(t, g)` içinde (`headerSeq` sonrası) çiz; yoksa kararır.
-- **Headless Chromium (SwiftShader) hızı (`BG_CACHE` + BBox):** `D.LAND` / `D.BORDERS` (50m) tüm dünya poligonlarını her karede çizmek kare başına ~160 ms harcar (`check` zaman aşımına düşebilir). Çalışma bölgesine göre bounding-box filtresi + kamera sabitken offscreen `BG_CACHE` + `MultiLineString` toplu çizimi süreyi ~5–10 kat hızlandırır.
-- **Emoji kutuları yerine vektör:** Canvas `fillText` içinde `\u23F8` (`⏸`) sistemin turuncu kare emojisini basar. Düz harita dili için `drawPauseBars()` gibi vektörel çizim ya da `lib/ikonlar.js` kullan.
-- **Geçiş ve döngü temizliği:** Tam ekran `Durdur-Bul` tablosunun arkasında önceki sahnenin çubukları/ikonları hayalet bırakmamalı (`win()` penceresini tablo girişinden önce kapat). Son 0.65 sn'de ilk karedeki rozet, sayaç ve başlangıç çizgisini geri getir ki son kare = ilk kare olsun.
-- **Fikirler ve hızlı push disiplini:** Yeni bölüm fikirleri ve strateji notları [docs/fikirler.md](docs/fikirler.md) dosyasında toplanır. Birden fazla ajan paralel çalıştığı için işe başlamadan önce `git fetch origin`, iş bitiminde (temiz `check` sonrası) değişiklikleri bekletmeden doğrudan varsayılan dala (`claude/clever-newton-v18p72` / `main`) pushla.
+## Tuzaklar
 
-## Düzeltme dili
-
-Kullanıcı kare ile konuşabilir: "logoyu 12 kare geciktir", "son kareyi 30 kare uzat".
-60 fps'te 60 kare = 1 sn. Her düzeltmeden sonra ilgili anın karesini `--times` ile alıp göster:
-`npm run contact -- animasyonlar/<ad>.html --times 4.2,4.4,4.6`.
-
+- **Gerçek veri:** kullanıcının vermediği sayı, özellik, müşteri uydurma; hesaplanabiliyorsa kodda hesapla.
+- **Türkçe glifler** ayrı font alt kümesinde; yeni fontu `CONFIG.fonts`'a ekle (şablondaki `GLYPHS` yükler).
+- **Değişen sayı** için `textTab()`; canvas'ta tabular rakam yok, sayaç titrer.
+- **Easing taşması** boyutu negatife düşürür, `roundRect` hata fırlatır: `Math.max(0, …)`.
+- **Canvas durumu** (`lineCap`, `setLineDash`, `globalAlpha`…) kareler arası sızar; şablondaki `save()/restore()` yapısını koru.
+- **Olay zamanı** kare sayacıyla değil, ters hesapla bulunur. Sesler `SOUNDS` listesinde.
+- **Three.js:** `preserveDrawingBuffer: true`, `__setTime(t)` içinde `renderer.render`.
+- **`headerBand()`** `EP.draw()`'dan sonra üst 610 px'e gölge basar; net kalacak rozet ve tabloyu `EP.header(t, g)` içinde çiz.
+- **Yavaş render:** 50m dünya poligonları kare başına ~160 ms; bölgeye göre bbox filtresi + kamera sabitken `BG_CACHE`.
+- **`⏸` gibi karakterler** emoji kutusu basar; vektör çiz (`drawPauseBars()`, `lib/ikonlar.js`).
+- **Tam ekran tablo** arkasında önceki sahne hayalet kalmasın; son 0,65 sn'de ilk kareyi geri kur (döngü).
+- **İkonlar:** `ikonlar.js`, `ikon-seti.js`, `iller.js`, `ikon-katmani.js`, `harita-motoru.js`'den önce yüklenir.
+- **CDN engelliyse** `tools/lib.mjs` aynı sürümü npm paketinden sunar (`.cache/cdn/`).

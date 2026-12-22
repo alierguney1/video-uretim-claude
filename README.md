@@ -26,7 +26,7 @@ bulunamazsa araç ne kuracağını söyler.
 
 | Dosya | Ne |
 | --- | --- |
-| [MOTION_RULES.md](MOTION_RULES.md) | Kurallar: render sözleşmesi, görünüm yasakları, ses, kontrol döngüsü, dağıtım |
+| [MOTION_RULES.md](MOTION_RULES.md) | Kurallar: render sözleşmesi, tutma yapısı, görünüm, ses, çeşitlilik, ölçüm |
 | [CLAUDE.md](CLAUDE.md) | Claude'un bu repoda izlediği iş akışı ve öğrenilmiş dersler |
 | [template.html](template.html) | Çalışan iskelet: `__setTime`, `?t=`, mulberry32, easing seti, tabular rakam, Web Audio + offline WAV |
 | [tools/check.mjs](tools/check.mjs) | `Math.random`, tüm karelerde hata, determinizm, `?t=`, ilk saniye hareketi, font sayısı |
@@ -42,24 +42,7 @@ bulunamazsa araç ne kuracağını söyler.
 | [docs/kutuphaneler.md](docs/kutuphaneler.md) | Kütüphaneler ve her birini `draw(t)`'ye nasıl bağlayacağın |
 | [animasyonlar/ornek-yuzde-bir.html](animasyonlar/ornek-yuzde-bir.html) | Örnek: "Her gün %1 daha iyi → 1 yılda 37,8x" (10 sn, dikey, sesli) |
 
-## İş akışı
-
-1. Brif ([promptlar/02-brif.md](promptlar/02-brif.md)): tek cümlelik hedef + **farklılık** satırı
-2. Sahne listesi ve süreler → **onay** → kod
-3. `check` → `contact` → gözle incele → düzelt
-4. Cilalama turu ([promptlar/10-cilalama.md](promptlar/10-cilalama.md)), hedef her başlıkta 8+
-5. `render`
-
-## Kontrol listesi
-
-- [ ] Tek cümlelik hedef ve farklılık satırı yazıldı
-- [ ] Sahne listesi ve süreler onaylandı, kod ondan sonra yazıldı
-- [ ] `npm run check` temiz
-- [ ] Kontak sayfası incelendi (taşma, çakışma, güvenli alan, ölü zaman)
-- [ ] Cilalama turu yapıldı
-- [ ] İlk kare kapak gibi çalışıyor, son kare ilk kareye bağlanıyor (dikeyse)
-- [ ] Müzik ve sesin kullanım hakkı sende
-- [ ] Final kare kare render edildi
+İş akışı: [CLAUDE.md](CLAUDE.md).
 
 ## Kaynak
 

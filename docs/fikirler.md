@@ -1,70 +1,35 @@
-# Sıradaki Fikirler ve Öğrenimler (`Harita Yalan Söyler`)
+# Fikirler (`Harita Yalan Söyler`)
 
-Bu dosya diğer ajanların aynı araştırmayı sıfırdan tekrarlamaması için hazırlanmış **aktif fikir havuzu, içerik stratejisi ve üretim öğrenimleri** özetidir. Her yeni fikir veya bölüm kararı doğrudan buraya eklenir ve varsayılan dala (`main` / `claude/clever-newton-v18p72`) pushlanır.
+Ekrandaki her sayı kodda gerçek veriden hesaplanır ([STYLE.md](../STYLE.md)). Yeni fikir ve bölüm kararı buraya eklenir.
 
-> Temel kural ([MOTION_RULES.md](../MOTION_RULES.md) · [STYLE.md](../STYLE.md)):
-> Ekrandaki her sayı **kodda gerçek veriden** hesaplanır. Uydurma istatistik yok. Her video kendi kancası, ters köşesi, ara ödülleri ve döngüsüyle ayrışır.
+## Seri durumu
 
----
+| Bölüm | Konu | Kanca türü | Durum |
+| --- | --- | --- | --- |
+| `01`–`08` | Kırşehir, Grönland, Rota, Paralel, Sandy, Diomede, Sülün, Samoa | karışık | Yayında / hazır |
+| `09-plaka` | 81 ili plaka sırasıyla gezsen (`46.555` / `6.948 km`) | Sayı şoku | Üretildi |
+| `10-anamur` | En güney Anamur değil (Hatay) | Gizem | Yayında |
+| `11-kuzey` | En kuzey Sinop değil (Kofçaz) | İtiraf / düzeltme | Yayında |
+| `12-bati` | En batı Babakale değil (Gökçeada) | Yanlış inanış + geri sayım | Üretildi; **açık cliffhanger: "Peki en doğu ucu?"** |
 
-## 1. Seri Durumu ve Açık Halkalar
+## Sırada
 
-| Bölüm | Konu | Kanca türü | Durum | Not |
-| --- | --- | --- | --- | --- |
-| `01`–`08` | Kırşehir, Grönland, Rota, Paralel, Sandy, Diomede, Sülün, Samoa | karışık | Yayında / hazır | Temel seri |
-| **`09` (`hys-09-plaka`)** | **81 ili plaka sırasıyla gezsen (`46.555` vs `6.948 km`)** | Sayı şoku | **Üretildi (V2)** | V2 motor + `IKON` + `70 Karaman === #70` easter egg + durdur-bul |
-| `10` (`hys-10-anamur`) | Türkiye'nin en güneyi Anamur değil (Hatay) | Gizem (cold open) | Yayında (YT/IG) | Uç noktalar 1 + 3 kapak varyantı |
-| `11` (`hys-11-kuzey`) | Türkiye'nin en kuzeyi Sinop değil (Kofçaz) | İtiraf / düzeltme | Yayında (YT/IG) | Uç noktalar 2 (`~800 m`) |
-| `12` (`hys-12-bati`) | Türkiye'nin en batısı Babakale değil (Gökçeada) | Yanlış inanış + geri sayım | Üretildi | **Açık cliffhanger:** *"Peki en doğu ucu? Yaz."* |
+- **`hys-13-dogu`** — 12'nin açık bıraktığı soru (Dilucu / Iğdır). Koordinat en az iki bağımsız kaynakla doğrulanmadan yazılmaz.
+- **`hys-09-gunes`** — "21 Aralık'ta güneş ilinde kaçta doğuyor?" Veri, ses ve brif hazır (`veri/hys-09/gunes-2026-12-21.json`).
+  Mevsimlik pencere 1–21 Aralık; sonraki yıl için veri yeniden hesaplanır.
+- **`hys-09-baskentler`** — "43 il Ankara'dan çok yabancı başkente yakın". Veri hazır; "Erivan'a Ankara'dan yakın 23 il" gibi parçalanabilir.
 
-### Rafta / Hazır Adaylar
-- **`hys-13-dogu` ("Türkiye'nin en doğusu neresi?")** — `hys-12-bati`'nin açık bıraktığı halkanın kapanışı (Dilucu / Iğdır sınır üçgeni; önce en az iki bağımsız kaynakla koordinat doğrulaması şart + ilk ışık / gün doğumu farkı + 81 il durdur-bul).
-- **`hys-09-gunes` ("21 Aralık'ta güneş senin ilinde kaçta doğuyor?")** — Verisi (`veri/hys-09/gunes-2026-12-21.json`), seslendirmesi ve brifi hazır. **Mevsimlik pencere: 1–21 Aralık.**
-- **`hys-09-baskentler` ("81 ilin 43'ü Ankara'dan çok yabancı başkente yakın")** — Verisi (`veri/hys-09/sonuc.json`) hazır. Tek video yerine **"Erivan'a Ankara'dan yakın 23 il"** veya tekil il ikilileri olarak uyarlanabilir.
+## Havuz
 
----
+| Fikir | Şok | Kanca | Veri / doğrulama |
+| --- | --- | --- | --- |
+| `hys-voronoi` | Sınırlar "en yakın il merkezine" göre çizilse kim büyür? | Görsel paradoks | `veri/iller.topo.json`, küresel Voronoi |
+| `hys-istanbul-esit` | En az nüfuslu kaç il bir İstanbul eder? | Tahmin et | Güncel TÜİK ADNKS, tarihi ekranda |
+| `hys-plaka-senin-ilin` | 81 il turuna kendi ilinden başlasan kaç km? | Yorumdan devam | `veri/hys-09/plaka.json` algoritması |
+| `hys-ilce-komsusu` | Komşu il merkezine 2–3 kat yakın ilçeler | — | Her ilçe koordinatı iki kaynaktan |
+| `hys-gol-olcegi` | Van Gölü birden çok ilden büyük | Söküp üstüne taşıma | Alan poligondan |
+| `hys-meridyen-ikizleri` | Aynı anda öğleyi yaşayan şehirler | — | Boylam hesabı |
+| `hys-sinir-komsu` | En uzun kara sınırı + çoklu ülke sınırı illeri | — | Kıyı/girinti etkisi için dürüstlük notu |
 
-## 2. Yüksek Potansiyelli Yeni Video Fikirleri (V2 Motoru İçin)
-
-Algoritma hedefi: **İlk 1 sn hareketle durdur** → **her 3–5 sn'de ara ödül + merak boşluğu** → **DM ile arkadaşa attır** ("senin ilin", memleket gururu/şaşırması) → **Durdur-Bul / tek izlemede kaçan easter egg ile %100+ tamamlama**.
-
-### Fikir A · `hys-voronoi` — "Sınırları silsek ilin kime bağlanırdı?" (Voronoi Türkiye)
-- **Tek cümlelik şok:** İl sınırlarını çizgiyle değil, *"kuşuçuşu en yakın il merkezine göre"* (Voronoi diyagramı) yeniden çizsek hangi iller büyür, hangileri komşusuna gider?
-- **Görsel güç:** 81 resmi il sınırı ince koyu kalırken, turuncu Voronoi sınırları canlı olarak büyür/morph eder. Tek izlemede kaçan detay + herkes kendi ilinin daralıp genişlemesini durdurup inceler.
-- **Kanca türü:** Görsel paradoks ("Bu haritada 81 il var ama sınırlar böyle değil").
-- **Doğrulama:** `veri/iller.topo.json` il merkezleri (`d3.geoDistance` ile yüksek çözünürlüklü ızgarada gerçek küresel Voronoi hesabı + il sınırlarına göre piksel/alan örtüşme yüzdesi).
-
-### Fikir B · `hys-istanbul-esit` — "En az nüfuslu kaç ili toplarsan İstanbul eder?"
-- **Tek cümlelik şok:** Haritanın sağından/Anadolu'dan illeri teker teker turuncuya boyuyoruz; sayaç İstanbul'un nüfusuna ulaşana kadar kaç il boyanır?
-- **Neden paylaşılır (DM):** Boyanan her ilden izleyici videoyu hemşehrisine atar ("bizim 40 il birleşince anca İstanbul ediyor"); büyükşehir vs Anadolu dengesi yorumları patlatır.
-- **Kanca türü:** Tahmin et ("Sence haritanın yüzde kaçı boyanacak? Tahmin et.").
-- **Doğrulama:** Güncel resmî TÜİK ADNKS il nüfusları kaynaklı `veri/` JSON'u (kesin tarih ekranda ve açıklamada belirtilir; tahmin/eski yıl kullanılmaz).
-
-### Fikir C · `hys-plaka-senin-ilin` — "`hys-09-plaka` Bölüm 2: Kendi ilinden başlasan kaç km?"
-- **Tetikleyici:** `hys-09-plaka` yorumlarından doğar ("34 İstanbul'dan başlasak kaç km olur?").
-- **İçerik:** Büyük nüfuslu 4–5 çıkış ili (ör. İstanbul `34`, Ankara `06`, İzmir `35`, Adana `01`) için `veri/hys-09/plaka.json`'daki aynı algoritma (`en yakın komşu + 2-opt + or-opt`, büyük daire kuşuçuşu) ile hesaplanan en kısa 81 il turu karşılaştırması + yorumdaki diğer iller için devam sözü.
-
-### Fikir D · `hys-ilce-komsusu` — "Kendi il merkezinden çok komşu il merkezine yakın ilçeler"
-- **Tek cümlelik şok:** Bazı ilçeler resmi olarak bağlı oldukları il merkezinden **2–3 kat daha yakın** başka bir il merkezine sahiptir (ör. geniş yüzölçümlü Konya, Antalya, Sivas, Erzurum, Muğla, Balıkesir ilçeleri).
-- **Görsel:** İlçe noktasından iki ok çıkar: biri kendi il merkezine (kâğıt renk, uzun km), diğeri komşu il merkezine (turuncu `#FF6B2C`, kısa km).
-- **Doğrulama:** Her ilçe koordinatı en az iki bağımsız kaynaktan (Resmî Gazete/HGM/GeoNames) doğrulanmadan eklenmez.
-
-### Fikir E · `hys-gol-olcegi` — "Van Gölü gerçekte kaç il büyüklüğünde?"
-- **Tek cümlelik şok:** Van Gölü uzaktan haritada küçük bir leke gibi durur ama gerçek yüzölçümü (`~3.713 km²` civarı — kodla sınır poligonundan doğrulanır) Türkiye'deki birden fazla ilden büyüktür (`Yalova`, `Bartın`, `Kilis` vb. ile sürükle-kıyasla).
-- **Görsel:** `hys-01`/`hys-02`'nin çok sevilen **"haritadan söküp üzerine taşıma"** hareketinin V2 sürümü (`IKON` + alan `meter` çubuğu + dürüstlük notu).
-
-### Fikir F · `hys-meridyen-ikizleri` — "Aynı anda öğle: Türkiye'nin boylam ikizleri"
-- **Mekanik:** Enlem videoları (`hys-04`, `hys-10`, `hys-11`) hep yüksek etkileşim getiriyor; bunun dikey (meridyen) karşılığı: İstanbul (`~29° D`), Ankara (`~32,9° D`), Iğdır (`~44° D`) boylam çizgileri kuzeye/güneye süpürülünce hangi şaşırtıcı şehirler aynı anda öğleyi yaşıyor? (Kahire/İskenderiye, Kiev/St. Petersburg, Riyad/Bagdat vb.)
-
-### Fikir G · `hys-sinir-komsu` — "Türkiye'nin en uzun kara sınırı & 4 ilin 3 ülke kesişimi"
-- **Mekanik:** 8 komşu kara sınırını uzunluklarına göre tek tek haritada çizip dizmek (Suriye `911 km`'den Nahçıvan `18 km`'ye; kıyı şeridinde ada/girinti etkisi dürüstlük notuyla) + Iğdır / Edirne / Ardahan gibi çoklu ülke sınır illeri.
-
----
-
-## 3. Algoritma & Tasarım İlkeleri (V2 Özeti)
-
-1. **Tek izlemede kaçan detay + Durdur-Bul:** 81 il listesi veya kaçan harita detayı (`70 Karaman === #70`, `Ardahan 184 vs 187 km`), duraklatma ve tekrar izlemeyi (`%100+` tamamlama) doğrudan yükseltir.
-2. **Ses kapalıyken tam anlaşılırlık:** V2'deki `headerSeq` + `captionStyle: 'kinetic'` + `statPill` + `meter` dörtlüsü anlatımı sessizde de tamamen okunur kılar.
-3. **Kalıp kırma (Anti-Şablon):** Arka arkaya iki bölüm aynı kanca türüyle, aynı harita kadrajıyla ve aynı cümle açılışıyla çıkmaz ([STYLE.md](../STYLE.md) + `yayinlar.csv` son 5 satır kontrolü).
-4. **Hızlı kapak döngüsü:** Üretim bitince `promptlar/12-kapak.md` ve `npm run kapak` ile mutlaka en az 3 farklı formülden (`?nocap&nohead`) kapak üretilip `kapak-onizleme.png` incelenir.
-5. **Bilgiyi hemen main'e/varsayılan dala aktar:** Paralel çalışan tüm ajanların aynı motor iyileştirmelerinden ve derslerden yararlanması için her iş bitiminde güncel dala (`origin/claude/clever-newton-v18p72` / `main`) senkronize edilip pushlanır.
+İşe yarayanlar: durdur-bul listesi ve gizli detay (`70 Karaman === #70`), `headerSeq` + kinetik altyazı + `statPill` + `meter`,
+en az 3 farklı formülden kapak.

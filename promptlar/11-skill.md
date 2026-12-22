@@ -16,7 +16,7 @@ Bu animasyonun stilini ve üretim hattını yeniden kullanılabilir bir skill'e 
 Adı: [stil-adi]. Konum: .claude/skills/[stil-adi]/
 
 - SKILL.md: kısa. Açıklama satırı NE ZAMAN kullanılacağını söylesin. İstenecek girdiler:
-  konu, süre, format, platform, seslendirme var mı. İş akışı: CLAUDE.md'deki 7 adım.
+  konu, süre, format, platform, seslendirme var mı. İş akışı: CLAUDE.md'deki adımlar.
 - STYLE.md: palet (hex), yazı tipleri, doku, ışık, kompozisyon, karakter kartı yapısı, yasaklar.
 - MOTION.md: hareket dili, işe göre easing tablosu, geçiş aileleri, ritim, durgunluk süreleri.
 - template.html: repodaki template.html'in bu stile uyarlanmış hali (sözleşme bloğu aynen kalsın).
