@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kapak (thumbnail) üretici. Rehber: promptlar/12-kapak.md
+// Kapak (thumbnail) üretici. Kapak kimliği: STYLE.md
 // Kullanım:
 //   npm run kapak -- animasyonlar/<ad>.kapak.json            → tüm varyantlar + önizleme
 //   npm run kapak -- animasyonlar/<ad>.kapak.json --sec ufuk  → seçilen varyantı videonun 0. karesine gömer

@@ -3,7 +3,7 @@
 *Kasım 2026. İki seri için de geçerli. Motor: [lib/ses.js](../lib/ses.js) · kütüphane: [ses/kutuphane/](../ses/kutuphane/)
 (dinleme sayfası: `ses/kutuphane/index.html`).*
 
-Video sessizken de anlaşılmalı (MOTION_RULES §4); ama sesi açık izleyen için ses, görüntünün
+Video sessizken de anlaşılmalı; ama sesi açık izleyen için ses, görüntünün
 ağırlığını taşır. Kısa videoda kesmedeki whoosh, büyük andan önceki yükseliş ve vuruş çoğu zaman
 müzikten daha çok iş görür. Ses tasarımı ayrı bir aşama değil, sahne listesinin parçası: brifte
 **ses planı** tablosu olur, kodda `SOUNDS` listesi olur.
@@ -26,7 +26,7 @@ Bitmiş videoda hedef −14 LUFS, tepe ≤ −1 dBTP (render ölçer).
 1. **Her görünür olayın bir sesi var.** Belirme, kayma, varış, sayı, kesme, geçiş. Sesi olmayan hareket
    "ucuz" hissettirir. Ama tersi de geçerli: **görüntüsü olmayan ses yok.**
 2. **Aynı anda tek vurgu.** İki vurgu sesi çakışıyorsa biri gider; ses karmaşası görüntüdeki karmaşa kadar yorar.
-3. **Büyük an üçlüsü:** `yukselis` (0,5–1 sn) → **300–600 ms sessizlik** (MOTION_RULES §3'teki durgunluk; yatak da susar)
+3. **Büyük an üçlüsü:** `yukselis` (0,5–1 sn) → **300–600 ms sessizlik** (yatak da susar)
    → `darbe` / cevap. Sessizlik bir efekttir; cevaptan önce kullan.
 4. **Gerilim sesi bilgi taşır.** `gerilim` altlığı ya da `kalp` sadece izleyici tehlikeyi bildiğinde
    (dramatik ironi, saat). Süs olarak değil.
@@ -37,7 +37,7 @@ Bitmiş videoda hedef −14 LUFS, tepe ≤ −1 dBTP (render ölçer).
 7. **Daktilo sesi seslendirmeyle yarışmaz.** Anlatı kutusu seslendirmeyle birlikteyse daktilo çok kısık
    (`gain ≤ .2`) ya da hiç yok; seslendirmesiz yazıda normal.
 8. **Whoosh her kesmede değil**, sadece anlamlı geçişte (ölçek değişimi, harita ↔ durak). Her yerde whoosh
-   şablon gibi durur (MOTION_RULES §5).
+   şablon gibi durur.
 9. **Döngü sesi de bağlar.** Son kare ilk kareye bağlanıyorsa yatak sonu başa uyar, son vurgu ilk karenin sesine akar.
 10. **Seri imzası sabit, gerisi değişir.** Seyir Defteri: `kayit` damgası + `gecis` piksel çözülmesi + 8-bit daktilo.
     HYS: iki notalı `ping2`. İmza her bölümde aynı; diğer sesler bölümden bölüme değişir.

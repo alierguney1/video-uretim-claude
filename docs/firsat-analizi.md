@@ -59,7 +59,7 @@ Mevcut 8 bölüm "tek hikâye / tahmin et" ağırlıklı (konu farklı, kalıp b
 | **Zaman atlamalı** | "Haritalar 500 yılda nasıl değişti" (projeksiyonlar tarihi) | Henüz ölçülmedi | Tarihî sınır verisi dikkat ister |
 
 Öneri: fırsat raporu çıkınca en yüksek skorlu 2 türden birer bölüm yap, aynı hafta yayınla,
-48 saat sonra `yayinlar.csv`'de mevcut türle karşılaştır (MOTION_RULES §7).
+48 saat sonra `yayinlar.csv`'de mevcut türle karşılaştır.
 
 ## İlk sonuç (9 Kasım 2026)
 

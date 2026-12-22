@@ -160,7 +160,7 @@ export function requireContract(meta) {
   if (!meta.hasSetTime) missing.push('window.__setTime(t)');
   if (!(meta.duration > 0)) missing.push('window.__duration');
   if (missing.length) {
-    console.error('Sözleşme eksik: ' + missing.join(', ') + '. MOTION_RULES.md bölüm 1\'e bak.');
+    console.error('Sözleşme eksik: ' + missing.join(', ') + '. CLAUDE.md teknik sözleşme\'e bak.');
     process.exit(1);
   }
 }

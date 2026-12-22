@@ -20,7 +20,7 @@ yaptığını ödüllendirir ve seri üretilmiş görünen her şeyi cezalandır
 | YouTube Shorts | Kaydırıp geçme / izlemeye devam etme, tamamlanma, tekrar izleme | Temmuz 2025'te "tekrarlayan içerik" politikası "inauthentic content" (özgün olmayan içerik) adını aldı. Hedefi *seri üretilmiş, şablon gibi* videolar; raporlara göre kanal düzeyinde değerlendiriliyor. AI kullanmak tek başına para kazanmaya engel değil. |
 | TikTok | Tamamlanma, tekrar izleme, paylaşım, yorum | Yardım merkezine göre AI etiketini açmak dağıtımı düşürmüyor. Etiket *gerçekçi* sentetik insan/yer/olay için zorunlu. Özgün olmayan / kopya içerik Creator Rewards'tan para kazanamıyor. Temmuz 2026'dan beri AI spam hesaplarına yönelik tespit test ediliyor. |
 
-## Bu repoya etkisi → MOTION_RULES.md bölüm 5
+## Bu repoya etkisi
 
 1. **İlk saniye her şeyi belirler.** Hareketin ortasından ya da sonuçla başla. Kod animasyonu burada
    avantajlı: ilk karedeki hareket, konuşan kafa görüntüsünden daha iyi kaydırmayı durdurur.
