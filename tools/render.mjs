@@ -102,7 +102,7 @@ if (extAudio && !args['no-audio']) {
 // Kapak karesi
 const coverT = await main.page.evaluate(() => typeof window.__cover === 'number' ? window.__cover : 0);
 fs.writeFileSync(path.join(dir, 'cover.png'), await frameAt(main.page, meta, coverT));
-for (const p of pages) await p.close();
+await main.close();
 await browser.close();
 
 const mp4 = path.join(dir, `${name}.mp4`);
