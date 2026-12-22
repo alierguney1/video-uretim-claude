@@ -33,7 +33,7 @@ fs.mkdirSync(framesDir, { recursive: true });
 // Paralel: her işçi kendi sayfasında kendi kare dilimini çizer (draw(t) saf olduğu için güvenli).
 const workers = Math.max(1, Math.min(+args.workers || 4, total));
 const pages = [main];
-for (let i = 1; i < workers; i++) pages.push(await openAnimation(file, { browser, scale }));
+for (let i = 1; i < workers; i++) pages.push(await openAnimation(file, { scale })); // ayrı tarayıcı: WebGL sahnelerde ~3 kat hızlı
 
 console.log(`${name}: ${total} kare, ${fps} fps, ${meta.width * scale}x${meta.height * scale}, ${workers} işçi`);
 let done = 0, lastLog = 0;
@@ -50,6 +50,7 @@ await Promise.all(pages.map(async (p, w) => {
     }
   }
 }));
+await Promise.all(pages.slice(1).map(p => p.close()));
 process.stdout.write(`\r  ${total}/${total} kare · ${((Date.now() - started) / 1000).toFixed(1)} sn\n`);
 
 // Ses: --audio (seslendirme/müzik) veya otomatik ses/<ad>/voice.wav varsa sayfa sentez sesleriyle (SOUNDS) karıştırılır.

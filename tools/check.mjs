@@ -37,14 +37,18 @@ if (meta.hasSetTime && meta.duration > 0) try {
   const T = [0, d * 0.23, d * 0.51, d * 0.77, Math.max(0, d - 1 / (meta.fps || 60))];
 
   // Tüm kareleri yakalamadan çiz: herhangi bir karede hata (negatif yarıçap, NaN vb.) var mı?
-  const sweep = await page.evaluate(({ d, fps }) => {
+  // (draw(t) saf olduğu için uzun videolarda kareler ayrı tarayıcılara bölünür)
+  const nKare = Math.round(d * (meta.fps || 60)), isci = nKare > 900 ? 4 : 1;
+  const ek = await Promise.all(Array.from({ length: isci - 1 }, () => openAnimation(file)));
+  const sweep = (await Promise.all([page, ...ek.map(x => x.page)].map((pg, w) => pg.evaluate(({ d, fps, n, w, isci }) => {
     const bad = [];
-    for (let i = 0, n = Math.round(d * fps); i <= n; i++) {
+    for (let i = w; i <= n; i += isci) {
       try { window.__setTime(Math.min(d, i / fps)); }
       catch (e) { bad.push({ t: i / fps, m: e.message }); if (bad.length >= 5) break; }
     }
     return bad;
-  }, { d, fps: meta.fps || 60 });
+  }, { d, fps: meta.fps || 60, n: nKare, w, isci })))).flat();
+  await Promise.all(ek.map(x => x.close()));
   if (sweep.length) err('Şu karelerde çizim hatası: ' + sweep.map(b => `${b.t.toFixed(2)} sn (${b.m})`).join('; '));
   else ok(`tüm ${Math.round(d * (meta.fps || 60)) + 1} kare hatasız çiziliyor`);
 

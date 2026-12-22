@@ -1,8 +1,8 @@
 {
   "kaynak": "hys-24-katla.html",
   "varyantlar": [
-    { "ad": "igne", "tur": "gizem", "t": 3.6, "zoom": { "x": 540, "y": 950, "olcek": 1.08, "dy": 130 }, "baslik": ["İSTANBUL'A BATIR", "*NEREDEN* ÇIKAR?"], "baslikY": 270, "boyut": 138, "alt": "Haritayı ikiye *katladım*", "altY": 1610 },
-    { "ad": "dort", "tur": "sayı şoku", "t": 26.0, "zoom": { "x": 540, "y": 930, "olcek": 1.05, "dy": 110 }, "baslik": ["1 İĞNE", "*4 İL*"], "baslikY": 270, "boyut": 190, "alt": "Haritayı *katladım*", "altY": 1500 },
-    { "ad": "yay", "tur": "kendi ilin", "t": 30.0, "zoom": { "x": 540, "y": 950, "olcek": 1.0, "dy": 130 }, "baslik": ["İLİNİN KARŞISINDA", "*KİM VAR?*"], "baslikY": 270, "boyut": 138, "alt": "81 il · *tek* katlama", "altY": 1500 }
+    { "ad": "igne", "tur": "gizem", "t": 3.6, "zoom": { "x": 540, "y": 950, "olcek": 1.08, "dy": 140 }, "baslik": ["İĞNE *HANGİ*", "İLDEN ÇIKAR?"], "baslikY": 290, "boyut": 146, "alt": "Haritayı ikiye *katladım*", "altY": 1590 },
+    { "ad": "dort", "tur": "sayı şoku", "t": 26.0, "zoom": { "x": 540, "y": 930, "olcek": 1.05, "dy": 110 }, "baslik": ["1 İĞNE", "*4 İL*"], "baslikY": 290, "boyut": 190, "alt": "Haritayı *katladım*", "altY": 1500 },
+    { "ad": "yay", "tur": "kendi ilin", "t": 30.0, "zoom": { "x": 540, "y": 950, "olcek": 1.0, "dy": 130 }, "baslik": ["İLİNİN KARŞISINDA", "*KİM VAR?*"], "baslikY": 290, "boyut": 138, "alt": "81 il · *tek* katlama", "altY": 1500 }
   ]
 }
