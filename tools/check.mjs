@@ -154,7 +154,7 @@ if (meta.hasSetTime && meta.duration > 0) try {
     }
   }
   if (deadList.length) warn(`Durağan an (>1.5 sn): ${deadList.join(', ')}. Bilinçli değilse hareket ekle.`);
-  else ok('1.5 sn'den uzun durağan an yok');
+  else ok('uzun durağan an yok (>1.5 sn)');
 
   const cover = await page.evaluate(() => window.__cover);
   if (typeof cover !== 'number') warn('window.__cover yok: render kapak için 0. kareyi kullanacak.');
