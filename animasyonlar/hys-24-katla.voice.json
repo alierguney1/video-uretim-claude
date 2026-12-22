@@ -1,0 +1,19 @@
+{
+  "voice": "Charon",
+  "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+  "tempo": 1.12, "lead": 0.15, "gap": 0.2, "tail": 1.5,
+  "lines": [
+    { "id": "l1", "text": "Türkiye haritasını ikiye katladım, İstanbul'a bir iğne batırdım." },
+    { "id": "l2", "text": "Arkadan hangi il çıktı?", "holdAfter": 0.45 },
+    { "id": "l3", "text": "ARTVİN!", "caption": "Artvin!", "holdAfter": 0.25 },
+    { "id": "l4", "text": "Erzurum'a batırdım: Bursa'dan çıktı.", "holdAfter": 0.1 },
+    { "id": "l5", "text": "Antalya'ya batırdım: Şanlıurfa'dan.", "holdAfter": 0.1 },
+    { "id": "l6", "text": "Edirne'ninki boşa gitti. Karşısı Gürcistan.", "holdAfter": 0.15 },
+    { "id": "l7", "text": "Adana'ya batırdım... yine ADANA çıktı! Çünkü kat yeri tam oradan geçiyor.", "caption": "Adana'ya batırdım, yine Adana çıktı! Çünkü kat yeri tam oradan geçiyor." },
+    { "id": "l8", "text": "Bir daha katladım. Ankara'ya tek iğne.", "holdAfter": 0.2 },
+    { "id": "l9", "text": "DÖRT delik: Ankara, Sivas, Konya, Malatya.", "caption": "Dört delik: Ankara, Sivas, Konya, Malatya." },
+    { "id": "l10", "text": "Seksen bir ilin hepsini denedim. En kusursuz çift hangisi?", "caption": "81 ilin hepsini denedim. En kusursuz çift hangisi?", "holdAfter": 0.45 },
+    { "id": "l11", "text": "İZMİR ile VAN! İğne, Van'ın merkezine on kilometre kala çıktı.", "caption": "İzmir ile Van! İğne, Van'ın merkezine 10 km kala çıktı.", "holdAfter": 0.15 },
+    { "id": "l12", "text": "Senin ilinin karşısında kim var? Durdur, bul ve yorumlara yaz." }
+  ]
+}

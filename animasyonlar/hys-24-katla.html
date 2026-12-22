@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkiye haritasını ikiye katladım</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b141b; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-24-katla/voice.wav" preload="auto"></audio>
+<script src="../lib/iller.js"></script>
+<script src="../veri/hys-24/katla.js"></script>
+<script src="../veri/hys-24/sinir.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 24 — "Türkiye haritasını ikiye katladım, İstanbul'a iğne batırdım"
+// Veri: tools/hys-24-katla.mjs → veri/hys-24/katla.js. Sahne: Three.js (kâğıt gerçekten bükülüyor), yazılar 2B.
+
+/*VO:BEGIN*/ const VO = {"duration":39.62,"lines":[{"id":"l1","start":0.15,"end":3.697,"text":"Türkiye haritasını ikiye katladım, İstanbul'a bir iğne batırdım."},{"id":"l2","start":3.897,"end":5.252,"text":"Arkadan hangi il çıktı?"},{"id":"l3","start":5.902,"end":6.362,"text":"Artvin!"},{"id":"l4","start":6.812,"end":8.68,"text":"Erzurum'a batırdım: Bursa'dan çıktı."},{"id":"l5","start":8.98,"end":11.699,"text":"Antalya'ya batırdım: Şanlıurfa'dan."},{"id":"l6","start":11.999,"end":14.438,"text":"Edirne'ninki boşa gitti. Karşısı Gürcistan."},{"id":"l7","start":14.788,"end":19.049,"text":"Adana'ya batırdım, yine Adana çıktı! Çünkü kat yeri tam oradan geçiyor."},{"id":"l8","start":19.249,"end":22.053,"text":"Bir daha katladım. Ankara'ya tek iğne."},{"id":"l9","start":22.453,"end":26.273,"text":"Dört delik: Ankara, Sivas, Konya, Malatya."},{"id":"l10","start":26.473,"end":29.589,"text":"81 ilin hepsini denedim. En kusursuz çift hangisi?"},{"id":"l11","start":30.239,"end":34.441,"text":"İzmir ile Van! İğne, Van'ın merkezine 10 km kala çıktı."},{"id":"l12","start":34.791,"end":38.119,"text":"Senin ilinin karşısında kim var? Durdur, bul ve yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab, D } = HYS;
+const K = KATLA, L0 = K.L0, F0 = K.F0, IL = Object.fromEntries(K.iller.map(i => [i.ad, i]));
+
+// ── harita ↔ kâğıt birimi (eşdikdörtgen; kat yeri x = 0, ikinci kat y = 0) ──
+const CS = Math.cos(F0 * Math.PI / 180), HLON = (K.sinir[2] - K.sinir[0]) / 2 + .62, HLAT = (K.sinir[3] - K.sinir[1]) / 2 + .66;
+const HW = HLON * CS, HH = HLAT;                          // yarım kâğıt boyu
+const uv = ([lo, la]) => [(lo - L0) * CS, la - F0];
+const ORANGE = C.accent, INK = '#12222E';
+
+// ── zaman çizelgesi ──
+const L = VO.lines, wt = (i, sub, off = 0) => { const l = L[i], k = Math.max(0, l.text.indexOf(sub)) / l.text.length; return l.start + (l.end - l.start) * k + off; };
+const seg = (t, keys) => { // [[t, v], …] arası inOutCubic
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) if (t < keys[i + 1][0]) return lerp(keys[i][1], keys[i + 1][1], ease.inOutCubic(prog(t, keys[i][0], keys[i + 1][0])));
+  return keys.at(-1)[1];
+};
+const RES = .1, PI = Math.PI;                             // açılınca kâğıtta kalan kat izi (rad)
+let T, IGNE, FLIP, TH1, TH2, CAM;
+function kur(DUR) {
+  const [l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12] = L;
+  T = { ist: wt(0, 'iğne', .1), f1: l3.start - .5, art: l3.start,
+    erz: wt(3, 'batırdım', .1), burs: wt(3, 'Bursa'), ant: wt(4, 'batırdım', .1), urf: wt(4, 'Şanlı'),
+    edi: wt(5, 'boşa', -.25), gur: wt(5, 'Karşısı', .15), ada: wt(6, 'batırdım', .1), ada2: wt(6, 'yine', .25), kat: wt(6, 'kat yeri', -.35),
+    iki: l8.start, ank: wt(7, 'tek', .35), ac: l9.start - .1, dort: ['Ankara', 'Sivas', 'Konya', 'Malatya'].map(a => wt(8, a)),
+    hep: l10.start, soru: wt(9, 'hangisi'), izm: l11.start, van: wt(10, 'İğne', .1), tab: l12.start - .25, son: DUR - .75 };
+  // iğneler: yan F = ön yüz (batı yarısı), B = arka yüz (doğu yarısı)
+  IGNE = [
+    { ad: 'İstanbul', yan: 'F', t: T.ist, son: l4.start - .1, cik: T.art, hedef: 'Artvin' },
+    { ad: 'Erzurum', yan: 'B', t: T.erz, son: l5.start - .1, cik: T.burs, hedef: 'Bursa' },
+    { ad: 'Antalya', yan: 'F', t: T.ant, son: l6.start - .5, cik: T.urf, hedef: 'Şanlıurfa' },
+    { ad: 'Edirne', yan: 'F', t: T.edi, son: l7.start - .1, cik: T.gur, hedef: null, yer: 'Gürcistan' },
+    { ad: 'Adana', yan: 'B', t: T.ada, son: T.kat + .1, cik: T.ada2, hedef: 'Adana' },
+    { ad: 'Ankara', yan: 'F', t: T.ank, son: T.ac - .05, cik: 1e9, hedef: null },
+  ];
+  FLIP = [[T.f1, 0], [T.art + .1, 1], [T.burs - .55, 1], [T.burs + .05, 2], [T.urf - .55, 2], [T.urf + .05, 3],
+    [l6.start - .5, 3], [l6.start + .02, 4], [T.gur - .6, 4], [T.gur, 5], [T.ada2 - .6, 5], [T.ada2, 6]];
+  const P = PI - .004;
+  TH1 = [[-.55, RES], [1.45, P], [T.kat, P], [T.kat + .75, 1.05], [T.iki - .15, .9], [T.iki + .45, P], [T.ac + .5, P], [T.ac + 1.35, RES], [T.son, RES], [T.son + 1.0, 1.8]];
+  // döngü: son kare açısı = ilk kare açısı
+  const a0 = seg(0, TH1), kSon = .75; TH1[TH1.length - 2] = [DUR - kSon, RES]; TH1[TH1.length - 1] = [DUR + .55 * (kSon / .55 > 1 ? 1 : 1) + .7, P];
+  TH1.a0 = a0;
+  TH2 = [[T.iki + .4, 0], [T.iki + 1.2, P], [T.ac + .05, P], [T.ac + .75, 0]];
+  const hx = -HW / 2;
+  //        t, hedef x, y, z, uzaklık, eğim°, yan°
+  CAM = [
+    [0, -.6, 0, 0, 41, 24, -14], [1.55, hx, 0, 0, 24.5, 14, -20], [T.ist + .1, hx, .15, 0, 22.2, 12, -24], [T.f1, hx, .1, 0, 21.6, 10, -22],
+    [T.art + .3, hx, .1, 0, 22.6, 12, -20], [l6.start, hx, 0, 0, 22.2, 11, -16], [T.gur + .4, hx, .2, 0, 22, 12, -20],
+    [T.ada2, hx, 0, 0, 22, 11, -18], [T.kat, hx, 0, 0, 21.6, 12, -14], [T.kat + .9, -.6, -.9, 0, 25, 26, 10], [T.iki - .1, -.4, -.9, 0, 24, 26, 14],
+    [T.iki + 1.25, hx, HH / 2, 0, 21, 16, -22], [T.ank + .1, hx, HH / 2, 0, 19.4, 14, -26], [T.ac, hx, HH / 2, 0, 19.2, 14, -24],
+    [T.ac + 1.4, 0, 0, 0, 42.5, 8, 0], [T.hep - .1, 0, 0, 0, 41, 10, 0], [T.hep + 1.4, 0, .4, 2.6, 44, 58, 0], [T.soru + .5, 0, .4, 2.6, 43, 58, 7],
+    [T.izm + 1.3, 0, .2, 2.2, 42, 52, -5], [T.van, 1.2, 0, 1.6, 40, 48, 0], [T.van + 1.0, 6.25, -.35, 0, 6.6, 10, 0], [T.tab, 6.28, -.35, 0, 6.2, 10, 0],
+    [T.tab + .7, 0, 0, 0, 44, 14, -4], [DUR - .75, 0, 0, 0, 43, 16, -8], [DUR, -.6, 0, 0, 41, 24, -14]];
+}
+const camAt = t => { let i = 0; while (i < CAM.length - 2 && t >= CAM[i + 1][0]) i++; const a = CAM[i], b = CAM[i + 1], k = ease.inOutSine(prog(t, a[0], b[0]));
+  return a.slice(1).map((v, j) => j === 3 ? Math.exp(lerp(Math.log(v), Math.log(b[4]), k)) : lerp(v, b[j + 1], k)); };
+
+// ── kâğıdın bükülmesi: s < −w düz, sonra θ/2w eğrilikle −z yönüne döner ──
+function bukum(s, z, th, w) {
+  if (s <= -w || th < 1e-4) return [s, z, 0];
+  const r = 2 * w / th, f = Math.min(th, th * (s + w) / (2 * w)), sf = Math.sin(f), cf = Math.cos(f);
+  let x = -w + r * sf, zz = -r * (1 - cf); if (s > w) { x += (s - w) * cf; zz -= (s - w) * sf; }
+  return [x + z * sf, zz + z * cf, f];
+}
+const W1 = .035, W2 = .13;
+let th1 = 0, th2 = 0;
+function nokta(x, y, h = 0) { // kâğıt koordinatı → 3B konum (h: yüzeyden yükseklik)
+  const [a, za, f] = bukum(x, h, th1, W1);
+  if (y >= W2 || th2 < 1e-4) return [a, y, za];
+  const [b, zb] = bukum(-y, za, th2, W2);
+  return [a, -b, zb];
+}
+
+// ── dokular ──
+const TW = 4096, TS = TW / (2 * HLON), THH = Math.round(TS * 2 * HLAT);
+const px = ([lo, la]) => [(lo - L0 + HLON) * TS, (F0 + HLAT - la) * TS];
+const yol = (c, r) => { r.forEach((p, i) => { const [x, y] = px(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); };
+const ilYolu = (c, ad) => { c.beginPath(); SINIR[ad].forEach(r => yol(c, r)); };
+const KISA = { Afyonkarahisar: 'Afyon', Kahramanmaraş: 'K.Maraş' }, kisa = a => KISA[a] || a, UP = s => s.toLocaleUpperCase('tr');
+function haritaDoku() {
+  const cv = document.createElement('canvas'); cv.width = TW; cv.height = THH; const c = cv.getContext('2d');
+  c.fillStyle = '#A9CDD6'; c.fillRect(0, 0, TW, THH);
+  // enlem–boylam ağı
+  c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.beginPath();
+  for (let l = 24; l < 48; l += 2) { const [x] = px([l, 0]); c.moveTo(x, 0); c.lineTo(x, THH); }
+  for (let l = 34; l < 44; l += 1) { const [, y] = px([0, l]); c.moveTo(0, y); c.lineTo(TW, y); } c.stroke();
+  // komşular
+  const pr = d3.geoTransform({ point(lo, la) { const [x, y] = px([lo, la]); this.stream.point(x, y); } }), gp = d3.geoPath(pr, c);
+  c.fillStyle = '#EDE6D6'; c.strokeStyle = 'rgba(70,80,85,.45)'; c.lineWidth = 4; c.lineJoin = 'round';
+  for (const f of D.COUNTRIES) if (f.properties.name !== 'Turkey') { const [[a, b], [e, g]] = d3.geoBounds(f); if (e < a || a > 48 || e < 22 || b > 45 || g < 33) continue; c.beginPath(); gp(f); c.fill(); c.stroke(); }
+  // iller: okul haritası pastelleri, komşular farklı renkte
+  const geo = ILLER.topo.objects.iller.geometries, kom = topojson.neighbors(geo), renk = [], PAL = ['#F1DB8E', '#C9DBA2', '#EDB9AE', '#CBBFE0', '#F3CFA0', '#B5D6C1'];
+  geo.forEach((g, i) => { const k = new Set(kom[i].map(j => renk[j])); let r = (i * 5) % PAL.length; while (k.has(r)) r = (r + 1) % PAL.length; renk[i] = r; });
+  c.shadowColor = 'rgba(40,70,80,.35)'; c.shadowBlur = 26; c.fillStyle = '#F1DB8E'; for (const ad in SINIR) { ilYolu(c, ad); c.fill(); } c.shadowBlur = 0;
+  geo.forEach((g, i) => { ilYolu(c, g.properties.ad); c.fillStyle = PAL[renk[i]]; c.fill(); c.strokeStyle = PAL[renk[i]]; c.lineWidth = 3; c.stroke(); });
+  c.strokeStyle = 'rgba(66,58,48,.75)'; c.lineWidth = 3.2; for (const ad in SINIR) { ilYolu(c, ad); c.stroke(); }
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const g of geo) { const { ad, nokta: n, merkez } = g.properties, p = px(n || merkez); let a = 1e9, b = -1e9; for (const q of SINIR[ad][0]) { a = Math.min(a, q[0]); b = Math.max(b, q[0]); }
+    const s = UP(kisa(ad)); let fs = 46; c.font = `700 ${fs}px ${SANS}`; const w = c.measureText(s).width, max = (b - a) * TS * .74; if (w > max) fs = Math.max(20, fs * max / w);
+    c.font = `700 ${fs}px ${SANS}`; c.fillStyle = 'rgba(38,34,30,.82)'; c.fillText(s, p[0], p[1]); }
+  c.font = `600 60px ${SANS}`; c.fillStyle = 'rgba(40,86,100,.7)'; let p = px([34.9, 42.32]); c.save(); c.font = `italic 600 62px ${SANS}`; c.fillText('K A R A D E N İ Z', px([37.4, 42.2])[0], p[1]); c.fillText('A K D E N İ Z', px([31.4, 35.75])[0], px([0, 35.75])[1]); c.restore();
+  c.fillStyle = 'rgba(70,64,56,.75)'; c.font = `700 40px ${SANS}`; c.fillText('GÜRCİSTAN', ...px([44.15, 41.98]));
+  // kâğıt kenarı
+  c.strokeStyle = '#F6F1E4'; c.lineWidth = 70; c.strokeRect(0, 0, TW, THH); c.strokeStyle = 'rgba(50,60,66,.55)'; c.lineWidth = 4; c.strokeRect(40, 40, TW - 80, THH - 80);
+  return cv;
+}
+function lifDoku(n, amp) { // kâğıt lifi (tohumlu)
+  const cv = document.createElement('canvas'); cv.width = cv.height = n; const c = cv.getContext('2d'), im = c.createImageData(n, n); let s = 24240;
+  for (let i = 0; i < n * n; i++) { s = (s * 1664525 + 1013904223) >>> 0; const v = 128 + (s / 4294967296 - .5) * amp; im.data.set([v, v, v, 255], i * 4); }
+  c.putImageData(im, 0, 0); return cv;
+}
+
+// ── üst katman dokusu (vurgulu iller, delikler): durum değişince yeniden çizilir ──
+let ov, ovc, ovTex, ovKey = '';
+function katman(st) {
+  const key = JSON.stringify(st); if (key === ovKey) return; ovKey = key;
+  const c = ovc; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ov.width, ov.height); c.scale(ov.width / TW, ov.width / TW);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  if (st.kat) { const [x] = px([L0, 0]); c.globalAlpha = st.kat; c.strokeStyle = ORANGE; c.lineWidth = 13; c.setLineDash([46, 30]); c.beginPath(); c.moveTo(x, 40); c.lineTo(x, THH - 40); c.stroke(); c.setLineDash([]); }
+  for (const [ad, a, tip] of st.il) { ilYolu(c, ad); c.globalAlpha = a; c.fillStyle = tip ? ORANGE : INK; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 9; c.stroke();
+    const n = px(NOK[ad]), s = UP(kisa(ad)); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; }
+  for (const [x, y, r, a, tip] of st.delik) { const p = px([x, y]); c.globalAlpha = a; c.fillStyle = '#fff'; c.beginPath(); c.arc(p[0], p[1], r * 1.75, 0, 7); c.fill();
+    c.fillStyle = tip ? ORANGE : INK; c.beginPath(); c.arc(p[0], p[1], r * 1.35, 0, 7); c.fill(); c.fillStyle = '#0B141B'; c.beginPath(); c.arc(p[0], p[1], r * .75, 0, 7); c.fill(); }
+  c.globalAlpha = 1; ovTex.needsUpdate = true;
+}
+const NOK = Object.fromEntries(ILLER.topo.objects.iller.geometries.map(g => [g.properties.ad, g.properties.nokta || g.properties.merkez]));
+
+// ── üç boyutlu sahne ──
+let R3, scene, cam, root, geo3, igne, sun;
+const NX = 150, NY = 72; let GX = [], GY = [];
+function sahne() {
+  R3 = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, preserveDrawingBuffer: true });
+  R3.setPixelRatio(1); R3.setSize(W, H, false); R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap; R3.toneMapping = THREE.NoToneMapping;
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#0F1C26');
+  cam = new THREE.PerspectiveCamera(40, W / H, 1, 160);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#c9d3da', 1.55));
+  sun = new THREE.DirectionalLight('#fff6e6', 2.1); sun.position.set(-9, 13, 20); sun.target.position.set(-1, 0, 0); scene.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -12, near: 4, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 5;
+  const duvar = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshLambertMaterial({ color: '#1B3040' })); duvar.position.z = -10.5; duvar.receiveShadow = true; scene.add(duvar);
+  root = new THREE.Group(); scene.add(root);
+  // ızgara: kat yerlerinde sık
+  const eks = (n, half, w) => { const a = []; const m = 14; for (let i = 0; i <= n; i++) a.push(-half + (half - w * 1.4) * i / n); for (let i = 1; i < m; i++) a.push(lerp(-w * 1.4, w * 1.4, i / m)); for (let i = 0; i <= n; i++) a.push(w * 1.4 + (half - w * 1.4) * i / n); return a; };
+  GX = eks(NX / 2, HW, W1); GY = eks(NY / 2, HH, W2);
+  const nx = GX.length, ny = GY.length, pos = new Float32Array(nx * ny * 3), u = new Float32Array(nx * ny * 2), ix = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; u[k * 2] = (GX[i] + HW) / (2 * HW); u[k * 2 + 1] = (GY[j] + HH) / (2 * HH); if (i < nx - 1 && j < ny - 1) ix.push(k, k + 1, k + nx + 1, k, k + nx + 1, k + nx); }
+  geo3 = new THREE.BufferGeometry(); geo3.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo3.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nx * ny * 3), 3)); geo3.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo3.setIndex(ix);
+  const tex = cv => { const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; };
+  const lif = new THREE.CanvasTexture(lifDoku(256, 150)); lif.wrapS = lif.wrapT = THREE.RepeatWrapping; lif.repeat.set(14, 7);
+  const on = new THREE.Mesh(geo3, new THREE.MeshStandardMaterial({ map: tex(haritaDoku()), roughness: .92, metalness: 0, bumpMap: lif, bumpScale: .35 }));
+  const arka = new THREE.Mesh(geo3, new THREE.MeshStandardMaterial({ color: '#EFE8D8', side: THREE.BackSide, roughness: .95, bumpMap: lif, bumpScale: .5 }));
+  ov = document.createElement('canvas'); ov.width = 3072; ov.height = Math.round(3072 * THH / TW); ovc = ov.getContext('2d'); ovTex = tex(ov); ovTex.generateMipmaps = false; ovTex.minFilter = THREE.LinearFilter;
+  const ust = new THREE.Mesh(geo3, new THREE.MeshStandardMaterial({ map: ovTex, transparent: true, roughness: .92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, depthWrite: false }));
+  on.castShadow = arka.castShadow = true; on.material.shadowSide = THREE.DoubleSide; on.receiveShadow = arka.receiveShadow = ust.receiveShadow = true; arka.castShadow = false;
+  for (const m of [on, arka, ust]) { m.frustumCulled = false; root.add(m); }
+  // toplu iğne: ucu yerel −z yönünde, orijin kâğıda değdiği nokta (batma derinliği z ile)
+  igne = new THREE.Group(); const cel = new THREE.MeshStandardMaterial({ color: '#E9EFF2', roughness: .25, metalness: .35 });
+  const g = new THREE.CylinderGeometry(.05, .05, 4.2, 18); g.rotateX(PI / 2); g.translate(0, 0, 2.6); const uc = new THREE.ConeGeometry(.05, .5, 18); uc.rotateX(-PI / 2); uc.translate(0, 0, .25);
+  const bas = new THREE.Mesh(new THREE.SphereGeometry(.33, 32, 24), new THREE.MeshStandardMaterial({ color: ORANGE, roughness: .3 })); bas.position.z = 4.8;
+  igne.add(new THREE.Mesh(g, cel), new THREE.Mesh(uc, cel), bas); igne.traverse(o => { o.castShadow = true; }); root.add(igne);
+}
+
+const V = () => new THREE.Vector3();
+const ekran = p => { const v = V().set(...p); root.localToWorld(v); v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+
+/** Kâğıt, kamera ve iğneyi t anına kurar, çizer. */
+function kare3(t) {
+  const DUR = VO.duration;
+  th1 = seg(t, TH1); th2 = seg(t, TH2);
+  if (t > DUR - .75) th1 = lerp(RES, TH1.a0, ease.inCubic(prog(t, DUR - .75, DUR)));
+  const flip = seg(t, FLIP), aktif = IGNE.findIndex(n => t < n.son + .01), n = IGNE[aktif];
+  // batma darbesi: kâğıt iğnenin altında hafif çöker
+  let dx = 0, dy = 0, dz = 0;
+  if (n && t > n.t - .1) { const [a, b] = uv(IL[n.ad].m); dx = n.yan === 'F' ? a : -a; dy = b; const k = t - n.t; dz = -.42 * Math.exp(-Math.pow((k - .02) / .07, 2)) + (k > 0 ? .1 * Math.exp(-k * 7) * Math.sin(k * 40) : 0); if (n.yan === 'B') dz = -dz; }
+  const P = geo3.attributes.position.array, nx = GX.length, ny = GY.length;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const p = nokta(GX[i], GY[j]), k = (j * nx + i) * 3;
+    P[k] = p[0]; P[k + 1] = p[1]; P[k + 2] = p[2] + (dz ? dz * Math.exp(-((p[0] - dx) ** 2 + (p[1] - dy) ** 2) / 1.1) : 0);
+  }
+  geo3.attributes.position.needsUpdate = true; geo3.computeVertexNormals();
+  // çevirme: katlı kâğıdın orta ekseni etrafında
+  const hx = -HW / 2, a = flip * PI; root.rotation.set(0, a, 0); root.position.set(hx - Math.cos(a) * hx, 0, Math.sin(a) * hx);
+  // iğne
+  igne.visible = !!(n && t > n.t - .45 && n.t < 1e8);
+  if (igne.visible) {
+    const [x0, y] = uv(IL[n.ad].m), x = n.yan === 'F' ? x0 : -x0, s = n.yan === 'F' ? 1 : -1;
+    const gir = ease.inCubic(prog(t, n.t - .45, n.t)), cek = ease.inCubic(prog(t, n.son - .25, n.son));
+    const der = lerp(lerp(7, -.0, gir), 0, 0) - 1.75 * ease.outCubic(prog(t, n.t, n.t + .1)) + 9 * cek;      // uç konumu (eksen boyunca)
+    const dir = V().set(-.42, .36, 1).normalize(); dir.z *= s; dir.x *= 1;
+    igne.position.set(x, y, 0).addScaledVector(dir, der); igne.quaternion.setFromUnitVectors(V().set(0, 0, 1), dir);
+    igne.position.z += dz;
+    igne.visible = cek < .999;
+  }
+  const c = camAt(t), e = c[4] * PI / 180, y = c[5] * PI / 180;
+  cam.up.set(0, 1, 0); cam.position.set(c[0] + c[3] * Math.sin(y) * Math.cos(e), c[1] - c[3] * Math.sin(e), c[2] + c[3] * Math.cos(y) * Math.cos(e)); cam.lookAt(c[0], c[1], c[2]);
+  cam.setViewOffset(W, H, 0, -40, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+
+  // vurgular ve delikler
+  const q = v => Math.round(clamp(v) * 20) / 20, st = { il: [], delik: [], kat: 0 };
+  IGNE.slice(0, 5).forEach((g, i) => { const b = IGNE[i + 1] ? g.son + .25 : 1e9, w = Math.min(prog(t, g.t, g.t + .12), 1 - prog(t, g.son, g.son + .2)), o = Math.min(prog(t, g.cik - .3, g.cik - .1), 1 - prog(t, g.son, g.son + .2));
+    if (w > 0 && !(g.ad === g.hedef && o > .5)) st.il.push([g.ad, q(w), 0]); if (g.hedef && o > 0) st.il.push([g.hedef, q(o), 1]);
+    const h = i < 5 ? 1 - prog(t, T.iki, T.iki + .3) : 1, d = prog(t, g.t, g.t + .05); if (d > 0 && h > 0) { st.delik.push([...IL[g.ad].m, 15, q(h), 0], [...IL[g.ad].q, 15, q(h), 1]); } });
+  st.kat = q(win(t, T.kat + .25, T.iki + .1, .25));
+  const dk = win(t, T.ac - .1, T.hep + .5, .15);
+  if (t > T.ank && t < T.ac) st.il.push(['Ankara', q(prog(t, T.ank, T.ank + .12)), 0]);
+  if (dk > 0) ['Ankara', 'Sivas', 'Konya', 'Malatya'].forEach((ad, i) => { const k = Math.min(dk, prog(t, T.dort[i] - .12, T.dort[i] + .05)); if (k > 0) st.il.push([ad, q(k), 1]); });
+  if (t > T.ank && t < T.hep + .5) IL['Ankara'].dort.forEach(p => st.delik.push([...p, 26, q(1 - prog(t, T.hep, T.hep + .5)), 1]));
+  const iv = Math.min(prog(t, T.izm - .02, T.izm + .15), 1 - prog(t, T.tab, T.tab + .4)), vv = Math.min(prog(t, wt(10, 'Van') - .1, wt(10, 'Van') + .08), 1 - prog(t, T.tab, T.tab + .4));
+  if (iv > 0) { st.il.push(['İzmir', q(iv), 1]); if (vv > 0) st.il.push(['Van', q(vv) * (1 - .0 * prog(t, T.van, T.van + 1)), 1]); }
+  katman(st);
+  R3.render(scene, cam); ctx.drawImage(R3.domElement, 0, 0, W, H);
+}
+
+// ── 2B bindirme ──
+function isim(str, p, { bg = ORANGE, color = '#fff', size = 58, a = 1, k = 1, dy = -70 } = {}) {
+  if (a <= .001) return; ctx.save(); ctx.font = `800 ${size}px ${SANS}`; const w = ctx.measureText(str).width + 44, h = size * 1.36;
+  let x = clamp(p[0] - w / 2, 40, W - 40 - w), y = p[1] + dy - h / 2; const s = lerp(.7, 1, ease.outBackSoft(k));
+  ctx.translate(x + w / 2, y + h / 2); ctx.scale(s, s); ctx.globalAlpha = a; ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 16); ctx.fill();
+  if (Math.abs(dy) > h * .7) { const u = dy < 0 ? 1 : -1, tx = clamp(p[0] - (x + w / 2), -w / 2 + 26, w / 2 - 26); ctx.beginPath(); ctx.moveTo(tx - 16, u * h / 2 - u); ctx.lineTo(tx + 16, u * h / 2 - u); ctx.lineTo(tx, u * (h / 2 + 18)); ctx.fill(); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(str, 0, size * .05); ctx.restore();
+}
+const yay = (ad, n = 40, s = 1) => { const [x, y] = uv(IL[ad].m), r = Math.abs(x), y0 = x < 0 ? 0 : PI; const o = []; for (let i = 0; i <= n * s; i++) { const f = PI * i / n; o.push(ekran([-r * Math.cos(f) * (x < 0 ? 1 : -1), y, r * Math.sin(f)])); } return o; };
+const cizgi = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); };
+const SIRA = K.iller.slice().sort((a, b) => a.m[0] - b.m[0]);        // batıdan doğuya
+
+function ustu(t) {
+  // battı / çıktı etiketleri
+  IGNE.slice(0, 5).forEach(n => {
+    const kap = 1 - prog(t, n.son - .1, n.son + .1), [x, y] = uv(IL[n.ad].m), flipE = seg(t, FLIP) % 1, don = flipE > .02 && flipE < .98;
+    const a1 = Math.min(prog(t, n.t + .02, n.t + .14), t > n.cik - .6 ? 0 : 1, kap), a2 = Math.min(prog(t, n.cik - .06, n.cik + .06), kap);
+    if (a1 > 0 && !don) isim(UP(n.ad), ekran(nokta(x, y)), { bg: INK, a: a1, k: prog(t, n.t, n.t + .25), dy: 92 });
+    if (a2 > 0) isim(UP(n.hedef || n.yer), ekran(nokta(-x, y)), { a: a2, k: prog(t, n.cik - .06, n.cik + .25), dy: 96, bg: n.hedef ? ORANGE : '#5C6F7B' });
+  });
+  // soru işareti: iğne battı, arka yüz henüz görünmüyor
+  // dört delik
+  if (t > T.ank && t < T.ac - .2) isim('ANKARA', ekran(nokta(...uv(IL['Ankara'].m))), { bg: INK, k: prog(t, T.ank, T.ank + .25), dy: 92, a: 1 - prog(t, T.ac - .3, T.ac - .2) });
+  const a4 = win(t, T.ac + 1.1, T.hep + .35, .25);
+  if (a4 > 0) {
+    const d = IL['Ankara'].dort.map(p => ekran(nokta(...uv(p)))), s = [d[0], d[1], d[3], d[2], d[0]];
+    ctx.save(); ctx.globalAlpha = a4; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.setLineDash([14, 12]); cizgi(s); ctx.stroke(); ctx.restore();
+    ['ANKARA', 'SİVAS', 'KONYA', 'MALATYA'].forEach((ad, i) => isim(ad, d[i], { size: 50, a: Math.min(a4, prog(t, T.dort[i] - .1, T.dort[i])), k: prog(t, T.dort[i] - .1, T.dort[i] + .2), dy: i < 2 ? -78 : 78 }));
+  }
+  // 81 yay: her noktanın katlanırken havada çizdiği yol
+  const y0 = T.hep + .45, y1 = T.soru, sol = 1 - .82 * prog(t, T.izm - .1, T.izm + .3), kap = 1 - prog(t, T.van, T.van + .5);
+  if (t > y0 && kap > 0) {
+    ctx.save(); ctx.lineCap = 'round';
+    SIRA.forEach((i, j) => { const b = lerp(y0, y1 - .7, j / 80), k = ease.inOutCubic(prog(t, b, b + .7)); if (k <= 0) return;
+      const pts = yay(i.ad, 40, k); ctx.globalAlpha = sol * kap * (i.il ? .8 : .3); ctx.strokeStyle = i.il ? '#F4F1EA' : C.mute; ctx.lineWidth = 3; cizgi(pts); ctx.stroke();
+      const q = pts.at(-1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q[0], q[1], 4.5, 0, 7); ctx.fill(); });
+    const k = ease.inOutCubic(prog(t, T.izm - .05, wt(10, 'Van') + .02));
+    if (k > 0) { const pts = yay('İzmir', 60, k), q = pts.at(-1); ctx.globalAlpha = kap; ctx.lineWidth = 20; ctx.strokeStyle = C.bg; cizgi(pts); ctx.stroke(); ctx.lineWidth = 11; ctx.strokeStyle = ORANGE; cizgi(pts); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q[0], q[1], 13, 0, 7); ctx.fill(); }
+    ctx.restore();
+    const pi = ekran(nokta(...uv(IL['İzmir'].m))), pv = ekran(nokta(...uv(IL['Van'].m))), vt = wt(10, 'Van');
+    isim('İZMİR', pi, { a: Math.min(prog(t, T.izm, T.izm + .1), kap), k: prog(t, T.izm, T.izm + .3), dy: 84 });
+    isim('VAN', pv, { a: Math.min(prog(t, vt, vt + .1), kap), k: prog(t, vt, vt + .3), dy: 84 });
+  }
+  // Van yakın plan: iğnenin çıktığı yer ↔ il merkezi
+  const av = win(t, T.van + .75, T.tab + .1, .25);
+  if (av > 0) {
+    const a = ekran(nokta(...uv(IL['İzmir'].q))), b = ekran(nokta(...uv(IL['Van'].m))), k = ease.outCubic(prog(t, T.van + .9, T.van + 1.4));
+    ctx.save(); ctx.globalAlpha = av; ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.lineCap = 'round'; cizgi([a, [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]]); ctx.stroke();
+    ctx.fillStyle = '#0B141B'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(a[0], a[1], 17, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b[0], b[1], 17 * k, 0, 7); ctx.fill(); ctx.restore();
+    const ust = a[1] < b[1];
+    isim("İZMİR'İN İĞNESİ", a, { size: 42, bg: INK, a: av, dy: ust ? -78 : 78 }); isim('VAN MERKEZ', b, { size: 42, bg: '#fff', color: INK, a: av * k, dy: ust ? 78 : -78 });
+  }
+}
+
+// ── başlık ──
+const HX = SAFE.x0, HY = SAFE.y0 + 118;
+const cift = (a, b, t, tb, a1) => { // "İSTANBUL → ?" sonra "→ ARTVİN"
+  const tx = UP(a) + ' → ', hb = UP(b), k = prog(t, tb - .05, tb + .2); let s = 88; ctx.font = `800 ${s}px ${SANS}`; const tw = ctx.measureText(tx + hb).width, mx = W - HX * 2; if (tw > mx) s *= mx / tw;
+  const w = text(tx, HX, HY, s, { alpha: a1 }); if (k <= 0) text('?', HX + w, HY, s * 1.05, { alpha: a1, color: ORANGE }); else text(hb, HX + w, HY + (1 - ease.outCubic(k)) * 18, s, { alpha: a1 * k, color: ORANGE });
+};
+function baslik(t) {
+  const S = IGNE.slice(0, 5), item = [{ a: 0, b: S[0].t, str: 'HARİTAYI KATLADIM', sub: 'İğne batırırsam nereden çıkar?', size: 84, subSize: 50, noFadeIn: true }];
+  S.forEach((n, i) => item.push({ a: i ? S[i - 1].son + .05 : n.t, b: i < 4 ? n.son + .05 : T.iki, render: a => { cift(n.ad, n.hedef || n.yer, t, n.cik, a);
+    text(n.ad === 'Adana' && t > T.kat + .2 ? 'Kat yeri tam buradan geçiyor' : 'Kâğıt ikiye katlı, tek iğne', HX, HY + 76, 46, { weight: 600, color: C.mute, alpha: a }); } }));
+  item.push({ a: T.iki, b: T.ac + .3, str: 'BİR DAHA KATLA', sub: 'Dört kat kâğıt, tek iğne', size: 84, subSize: 48 });
+  item.push({ a: T.ac + .3, b: T.hep, str: '1 İĞNE, 4 DELİK', sub: 'Dördü de aynı iğneden', size: 84, subSize: 48 });
+  item.push({ a: T.hep, b: T.izm, render: a => { const n = Math.round(81 * clamp((t - T.hep - .45) / (T.soru - T.hep - .45))); textTab(String(n), HX + 118, HY, 92, { alpha: a, color: C.text, align: 'right' }); text('İL DENENDİ', HX + 142, HY, 84, { alpha: a });
+    text('En kusursuz çift hangisi?', HX, HY + 76, 50, { weight: 600, color: ORANGE, alpha: a }); } });
+  item.push({ a: T.izm, b: T.tab, render: a => { cift('İzmir', 'Van', t, wt(10, 'Van'), a); const k = prog(t, T.van + .9, T.van + 1.1), km = IL['İzmir'].enKm; text(k > 0 ? `Van merkezine ${km.toLocaleString('tr-TR')} km kala` : '81 ilin en kusursuz çifti', HX, HY + 76, 50, { weight: 600, color: C.mute, alpha: a }); } });
+  item.push({ a: VO.duration - .6, b: VO.duration + 1, str: 'HARİTAYI KATLADIM', sub: 'İğne batırırsam nereden çıkar?', size: 84, subSize: 50 });
+  HYS.headerSeq(t, item.map(i => i.str ? { ...i, str: i.str } : i));
+}
+// 81 ilin tamamı: durdur-bul
+function tablo(t) {
+  const a = Math.min(prog(t, T.tab, T.tab + .3), 1 - prog(t, VO.duration - .85, VO.duration - .55)); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = .955 * a; ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H); ctx.restore();
+  text('SENİN İLİNİN KARŞISI', HX, 268, 68, { alpha: a, maxW: W - HX * 2 });
+  text(`İl merkezine batan iğne nereden çıkar? Kat yeri ${L0.toFixed(2).replace('.', ',')}° D`, HX, 316, 31, { weight: 600, color: C.mute, alpha: a, maxW: W - HX * 2 });
+  const x0 = 58, cw = 328, y0 = 372, dy = 37.4;
+  K.iller.forEach((i, n) => { const c = Math.floor(n / 27), r = n % 27, x = x0 + c * cw, y = y0 + r * dy, b = a * prog(t, T.tab + .1 + r * .008 + c * .06, T.tab + .3 + r * .008 + c * .06);
+    const one = i.ad === 'İzmir' || i.ad === 'Van'; if (one) { ctx.save(); ctx.globalAlpha = b * .28; ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.roundRect(x - 8, y - 27, cw - 14, 36, 8); ctx.fill(); ctx.restore(); }
+    const w = text(kisa(i.ad), x, y, 27, { weight: 700, alpha: b }), w2 = text(' → ', x + w, y, 27, { weight: 600, color: C.mute, alpha: b });
+    text(kisa(i.il || i.dis), x + w + w2, y, 27, { weight: 700, alpha: b, color: i.il ? ORANGE : C.mute, maxW: cw - 18 - w - w2 }); });
+}
+
+const SESLER = [];
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', drone: { gain: .022 },
+  init() { kur(VO.duration); sahne(); },
+  times: () => T,
+  scenes: () => { const b = [['katla', 0], ['istanbul', T.ist - .4], ['erzurum', T.erz - .5], ['antalya', T.ant - .6], ['edirne', T.edi - .6], ['adana', T.ada - .7], ['iki-kat', T.iki], ['dort-delik', T.ac], ['81-yay', T.hep], ['izmir-van', T.izm], ['yakin', T.van], ['tablo', T.tab], ['dongu', VO.duration - .7]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare3(t); ustu(t); },
+  header(t) { baslik(t); tablo(t); },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    f(.15, 'kumas', .5, 1.2); f(1.25, 'kitap-kapa', .8); f(T.kat, 'kumas', .45); f(T.iki + .3, 'kitap-kapa', .6); f(T.iki + 1.05, 'kitap-kapa', .85, 1.1); f(T.ac + .05, 'kumas', .55); f(T.ac + .7, 'kitap-ac', .6); f(VO.duration - .7, 'kumas', .5, 1.2);
+    IGNE.forEach(n => { s.push({ t: n.t, type: 'tick', f: 2300, gain: .2 }, { t: n.t, type: 'sub', gain: .5, f: 150, f1: 55, dur: .22 }); f(n.t, 'bicak-kes', .35, 1.3); });
+    for (let i = 0; i < FLIP.length; i += 2) s.push({ t: FLIP[i][0], type: 'whoosh', dur: FLIP[i + 1][0] - FLIP[i][0], gain: .16 });
+    IGNE.slice(0, 5).forEach((n, i) => s.push(i === 3 ? { t: n.cik, type: 'sub', gain: .45, f: 180, f1: 60, dur: .4 } : { t: n.cik, type: 'ping2', gain: i ? .11 : .16 }));
+    T.dort.forEach((t, i) => s.push({ t, type: 'ping', f: [587, 740, 880, 1175][i], gain: .13 }));
+    for (let j = 0; j < 27; j++) s.push({ t: lerp(T.hep + .5, T.soru - .1, j / 26), type: 'pop', f: 300 + j * 16, gain: .06 });
+    s.push({ t: T.izm - .85, type: 'rise', dur: .75, gain: .12 }, { t: T.izm, type: 'sub', gain: .6, dur: .5 }, { t: wt(10, 'Van'), type: 'ping2', gain: .2 }, { t: T.van + .1, type: 'whoosh', dur: .8, gain: .14 }, { t: T.van + 1.3, type: 'ping', f: 988, gain: .12 }, { t: T.tab + .1, type: 'chime', gain: .12 });
+    window.__sfx = SES.dosyalar(lib); return s;
+  },
+});
+</script>
+</body>
+</html>
