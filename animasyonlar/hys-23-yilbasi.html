@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yılbaşında güneşe göre gece yarısı kaçta?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b141b; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-23-yilbasi/voice.wav" preload="auto"></audio>
+<script src="../lib/ikonlar.js"></script>
+<script src="../lib/ikon-seti.js"></script>
+<script src="../lib/iller.js"></script>
+<script src="../lib/ikon-katmani.js"></script>
+<script src="../veri/hys-23/yilbasi.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 23 — "Yılbaşında güneşe göre gece yarısı kaçta?"
+// Brif: hys-23-yilbasi.brief.md. Veri: tools/hys-23-yilbasi.mjs → veri/hys-23/yilbasi.js
+// (NOAA güneş hesabı, il merkezi, TSİ). Ekrandaki her saat, sayı ve çizgi konumu YB verisinden.
+
+/*VO:BEGIN*/ const VO = {"duration":39.63,"lines":[{"id":"l1","start":0.15,"end":3.822,"text":"Saat 12. 81 il aynı anda yeni yıla giriyor."},{"id":"l2","start":4.042,"end":6.765,"text":"Ama güneşe göre hiçbir ilde gece yarısı değil."},{"id":"l3","start":6.985,"end":10.177,"text":"Çünkü saatimiz Türkiye'nin dışındaki bu çizgiye göre."},{"id":"l4","start":10.397,"end":14.029,"text":"Gerçek gece yarısı önce Iğdır'a geliyor: 00:07."},{"id":"l5","start":14.249,"end":16.817,"text":"Ankara'ya ancak 00:51'de."},{"id":"l7","start":17.037,"end":20.082,"text":"Peki en son hangi il? Edirne mi, Çanakkale mi?"},{"id":"l8","start":20.902,"end":24.492,"text":"Çanakkale: 01:17. Edirne'den 35 saniye sonra."},{"id":"l9","start":24.912,"end":28.464,"text":"Ama 2016'ya kadar kışın saatler bir saat gerideydi."},{"id":"l10","start":28.684,"end":33.742,"text":"O zaman gece yarısına en yakın il: Antalya. Sadece 24 saniye."},{"id":"l11","start":33.962,"end":37.729,"text":"Senin ilinde gece yarısı kaçta? Durdur, bul ve yorumlara yaz."}]}; /*VO:END*/
+const { C, SANS, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab, label, pin, statPill, D } = HYS;
+
+// ── veri ──
+const YB = YILBASI, BY = Object.fromEntries(YB.iller.map(i => [i.ad, i]));
+const EQT = YB.zaman_denklemi_dk;                      // dk, gece yarısı çizgisi bununla kayar
+const IGD = YB.iller[0], CAN = YB.iller.at(-1), EDI = BY['Edirne'], ANK = BY['Ankara'], IST = BY['İstanbul'], ANT = BY['Antalya'];
+const PAY = YB.bir_saatten_fazla_erken;
+const sn = x => +x.slice(0, 2) * 3600 + +x.slice(3, 5) * 60 + +x.slice(6, 8);
+const SN = i => sn(i.saat);                              // veri saniyesi (yuvarlanmış)
+const DK = i => SN(i) / 60 + 1e-5, DK2 = i => (sn(i.saat_utc2) > 43200 ? sn(i.saat_utc2) - 86400 : sn(i.saat_utc2)) / 60 + 1e-5;
+const DOGU = YB.en_dogu_nokta;
+const p2 = n => String(n).padStart(2, '0');
+// dk (00:00 TSİ'ye göre) → "SS:DD:ss"
+const hms = (m, sn = true) => { const s = Math.floor(m * 60 + 1e-6), x = ((s % 86400) + 86400) % 86400;
+  return p2(Math.floor(x / 3600)) + ':' + p2(Math.floor(x / 60) % 60) + (sn ? ':' + p2(x % 60) : ''); };
+const lineLon = (m, tz) => (tz === 3 ? 45 : 30) - (m + EQT) / 4;  // gerçek gece yarısı meridyeni
+const wt = (i, sub, off = 0) => { const l = VO.lines[i], k = Math.max(0, l.text.indexOf(sub)) / l.text.length; return l.start + (l.end - l.start) * k + off; };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(k)))).join(',') + ')'; };
+const NIGHT = '#283742';
+
+let T, FEATS = [], FBY = {}, MESH = null, TR = null, TLIT = {}, TLIT2 = {}, BOX = null;
+const P = ad => IKON.il(ad).nokta;
+
+// ── saat: her şey buradan. tz 3 = bugün (UTC+3), tz 2 = 2016'ya kadar kış (UTC+2) ──
+function clock(t) {
+  const real = x => (x - T.mid) / 60;                   // gerçek zamanlı akan saniyeler
+  if (t >= T.loop || t < T.s4) return { m: t >= T.loop ? real(0) : real(t), tz: 3 };
+  if (t < T.igd) return { m: lerp(real(T.s4), DK(IGD), ease.inOutCubic(prog(t, T.s4, T.igd))), tz: 3 };
+  if (t < T.ank) return { m: lerp(DK(IGD), DK(ANK), ease.inOutSine(prog(t, T.igd, T.ank))), tz: 3 };
+  if (t < T.fast) return { m: lerp(DK(ANK), 75, prog(t, T.ank, T.fast)), tz: 3 };
+  if (t < T.edi) return { m: lerp(75, DK(EDI), ease.outCubic(prog(t, T.fast, T.edi))), tz: 3 };
+  if (t < T.can) return { m: lerp(DK(EDI), DK(CAN), prog(t, T.edi, T.can)), tz: 3 };
+  if (t < T.s10) return { m: DK(CAN), tz: 3 };
+  const m0 = DK2(ANT) - 1.6;
+  if (t < T.ant) return { m: lerp(m0, DK2(ANT), ease.outCubic(prog(t, T.s10 + .15, T.ant))), tz: 2 };
+  return { m: DK2(ANT), tz: 2 };
+}
+// clock tersine: m dakikasına hangi t'de ulaşılıyor (bisection, aralık içinde monoton)
+function invert(m, a, b) {
+  if (clock(a).m >= m) return a;
+  if (clock(b - 1e-6).m < m) return Infinity;
+  for (let n = 0; n < 50; n++) { const c = (a + b) / 2; clock(c).m < m ? a = c : b = c; }
+  return b;
+}
+// il aydınlığı (0 karanlık, 1 yeni yıla girdi)
+function lit(i, t) {
+  if (t < T.s4) return prog(t, T.mid - .02, T.mid + .1) * (1 - prog(t, T.s2 + .15, T.s2 + .55));
+  if (t < T.s10) return prog(t, TLIT[i.ad], TLIT[i.ad] + .25) * (1 - prog(t, T.s9 + .1, T.s9 + .6));
+  if (t < T.tab + .3) return prog(t, TLIT2[i.ad], TLIT2[i.ad] + .25);
+  return 0;
+}
+const litCount = t => YB.iller.filter(i => t >= TLIT[i.ad]).length;
+
+// ── havai fişek (deterministik) ──
+function burst(x, y, t, t0, R, alpha = 1, seed = 1) {
+  const k = prog(t, t0, t0 + 1.05);
+  if (k <= 0 || k >= 1 || alpha <= .001) return;
+  const r = ease.outCubic(k) * R, fall = k * k * R * .18, a = alpha * Math.pow(1 - k, 1.4);
+  ctx.save(); ctx.lineCap = 'round';
+  const n = 12, rot = (seed * 2.399) % (2 * Math.PI);
+  for (let j = 0; j < n; j++) {
+    const ang = rot + j * 2 * Math.PI / n, c = Math.cos(ang), s = Math.sin(ang);
+    ctx.globalAlpha = a; ctx.strokeStyle = j % 3 === 0 ? C.text : C.accent; ctx.lineWidth = Math.max(2, R * .09 * (1 - k * .6));
+    ctx.beginPath(); ctx.moveTo(x + c * r * .55, y + s * r * .55 + fall); ctx.lineTo(x + c * r, y + s * r + fall); ctx.stroke();
+  }
+  if (k < .22) { ctx.globalAlpha = alpha * (1 - k / .22); ctx.fillStyle = C.text; ctx.beginPath(); ctx.arc(x, y, R * .16, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.restore();
+}
+
+// ── durdur-bul: 81 il, tam sıra ──
+function table(t, a) {
+  if (a <= .001) return;
+  const cols = 3, rows = 27, x0 = SAFE.x0 - 30, colW = (SAFE.x1 - SAFE.x0 + 60) / cols, y0 = 640, rowH = 31.5;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.bg; ctx.fillRect(0, 500, W, H - 500); ctx.restore();
+  const push = 1 + .025 * ease.inOutCubic(prog(t, T.tab + .8, T.loop));
+  ctx.save(); ctx.translate(W / 2, 1060); ctx.scale(push, push); ctx.translate(-W / 2, -1060);
+  const hot = new Set([IGD.ad, CAN.ad]), bold = new Set(['Ankara', 'İstanbul', 'İzmir', 'Antalya', 'Edirne']);
+  for (let c = 0; c < cols; c++) {
+    text('sıra · il', x0 + c * colW + 4, y0 - 40, 19, { weight: 600, color: C.mute, alpha: a });
+    textTab('saat', x0 + c * colW + colW - 14, y0 - 40, 19, { color: C.mute, alpha: a, align: 'right' });
+  }
+  YB.iller.forEach((i, n) => {
+    const c = Math.floor(n / rows), r = n % rows, x = x0 + c * colW, y = y0 + r * rowH;
+    const al = a * prog(t, T.tab + .05 + n * .006, T.tab + .25 + n * .006);
+    if (al <= .001) return;
+    const h = hot.has(i.ad), b = h || bold.has(i.ad);
+    if (h) { ctx.save(); ctx.globalAlpha = al * .16; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.roundRect(x - 4, y - 24, colW - 6, 31, 7); ctx.fill(); ctx.restore(); }
+    textTab(p2(i.sira), x + 4, y, 19, { alpha: al * .75, color: h ? C.accent : C.mute });
+    textTab(i.saat, x + colW - 12, y, 20, { alpha: al, color: h ? C.accent : C.text, align: 'right' });
+    let size = 21; ctx.font = `600 ${size}px ${SANS}`; const room = colW - 12 - 38 - 104, need = ctx.measureText(i.ad).width;
+    if (need > room) size = Math.max(14, size * room / need);
+    text(i.ad, x + 36, y, size, { weight: b ? 800 : 600, color: h ? C.accent : C.text, alpha: al });
+  });
+  ctx.restore();
+  const yF = y0 + rows * rowH + 6;
+  text('31 Aralık 2026 → 1 Ocak 2027 · güneşe göre gece yarısı (TSİ)', SAFE.x0 - 26, yF, 21, { weight: 600, color: C.mute, alpha: a, maxW: SAFE.x1 - SAFE.x0 + 52 });
+  text('il merkezi · NOAA güneş hesabı · ±10 sn', SAFE.x0 - 26, yF + 30, 18, { weight: 600, color: C.mute, alpha: a * .85, maxW: SAFE.x1 - SAFE.x0 + 52 });
+}
+
+HYS.run({
+  vo: VO, cover: 0, flat: true, seed: 23, captionStyle: 'kinetic', captionSkip: [9],
+  init() {
+    FEATS = IKON.ilSekilleri();
+    FEATS.forEach(f => { FBY[f.properties.ad] = f; });
+    MESH = topojson.mesh(ILLER.topo, ILLER.topo.objects.iller, (a, b) => a !== b);
+    TR = topojson.merge(ILLER.topo, ILLER.topo.objects.iller.geometries);
+    // komşular: yalnız çevre (çizginin Türkiye dışında kaldığını göstermek için)
+    BOX = { type: 'Polygon', coordinates: [[[22, 33], [22, 45], [50, 45], [50, 33], [22, 33]]] };
+  },
+  times(L, at, DUR) {
+    T = {
+      mid: wt(0, '12', -.08), q: wt(0, 'yeni yıla', -.2), s2: at(1) - .1, s3: at(2) - .1,
+      cizgi: wt(2, 'Türkiye', -.1), bu: wt(2, 'bu çizgiye', -.1), dogu: at(2, 'end') - .15,
+      s4: at(3) - .1, igd: wt(3, '00:07', -.05),
+      s5: at(4) - .1, ank: wt(4, '00:51', -.05),
+      s7: at(5) - .1, edi: at(5, 'end') + .12, can: at(6) + .04,
+      c77: wt(6, '01:17', -.05), c35: wt(6, '35', -.1),
+      s9: at(7) - .15, geri: wt(7, 'bir saat', -.1),
+      s10: at(8) - .1, ant: wt(8, 'Antalya', -.05), a24: wt(8, '24', -.1),
+      tab: at(9) - .1, loop: DUR - .6, DUR,
+    };
+    T.fast = T.edi - 1.0;
+    T.ist = 0; T.t60 = 0;                                // init sonrası (clock T'ye bağlı) hesaplanır
+    YB.iller.forEach(i => { TLIT[i.ad] = invert(i.dk, T.s4, T.can + 1e-3); });
+    TLIT[CAN.ad] = T.can;
+    YB.iller.forEach(i => { TLIT2[i.ad] = i.dk_utc2 <= clock(T.s10 + .01).m ? T.s10 + .05 : invert(i.dk_utc2, T.s10 + .01, T.tab); });
+    T.ist = TLIT[IST.ad]; T.t60 = invert(60, T.s4, T.can);
+    return T;
+  },
+  scenes: (T, at, DUR) => [
+    { name: 'kurulum: 00:00, 81 il fişek', start: 0, end: T.s2 }, { name: 'güneşe göre hiçbir ilde değil', start: T.s2, end: T.s3 },
+    { name: '45° D çizgisi Türkiye dışında', start: T.s3, end: T.s4 }, { name: 'Iğdır 00:07', start: T.s4, end: T.s5 },
+    { name: 'Ankara 00:51 · İstanbul 01:07 · %49', start: T.s5, end: T.s7 }, { name: 'foto finiş: Edirne / Çanakkale', start: T.s7, end: T.can },
+    { name: 'ÇANAKKALE 01:17', start: T.can, end: T.s9 }, { name: '2016: saat 1 saat geri', start: T.s9, end: T.s10 },
+    { name: 'Antalya 24 sn', start: T.s10, end: T.tab }, { name: 'durdur-bul', start: T.tab, end: T.loop }, { name: 'döngü', start: T.loop, end: DUR },
+  ],
+  keys: (T, at, DUR) => [
+    [0, 35.6, 38.9, 16.3], [T.s3, 35.6, 38.9, 16.1],
+    [T.cizgi + .4, 36.4, 38.9, 15.6], [T.s4 + .2, 36.3, 38.9, 15.7],
+    [T.s9 + .1, 36.3, 38.9, 15.7], [T.s10 - .1, 33.6, 38.6, 17.6],
+    [T.tab, 33.6, 38.6, 17.8], [T.loop, 35.6, 38.9, 16.2], [DUR, 35.6, 38.9, 16.3],
+  ],
+  beats: (T, at, DUR) => [
+    { t: .2, odul: 'saat 23:59:58 akıyor, gece haritası' },
+    { t: T.mid + .1, odul: '00:00: 81 ilde havai fişek' },
+    { t: T.q + .1, ac: 'C', soru: 'Güneşe göre benim ilimde gece yarısı kaçta?' },
+    { t: T.s2 + .1, ac: 'A', soru: 'Güneşe göre gece yarısı ne zaman geliyor?' },
+    { t: T.s2 + .5, odul: 'iller kararır: “hiçbir ilde değil”' },
+    { t: T.s3 + .1, ac: 'B', soru: 'Neden hiçbir ilde değil?' },
+    { t: T.bu + .3, kapa: 'B' }, { t: T.bu + .3, odul: '45° D çizgisi Türkiye’nin dışında' },
+    { t: T.dogu + .2, odul: 'en doğu nokta bile 00:04' },
+    { t: T.igd + .1, odul: 'Iğdır 00:07, ilk fişek' },
+    { t: T.ank + .1, odul: 'Ankara 00:51' },
+    { t: T.t60 + .1, odul: '%49 nüfus 1 saatten fazla erken' },
+    { t: T.ist + .1, odul: 'İstanbul 01:07 (ekranda)' },
+    { t: T.s7 + .1, ac: 'D', soru: 'Son il Edirne mi, Çanakkale mi?' },
+    { t: T.edi + .1, odul: 'Edirne 01:16:57' },
+    { t: T.can + .1, kapa: 'D' }, { t: T.can + .1, kapa: 'A' }, { t: T.can + .1, odul: 'ÇANAKKALE 01:17:32, son fişek' },
+    { t: T.c77 + .2, odul: '77 dk erken' },
+    { t: T.c35 + .2, odul: 'Edirne’den 35 sn sonra' },
+    { t: T.s9 + .5, odul: 'harita kararır: “2016’ya kadar kışın”' },
+    { t: T.s9 + .2, ac: 'E', soru: '2016’dan önce nasıldı?' },
+    { t: T.geri + .5, odul: 'çizgi 30° D’ye atlar, Türkiye’nin içinden geçer' },
+    { t: T.ant + .1, kapa: 'E' }, { t: T.ant + .1, odul: 'Antalya 00:00:24' },
+    { t: T.tab + .1, ac: 'F', soru: 'Senin ilinde gece yarısı kaçta?' },
+    { t: T.tab + 1.0, odul: '81 il tam sıra tablosu' }, { t: T.tab + 1.0, kapa: 'C' },
+    { t: T.loop, kapa: 'F' }, { t: T.loop + .2, odul: 'döngü: 23:59:58' },
+  ],
+  draw(t, g) {
+    const { pr, path } = g;
+    const tabA = win(t, T.tab, T.loop + .15, .3), mapA = 1 - tabA;
+    if (mapA <= .001) return;
+    const c = clock(t);
+    // komşu karalar (soluk): çizginin dışarıda kaldığı belli olsun
+    ctx.save(); ctx.globalAlpha = mapA * .09; ctx.fillStyle = C.land; ctx.beginPath(); path(D.LAND110); ctx.fill(); ctx.restore();
+    // iller
+    ctx.save(); ctx.globalAlpha = mapA;
+    for (const f of FEATS) {
+      const i = BY[f.properties.ad]; if (!i) continue;
+      ctx.fillStyle = mix(NIGHT, C.land, lit(i, t)); ctx.beginPath(); path(f); ctx.fill();
+    }
+    // bir saatten fazla erken giren iller: ince turuncu kontür (%49 karesi)
+    const eA = win(t, T.t60, T.can + .2, .3);
+    if (eA > .001) { ctx.globalAlpha = mapA * eA * .85; ctx.strokeStyle = C.accent; ctx.lineWidth = 2.4;
+      for (const i of YB.iller) if (i.dk >= 60) { ctx.beginPath(); path(FBY[i.ad]); ctx.stroke(); } }
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = mapA; ctx.strokeStyle = 'rgba(11,20,27,.55)'; ctx.lineWidth = 1.3; ctx.beginPath(); path(MESH); ctx.stroke();
+    ctx.strokeStyle = 'rgba(232,226,212,.55)'; ctx.lineWidth = 2.2; ctx.beginPath(); path(TR); ctx.stroke(); ctx.restore();
+
+    // saatimizin çizgisi: 45° D (2016 karesinde 30° D'ye kayar). Yanıltıcı = kâğıt renk, kesikli
+    const merA = Math.max(win(t, T.cizgi, T.tab + .1, .3), 0) * mapA;
+    if (merA > .001) {
+      const grow = ease.outCubic(prog(t, T.cizgi, T.bu + .2));
+      const lon = lerp(45, 30, ease.inOutCubic(prog(t, T.geri, T.geri + .7)));
+      const top = pr([lon, 43.6]), bot = pr([lon, lerp(43.6, 34.6, grow)]);
+      ctx.save(); ctx.globalAlpha = merA * .9; ctx.strokeStyle = C.text; ctx.setLineDash([12, 12]); ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(bot[0], bot[1]); ctx.stroke(); ctx.restore();
+      const lk = prog(t, T.cizgi + .2, T.cizgi + .5);
+      textTab((Math.round(lon * 10) / 10).toString().replace('.', ',') + '° D', top[0] - 12, top[1] - 16, 30, { align: 'right', alpha: merA * lk });
+      text('saatimizin çizgisi', top[0] - 12, top[1] + 18, 24, { weight: 600, align: 'right', color: C.mute, alpha: merA * lk });
+    }
+    // en doğu nokta (00:04)
+    const dA = win(t, T.dogu, T.igd + .2, .3) * mapA;
+    if (dA > .001) { const p = pr([DOGU.lon, DOGU.lat]); pin(p, { color: C.accent, r: 11, alpha: dA, pulse: prog(t, T.dogu, T.dogu + .8) });
+      label('en doğu nokta ' + DOGU.saat, p[0], p[1], { size: 28, alpha: dA, color: C.accent, dx: -380, dy: 64 }); }
+
+    // gerçek gece yarısı çizgisi (turuncu): boylamı saatten hesaplanır
+    const tA = Math.max(win(t, T.bu + .2, T.s9 + .3, .3), win(t, T.s10 + .05, T.tab + .1, .3)) * mapA;
+    if (tA > .001) {
+      const lon = lineLon(c.m, c.tz), a0 = pr([lon, 43.4]), a1 = pr([lon, 35.2]);
+      ctx.save(); ctx.globalAlpha = tA; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(255,107,44,.22)'; ctx.lineWidth = 26; ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 5; ctx.stroke(); ctx.restore();
+      text('gerçek gece yarısı', a1[0], a1[1] + 44, 26, { weight: 700, align: 'center', color: C.accent, alpha: tA * win(t, T.bu + .2, T.ank + .2, .4) });
+    }
+
+    // fişekler: 00:00'da hepsi aynı anda; taramada her il kendi saniyesinde
+    for (const i of YB.iller) {
+      const p = pr(P(i.ad)); if (!p) continue;
+      const j = (i.plaka * 37 % 17) / 17 * .16;
+      burst(p[0], p[1], t, T.mid + j, 50, mapA, i.plaka);
+      if (t >= T.s4 && t < T.s10) burst(p[0], p[1], t, TLIT[i.ad], i.ad === CAN.ad ? 92 : i.ad === IGD.ad ? 58 : 26, mapA, i.plaka + 5);
+    }
+    if (t >= T.can) { const p = pr(P(CAN.ad)); burst(p[0] - 40, p[1] - 30, t, T.can + .25, 64, mapA, 3); burst(p[0] + 34, p[1] - 50, t, T.can + .45, 54, mapA, 9); }
+    { const p = pr(P(ANT.ad)); burst(p[0], p[1], t, T.ant, 72, mapA, 11); }
+
+    // ikonlar + etiketler
+    const ico = (ad, t0, a, sz = 64) => IKON.ilIkonu(ctx, ad, pr, sz, { t, t0, alpha: a * mapA });
+    const lbl = (ad, s, a, o = {}) => { const p = pr(P(ad)); label(s, p[0], p[1], { size: 32, alpha: a * mapA, ...o }); };
+    const igA = win(t, T.igd - .1, T.s9, .3);
+    ico(IGD.ad, T.igd - .1, igA, 68); lbl(IGD.ad, IGD.ad + ' ' + IGD.saat, igA, { color: C.accent, dx: -330, dy: 70 });
+    const anA = win(t, T.ank - .1, T.s9, .3);
+    ico(ANK.ad, T.ank - .1, anA, 62); lbl(ANK.ad, ANK.ad + ' ' + ANK.saat, anA, { color: C.text, dy: 66 });
+    const isA = win(t, T.ist - .05, T.edi - .15, .3);
+    ico(IST.ad, T.ist - .05, isA, 58); lbl(IST.ad, IST.ad + ' ' + IST.saat, isA, { color: C.text, dy: -46 });
+    const edA = win(t, T.edi - .1, T.s9, .3);
+    ico(EDI.ad, T.s7 + .2, win(t, T.s7 + .2, T.s9, .3), 58); lbl(EDI.ad, EDI.ad + ' ' + EDI.saat, edA, { color: C.text, dy: -50 });
+    const caA = win(t, T.can - .05, T.s9 + .1, .3);
+    ico(CAN.ad, T.s7 + .4, win(t, T.s7 + .4, T.s9 + .1, .3), 66); lbl(CAN.ad, CAN.ad + ' ' + CAN.saat, caA, { color: C.accent, dy: 74 });
+    const atA = win(t, T.ant - .1, T.tab + .1, .3);
+    ico(ANT.ad, T.ant - .1, atA, 74); lbl(ANT.ad, ANT.ad + ' ' + ANT.saat_utc2, atA, { color: C.accent, dy: 78 });
+    // 2016: Iğdır o zaman yeni yıla geç girerdi
+    const ig2 = win(t, T.geri + .6, T.ant + .4, .3);
+    lbl(IGD.ad, 'Iğdır o zaman ' + IGD.saat_utc2, ig2, { color: C.mute, size: 28, dx: -230, dy: 64 });
+  },
+  header(t, g) {
+    const { DUR } = g;
+    table(t, win(t, T.tab, T.loop + .15, .3));
+    const Y1 = SAFE.y0 + 112, Y2 = Y1 + 110;
+    const c = clock(t);
+    // 1) kurulum: saat 23:59:58 → 00:00:00
+    const h1 = Math.max(1 - prog(t, T.s2 - .15, T.s2 + .1), prog(t, T.loop + .1, DUR - .15));
+    if (h1 > .001) {
+      text('Yılbaşı gecesi · 81 il', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h1 });
+      const nyK = IKON.pop(t, T.mid, .4);
+      const big = t >= T.mid && t < T.loop ? 1 + .06 * Math.sin(Math.PI * prog(t, T.mid, T.mid + .4)) : 1;
+      textTab(hms(c.m), SAFE.x0, Y2 + 40, 160 * big, { color: t >= T.mid && t < T.loop ? C.accent : C.text, alpha: h1 });
+      text('YENİ YIL', SAFE.x0, Y2 + 140, 64, { alpha: h1 * nyK.alpha * (t < T.loop ? 1 : 0) });
+      text('Peki güneşe göre senin ilinde?', SAFE.x0, Y2 + 222, 44, { weight: 700, color: C.accent, alpha: h1 * (t < T.loop ? prog(t, T.q, T.q + .3) : 0) });
+    }
+    // 2) çelişki
+    const h2 = win(t, T.s2 + .05, T.s3 + .1, .25), hk = prog(t, wt(1, 'hiçbir', -.1), wt(1, 'hiçbir', .1));
+    text('Güneşe göre gece yarısı', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h2 });
+    text('HİÇBİR İLDE', SAFE.x0, Y2 + 30, 104, { color: C.accent, alpha: h2 * hk });
+    text('DEĞİL', SAFE.x0, Y2 + 140, 104, { alpha: h2 * prog(t, wt(1, 'değil', -.1), wt(1, 'değil', .1)) });
+    // 3) neden
+    const h3 = win(t, T.s3 + .05, T.s4 + .1, .25);
+    text('Saatimiz bu çizgiye göre:', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h3 });
+    text('45° DOĞU', SAFE.x0, Y2 + 30, 110, { color: C.text, alpha: h3 * prog(t, T.cizgi, T.cizgi + .3) });
+    text('Türkiye’nin dışında', SAFE.x0, Y2 + 120, 54, { weight: 700, color: C.accent, alpha: h3 * prog(t, T.bu, T.bu + .3) });
+    // 4) tarama saati
+    const h4 = win(t, T.s4 + .05, T.s9 + .05, .25);
+    if (h4 > .001) {
+      text('Güneşe göre gece yarısı', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h4 });
+      const cp = t >= T.can ? 1 + .08 * Math.sin(Math.PI * prog(t, T.can, T.can + .35)) : 1;
+      textTab(hms(c.m), SAFE.x0, Y2 + 40, 150 * cp, { color: C.accent, alpha: h4 });
+      const n = t >= T.can ? 81 : litCount(t);
+      const pillA = h4 * (1 - prog(t, T.s7 - .1, T.s7 + .15));
+      statPill(SAFE.x0, Y2 + 82, 'yeni yıla giren il ' + p2(n) + '/81', { size: 32, alpha: pillA, tabular: true });
+      // %49
+      const pA = h4 * win(t, T.t60, T.edi, .25);
+      statPill(SAFE.x0, Y2 + 228, '%' + String(Math.round(PAY.oran)) + ' nüfus · 1 saatten fazla erken', { size: 32, color: C.accent, alpha: pA,
+        sub: 'il nüfusu il merkezinin saatiyle · TÜİK 2025', subSize: 20 });
+      // foto finiş: iki sayaç
+      const fA = h4 * win(t, T.s7 + .1, T.c77 - .1, .3);
+      if (fA > .001) {
+        const row = (ad, d, y, done) => {
+          text(ad, SAFE.x0, y, 44, { weight: 800, color: done ? C.text : C.mute, alpha: fA });
+          textTab(done ? d : '··:··:··', SAFE.x1, y, 44, { align: 'right', color: done && ad === CAN.ad ? C.accent : C.text, alpha: fA });
+        };
+        row(EDI.ad, EDI.saat, Y2 + 140, t >= T.edi); row(CAN.ad, CAN.saat, Y2 + 200, t >= T.can);
+      }
+      // büyük an
+      const bA = h4 * prog(t, T.c77 - .1, T.c77 + .15);
+      if (bA > .001) {
+        const pp = IKON.pop(t, T.c77, .45);
+        textTab(String(Math.floor(CAN.dk)), SAFE.x0, Y2 + 250, 120 * pp.olcek, { color: C.accent, alpha: bA * pp.alpha });
+        text('dakika erken', SAFE.x0 + 160, Y2 + 230, 58, { alpha: bA });
+        text('Edirne’den ' + (SN(CAN) - SN(EDI)) + ' sn sonra', SAFE.x0 + 160, Y2 + 280, 34, { weight: 600, color: C.mute, alpha: bA * prog(t, T.c35, T.c35 + .3) });
+      }
+    }
+    // 5) 2016
+    const h5 = win(t, T.s9 + .05, T.s10 + .1, .25);
+    text('2016’ya kadar kışın', SAFE.x0, Y1 - 6, 52, { weight: 600, color: C.mute, alpha: h5 });
+    const rw = ease.inOutCubic(prog(t, T.s9 + .3, T.geri + .2));
+    textTab(hms(DK(CAN) - 60 * rw), SAFE.x0, Y2 + 30, 120, { color: rw >= 1 ? C.text : C.mute, alpha: h5 });
+    text('1 SAAT GERİ', SAFE.x0, Y2 + 150, 104, { color: C.accent, alpha: h5 * prog(t, T.geri, T.geri + .25) });
+    // 6) Antalya
+    const h6 = win(t, T.s10 + .05, T.tab + .1, .25);
+    if (h6 > .001) {
+      const ak = prog(t, T.ant - .05, T.ant + .15);
+      text('2016 öncesi · gece yarısına en yakın', SAFE.x0, Y1 - 6, 46, { weight: 600, color: C.mute, alpha: h6 });
+      textTab(hms(c.m), SAFE.x0, Y2 + 40, 150, { color: C.accent, alpha: h6 * (1 - ak) });
+      const pp = IKON.pop(t, T.ant, .45);
+      text(ANT.ad.toLocaleUpperCase('tr'), SAFE.x0, Y2 + 40, 120 * pp.olcek, { color: C.accent, alpha: h6 * ak * pp.alpha });
+      statPill(SAFE.x0, Y2 + 90, 'sadece ' + sn(ANT.saat_utc2) + ' saniye', { size: 40, alpha: h6 * prog(t, T.a24, T.a24 + .3) });
+    }
+    // 7) durdur-bul
+    const h7 = win(t, T.tab + .1, T.loop, .3);
+    text('Senin ilinde kaçta?', SAFE.x0, Y1 - 14, 60, { alpha: h7 });
+    text('Durdur, ilini bul, yorumlara yaz', SAFE.x0, Y2 - 40, 44, { weight: 700, color: C.accent, alpha: h7, maxW: SAFE.x1 - SAFE.x0 + 40 });
+  },
+  sounds(T, at, DUR) {
+    const out = [];
+    // geri sayım tıkları + 00:00
+    for (let k = 1; k <= 3; k++) { const tt = T.mid - k; if (tt >= 0) out.push({ t: tt, type: 'tick', gain: .16, f: 1700 }); }   // saniye tıkları
+    out.push({ t: T.mid, type: 'sub', gain: .5 }, { t: T.mid + .02, type: 'whoosh', dur: .5, gain: .14 },
+      ...Array.from({ length: 9 }, (_, i) => ({ t: T.mid + .05 + i * .06, type: 'pop', gain: .1, f: 300 + (i * 97) % 500 })));
+    out.push({ t: T.s2 + .15, type: 'sub', gain: .3, f: 90, f1: 30 });
+    out.push({ t: T.cizgi, type: 'whoosh', dur: .7, gain: .09 }, { t: T.dogu, type: 'pop', gain: .12, f: 520 });
+    out.push({ t: T.igd, type: 'sub', gain: .3 }, { t: T.igd + .02, type: 'ping2', gain: .32 });
+    // her il kendi saniyesinde tık (perde batıya doğru iner)
+    YB.iller.forEach((i, n) => { if (i.ad !== IGD.ad && i.ad !== CAN.ad && TLIT[i.ad] < T.can) out.push({ t: TLIT[i.ad], type: 'tick', gain: .04, f: 1500 - n * 8 }); });
+    out.push({ t: T.ank, type: 'pop', gain: .14, f: 440 }, { t: T.ist, type: 'pop', gain: .12, f: 400 }, { t: T.t60, type: 'chime', gain: .16 });
+    out.push({ t: T.s7, type: 'rise', dur: T.edi - T.s7, gain: .12, f0: 180, f1: 640 });
+    out.push({ t: T.edi, type: 'tick', gain: .14, f: 1200 });
+    out.push({ t: T.can, type: 'sub', gain: .48 }, { t: T.can + .02, type: 'ping2', gain: .38 },
+      ...Array.from({ length: 8 }, (_, i) => ({ t: T.can + .25 + i * .07, type: 'pop', gain: .1, f: 280 + (i * 113) % 520 })));
+    out.push({ t: T.c77, type: 'chime', gain: .2 });
+    out.push({ t: T.s9, type: 'whoosh', dur: .8, gain: .1 }, { t: T.geri, type: 'pulse', gain: .26, f: 98 }, { t: T.geri + .1, type: 'whoosh', dur: .6, gain: .08 });
+    out.push({ t: T.s10 + .2, type: 'rise', dur: T.ant - T.s10 - .2, gain: .1, f0: 220, f1: 600 });
+    out.push({ t: T.ant, type: 'sub', gain: .34 }, { t: T.ant + .02, type: 'ping2', gain: .32 });
+    out.push({ t: T.a24, type: 'tick', gain: .08, f: 1500 });
+    out.push(...Array.from({ length: 12 }, (_, i) => ({ t: T.tab + .1 + i * .05, type: 'tick', gain: .06, f: 1300 + i * 30 })), { t: T.tab + .2, type: 'chime', gain: .16 });
+    out.push({ t: T.loop, type: 'whoosh', dur: .6, gain: .08 });
+    return out.filter(s => s.t >= 0 && s.t < DUR);
+  },
+});
+</script>
+</body>
+</html>

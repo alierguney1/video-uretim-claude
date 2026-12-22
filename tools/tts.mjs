@@ -53,13 +53,17 @@ async function synth(text) {
       .flatMap(s => s.content || []).filter(c => c.type === 'audio').pop();
     if (res.ok && audio) return Buffer.from(audio.data, 'base64');
     console.warn(`  ! deneme ${attempt}: HTTP ${res.status} ${JSON.stringify(j).slice(0, 200)}`);
-    await new Promise(r => setTimeout(r, 2000 * attempt));
+    await new Promise(r => setTimeout(r, (res.status === 429 ? 12000 : 2000) * attempt));
   }
   throw new Error('TTS başarısız: ' + text);
 }
 
 // 1) Cümleleri üret (önbellekli, paralel)
-await Promise.all(cfg.lines.map(async (l) => {
+// Eşzamanlılık sınırı (Gemini TTS: dakikada 10 istek) ve satır başına önbellek kaydı (yarıda kalırsa kaybolmaz)
+const ESZ = +(process.env.TTS_ESZ || 3);
+const kuyruk = cfg.lines.slice();
+const isci = async (fn) => { for (let l; (l = kuyruk.shift());) await fn(l); };
+const uret = async (l) => {
   const key = crypto.createHash('sha1').update(JSON.stringify([model, cfg.voice, cfg.style, tempo, l.text])).digest('hex');
   const out = path.join(dir, `${l.id}.wav`);
   if (manifest[l.id] === key && fs.existsSync(out)) { console.log(`  = ${l.id} (önbellek)`); return; }
@@ -71,8 +75,10 @@ await Promise.all(cfg.lines.map(async (l) => {
     '-ar', '48000', '-ac', '1', out]);
   fs.rmSync(raw);
   manifest[l.id] = key;
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   console.log(`  + ${l.id} üretildi`);
-}));
+};
+await Promise.all(Array.from({ length: ESZ }, () => isci(uret)));
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 
 // 2) Zaman çizelgesi

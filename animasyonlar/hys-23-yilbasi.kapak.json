@@ -1,0 +1,41 @@
+{
+  "kaynak": "hys-23-yilbasi.html",
+  "varyantlar": [
+    {
+      "ad": "hicbiri",
+      "tur": "yanlış inanış",
+      "t": 1.0,
+      "karart": 0.12,
+      "baslik": ["HİÇBİR İLDE", "*GECE YARISI*", "DEĞİL"],
+      "baslikY": 260,
+      "boyut": 132,
+      "alt": "Güneşe göre *kaçta*?",
+      "altY": 1540,
+      "emoji": [{ "ad": "alarm-clock", "x": 880, "y": 1360, "boyut": 170, "aci": -8 }]
+    },
+    {
+      "ad": "dakika",
+      "tur": "sayı şoku",
+      "t": 18.9,
+      "karart": 0.1,
+      "baslik": ["YENİ YILA", "*67 DK* ERKEN"],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "*İstanbul*, güneşe göre",
+      "altY": 1540,
+      "emoji": [{ "ad": "crescent-moon", "x": 880, "y": 1360, "boyut": 170, "aci": -6 }]
+    },
+    {
+      "ad": "ilin",
+      "tur": "kendi ilin",
+      "t": 15.2,
+      "karart": 0.1,
+      "baslik": ["SENİN İLİNDE", "*GECE YARISI*", "KAÇTA?"],
+      "baslikY": 260,
+      "boyut": 128,
+      "alt": "81 il, *güneşe göre*",
+      "altY": 1540,
+      "emoji": [{ "ad": "hourglass-done", "x": 880, "y": 1360, "boyut": 160, "aci": 8 }]
+    }
+  ]
+}

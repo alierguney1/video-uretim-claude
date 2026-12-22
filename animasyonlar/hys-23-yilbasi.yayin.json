@@ -1,0 +1,37 @@
+{
+  "ad": "hys-23-yilbasi",
+  "onay": true,
+  "zaman": "2026-12-30T18:00:00+03:00",
+  "kapak": "hicbiri",
+  "not": "Takvime kilitli: 29-31 Aralık penceresi. Veri: tools/hys-23-yilbasi.mjs (NOAA güneş hesabı, il merkezi GeoNames, TÜİK ADNKS 2025).",
+  "youtube": {
+    "baslik": "Yılbaşında güneşe göre gece yarısı senin ilinde kaçta? 🎆 #harita #türkiye",
+    "aciklama": "Saat 00:00'da 81 il yeni yıla aynı anda giriyor. Ama güneşe göre bu anda hiçbir ilde gece yarısı değil.\n\n• Saatimiz (UTC+3) 45° doğu boylamına göre ayarlı; bu çizgi Türkiye'nin dışından geçiyor. En doğu noktamızda bile gerçek gece yarısı 00:03:56.\n• Gerçek gece yarısı önce Iğdır'a geliyor: 00:06:59.\n• Ankara 00:51, İstanbul 01:07.\n• En son Çanakkale: 01:17:32, Edirne'den 35 saniye sonra.\n• Nüfusun %49'u yeni yıla bir saatten fazla erken giriyor.\n• 2016'ya kadar kışın saatler bir saat gerideydi (UTC+2). O zaman gece yarısına en yakın il Antalya'ydı: 00:00:24.\n\nSenin ilinde gerçek gece yarısı kaçta? Sondaki 81 il tablosunda durdur, bul ve yorumlara yaz 👇\nYılbaşı grubuna at: İstanbul'da güneşe göre yeni yıl 01:07'de geliyor.\n\nHesap: 31 Aralık 2026 → 1 Ocak 2027 gecesi, NOAA güneş hesabı (zaman denklemi −3,17 dk), il merkezi koordinatları (GeoNames), nüfus TÜİK ADNKS 2025 (il nüfusu il merkezinin saatiyle). Gerçek gece yarısı = güneşin yerel meridyenin tam karşısından geçtiği an. ±10 sn.\n\n#harita #türkiye #81il #yılbaşı #shorts",
+    "etiketler": [
+      "yılbaşı",
+      "81 il",
+      "harita",
+      "türkiye",
+      "gece yarısı",
+      "yeni yıl",
+      "saat dilimi",
+      "güneş saati",
+      "coğrafya",
+      "harita yalan söyler"
+    ],
+    "gizlilik": "public",
+    "kategori": 27,
+    "sabitYorum": "Senin ilinde gerçek gece yarısı kaçta? Sondaki tabloda durdur, bul ve yorumlara yaz 👇 (1. Iğdır 00:06:59 · 81. Çanakkale 01:17:32)"
+  },
+  "instagram": {
+    "aciklama": "Yılbaşında güneşe göre hiçbir ilde gece yarısı değil 🎆\nSaatimiz Türkiye'nin dışından geçen 45° doğu çizgisine göre ayarlı.\nGerçek gece yarısı önce Iğdır'a geliyor (00:06:59), Ankara'ya 00:51'de, İstanbul'a 01:07'de, en son Çanakkale'ye (01:17:32).\n2016'ya kadar kışın saatler bir saat gerideydi: o zaman gece yarısına en yakın il Antalya'ydı, sadece 24 saniye.\nSenin ilinde kaçta? Sonda 81 ilin tam listesi var: durdur, bul ve yorumlara yaz 👇\n.\nHesap: NOAA güneş hesabı, il merkezleri, TÜİK 2025.\n.\n#harita #türkiye #81il #yılbaşı #haritayalansoyler",
+    "aiEtiketi": true
+  },
+  "tiktok": {
+    "aciklama": "Yılbaşında güneşe göre hiçbir ilde gece yarısı değil 🎆 Iğdır 00:06:59, İstanbul 01:07, en son Çanakkale 01:17:32! Senin ilinde kaçta? Sonda durdur, bul ve yorumlara yaz 👇\n.\n#harita #türkiye #81il #yılbaşı #haritayalansoyler",
+    "gizlilik": "PUBLIC_TO_EVERYONE",
+    "yorum": true,
+    "aiEtiketi": true,
+    "muzikOnay": true
+  }
+}

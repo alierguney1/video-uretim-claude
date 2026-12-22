@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>81 il, eğik masa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b141b; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-21-masa/voice.wav" preload="auto"></audio>
+<script src="../lib/iller.js"></script>
+<script src="../veri/hys-21/masa.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 21 — 81 il kartondan kesilip masaya dikilir, masa eğilir (81 İl Ligi, 2. test).
+// Brif: hys-21-masa.brief.md. Veri: tools/hys-21-lig.mjs → veri/hys-21/masa.js
+// (geoBoundaries TUR ADM1, her il π m² karton, en sağlam kenarında; masa tek yöne eğilir, alçak uçta çıta).
+// Ekrandaki her açı ve sıra masa.js'ten okunur. Kartlar tam kendi devrilme açısında düşer.
+
+/*VO:BEGIN*/ const VO = {"duration":39.99,"lines":[{"id":"l1","start":0.15,"end":4.151,"text":"Türkiye'nin 81 ilini aynı boyda kartondan kestim ve masaya diktim."},{"id":"l2","start":4.301,"end":7.761,"text":"Şimdi masayı eğiyorum. Sence en son hangisi düşecek?"},{"id":"l3","start":7.911,"end":11.674,"text":"33 derece: ilk giden Bartın. Sonra peş peşe düşüyorlar."},{"id":"l4","start":11.824,"end":14.969,"text":"Neden? Yuvarlak olan yuvarlanır, uzun olan dayanır."},{"id":"l5","start":15.119,"end":19.259,"text":"50 derece: Ankara ve İzmir gitti. İstanbul 60'a kadar dayandı."},{"id":"l6","start":19.409,"end":22.288,"text":"64 derece: beş il, yarım derecede düştü."},{"id":"l7","start":22.938,"end":26.201,"text":"Ayakta tek il kaldı: YALOVA. Türkiye'nin en küçük ili."},{"id":"l8","start":26.351,"end":28.842,"text":"Kürsü: Yalova, Bolu, Erzincan."},{"id":"l9","start":28.992,"end":34.874,"text":"81 İl Ligi'nde sadece ilk 3 puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin."},{"id":"l10","start":35.024,"end":38.092,"text":"Senin ilin kaçıncı düştü? Durdur, bul, yorumlara yaz."}]}; /*VO:END*/
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab, label, statPill, fmtNum } = HYS;
+
+// ── veri ──
+const M = MASA.iller, BY = Object.fromEntries(M.map(m => [m.ad, m]));
+const YAL = BY['Yalova'], MER = BY['Mersin'], BAR = BY['Bartın'];
+const SON6 = [...M].sort((a, b) => b.aci - a.aci).slice(0, 6);         // Yalova + son beş
+const BES = SON6.slice(1);                                              // 64,35–64,81°
+const KURSU = [...M].sort((a, b) => a.sira - b.sira).slice(0, 3);       // masa: 1-2-3
+const YOK3 = [...M].sort((a, b) => a.yokus - b.yokus).slice(0, 3);      // yokuş (1. test): 1-2-3
+const P3 = [3, 2, 1];
+// 81 İl Ligi: yalnızca ilk 3 puan alır (3-2-1). Sıralama: toplam, eşitlikte son testteki puan.
+const LIG = (() => {
+  const r = {};
+  YOK3.forEach((m, i) => { (r[m.ad] ??= { m, y: 0, s: 0 }).y = P3[i]; });
+  KURSU.forEach((m, i) => { (r[m.ad] ??= { m, y: 0, s: 0 }).s = P3[i]; });
+  const L = Object.values(r).map(o => ({ ...o, top: o.y + o.s })).sort((a, b) => b.top - a.top || b.s - a.s);
+  L.forEach((o, i) => { o.sira = i && L[i - 1].top === o.top ? L[i - 1].sira : i + 1; });
+  return L;
+})();
+const f1 = v => fmtNum(v, 1), f2 = v => fmtNum(v, 2);
+const UP = s => s.toLocaleUpperCase('tr');
+const wt = (i, sub, off = 0) => { const l = VO.lines[i]; if (!l) return 0; const j = l.text.indexOf(sub); if (j < 0) throw new Error('wt: "' + sub + '" yok: ' + l.text); const k = j / l.text.length; return l.start + (l.end - l.start) * k + off; };
+let T, DUR_ = 1e9;
+
+// ── ızgara: 9 × 9 test standı, plaka sırasıyla ──
+const COLS = 9, GX0 = 40, GX1 = 1040, SW = (GX1 - GX0) / COLS, GY0 = 650, PITCH = 84, KPX = 24; // px / m
+const slot = m => { const i = m.plaka - 1, c = i % COLS, r = Math.floor(i / COLS); return { x: GX0 + (c + 1) * SW - 12, y: GY0 + r * PITCH }; };
+const BB = Object.fromEntries(M.map(m => { const xs = m.pts.map(p => p[0]), ys = m.pts.map(p => p[1]); return [m.ad, { x0: Math.min(...xs), x1: Math.max(...xs), y1: Math.max(...ys) }]; }));
+
+// ── harita (açılış + kapanış): il sınırları NE 1:10m, Mercator ──
+const FC = topojson.feature(ILLER.topo, ILLER.topo.objects.iller);
+const PROJ = d3.geoMercator().fitExtent([[50, 720], [1030, 1230]], FC);
+const GP = d3.geoPath(PROJ);
+const MAP = Object.fromEntries(FC.features.map(f => [f.properties.ad, { p: new Path2D(GP(f)), c: GP.centroid(f) }]));
+// kalkış sırası batıdan doğuya; her kart .7 sn'de haritadan masadaki yerine uçar
+const liftStart = m => .12 + (MAP[m.ad].c[0] - 50) / 980 * 1.9;
+const liftU = (m, t) => t >= T.s9 ? 0 : ease.inOutCubic(prog(t, liftStart(m), liftStart(m) + .7));
+
+// masa açısı (derece) ve her ilin düşüş anı: tek yönlü, parçalı doğrusal
+let TH = [];                                   // [t, θ]
+function thetaAt(t) {
+  if (t <= TH[0][0]) return TH[0][1];
+  for (let i = 0; i < TH.length - 1; i++) { const a = TH[i], b = TH[i + 1]; if (t <= b[0]) return lerp(a[1], b[1], prog(t, a[0], b[0])); }
+  return TH[TH.length - 1][1];
+}
+function crossTime(aci) {                     // θ ilk kez aci'ye ulaştığı an
+  for (let i = 0; i < TH.length - 1; i++) { const a = TH[i], b = TH[i + 1]; if (b[1] >= aci && a[1] < aci) return lerp(a[0], b[0], (aci - a[1]) / (b[1] - a[1])); }
+  return Infinity;
+}
+let TC = {}, FALLS = [];
+
+// kartın çizimi: duruş çerçevesi (m), pivot ekranda (alt köşe), masa açısı + düşüş açısı
+function cardPath(m, px, py, k, rot) {
+  ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.scale(k, -k);
+  ctx.beginPath(); m.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+  ctx.restore();
+}
+function drawCard(m, px, py, k, rot, { fill = C.land, stroke = C.ocean, lw = 2, alpha = 1 } = {}) {
+  if (alpha <= .001) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  cardPath(m, px, py, k, rot);
+  ctx.fillStyle = fill; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke();
+  ctx.restore();
+}
+const rotPt = (x, yUp, rot) => { const c = Math.cos(rot), s = Math.sin(rot); return [x * c - (-yUp) * s, x * s + (-yUp) * c]; }; // duruş (y yukarı) → ekran
+function plank(px, py, len, rot, { alpha = 1, color = '#3A4B57', w = 5 } = {}) {
+  if (alpha <= .001) return;
+  const e = rotPt(-len, 0, rot);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = 'round';
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(px + rotPt(6, 0, rot)[0], py + rotPt(6, 0, rot)[1]); ctx.lineTo(px + e[0], py + e[1]); ctx.stroke();
+  const c0 = rotPt(6, 0, rot), c1 = rotPt(6, Math.max(8, len * .09), rot);                  // çıta (kaymayı önler)
+  ctx.strokeStyle = C.mute; ctx.lineWidth = Math.max(3, w * .8); ctx.beginPath(); ctx.moveTo(px + c0[0], py + c0[1]); ctx.lineTo(px + c1[0], py + c1[1]); ctx.stroke();
+  ctx.fillStyle = '#56697A'; ctx.beginPath(); ctx.arc(px, py + w, Math.max(3, w * .9), 0, 2 * Math.PI); ctx.fill();    // mafsal
+  ctx.restore();
+}
+// düşüş: köşe üstünde dönme (ivmeli), sonra masadan aşağı
+function fallPose(tc, t, dur = .55) {
+  const u = (t - tc) / dur;
+  if (u <= 0) return { phi: 0, dy: 0, a: 1, done: false };
+  if (u >= 1) return { phi: 0, dy: 0, a: 0, done: true };
+  return { phi: 1.9 * u * u, dy: 160 * Math.max(0, u - .45) ** 2 / .3, a: 1 - prog(u, .6, 1), done: false };
+}
+
+// ── harita katmanı: her il kalkana kadar haritada, kalkınca kart olarak masaya uçar ──
+function mapLayer(t, a) {
+  if (a <= .001) return;
+  ctx.save(); ctx.lineJoin = 'round';
+  for (const m of M) {
+    const u = liftU(m, t), al = a * (1 - prog(u, 0, .35));
+    if (al <= .001) continue;
+    ctx.globalAlpha = al; ctx.fillStyle = C.land; ctx.fill(MAP[m.ad].p);
+    ctx.strokeStyle = C.ocean; ctx.lineWidth = 1.6; ctx.stroke(MAP[m.ad].p);
+  }
+  ctx.restore();
+}
+function flyers(t) {
+  for (const m of M) {
+    const u = liftU(m, t); if (u <= 0 || u >= 1) continue;
+    const s = slot(m), k = lerp(14, KPX, u), b = BB[m.ad], c = MAP[m.ad].c;
+    const p0 = [c[0] - (b.x0 + b.x1) / 2 * k, c[1] + b.y1 / 2 * k];                  // kartın ortası il merkezinde
+    const x = lerp(p0[0], s.x, u), y = lerp(p0[1], s.y, u) - 70 * Math.sin(Math.PI * u);
+    drawCard(m, x, y, k, 0, { alpha: prog(u, 0, .25), lw: 2 });
+  }
+}
+
+function grid(t, a, extra = {}) {
+  if (a <= .001) return;
+  const rot = thetaAt(t) * Math.PI / 180;
+  for (const m of M) {
+    const s = slot(m), up = liftU(m, t) >= 1;
+    const pose = fallPose(TC[m.ad], t), fallen = pose.done;
+    const hot = extra.hot && extra.hot(m);
+    const pa = a * prog(liftU(m, t), .5, 1);
+    plank(s.x, s.y, Math.min(SW - 16, 4.2 * KPX), rot, { alpha: pa * (fallen ? .22 : .9), w: 4 });
+    textTab(String(m.plaka).padStart(2, '0'), s.x - 44, s.y + 30, 22, { align: 'center', alpha: pa * (fallen ? .38 : 1), color: hot ? C.accent : fallen ? C.mute : C.text });
+    if (fallen || !up) continue;
+    ctx.save(); ctx.translate(0, pose.dy);
+    drawCard(m, s.x, s.y, KPX, rot + pose.phi, { alpha: a * pose.a, lw: hot ? 3.5 : 2, stroke: hot ? C.accent : C.ocean });
+    ctx.restore();
+  }
+}
+const slotScr = m => { const s = slot(m); return [s.x - 40, s.y - 30]; };
+
+// ── açı sayacı (sağ üst) ──
+function counter(th, a) {
+  if (a <= .001) return;
+  textTab(f1(th) + '°', SAFE.x1, SAFE.y0 + 248, 104, { align: 'right', color: C.accent, alpha: a });
+  text('MASA', SAFE.x1, SAFE.y0 + 128, 34, { align: 'right', weight: 700, color: C.mute, alpha: a });
+}
+
+// ── panel: büyük tek masa ──
+function bigStand(m, px, py, k, th, tc, t, { len = 3.4, alpha = 1, cmGuide = 0 } = {}) {
+  if (alpha <= .001) return;
+  const rot = th * Math.PI / 180, pose = tc === null ? { phi: 0, dy: 0, a: 1 } : fallPose(tc, t, .6);
+  plank(px, py, len * k, rot, { alpha, w: 10 });
+  if (pose.done) return;
+  ctx.save(); ctx.translate(0, pose.dy * 2.2);
+  drawCard(m, px, py, k, rot + pose.phi, { alpha: alpha * pose.a, lw: 4 });
+  if (cmGuide > .001 && pose.phi === 0) { // kütle merkezi + dikey çizgi: köşeyi geçerse devrilir
+    const c = rotPt(m.cm[0] * k, m.cm[1] * k, rot), gx = px + c[0], gy = py + c[1];
+    ctx.save(); ctx.globalAlpha = alpha * cmGuide; ctx.setLineDash([10, 9]); ctx.strokeStyle = C.accent; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, py + 70); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(gx, gy, 12, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = C.ocean; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = C.text; ctx.beginPath(); ctx.arc(px, py, 9, 0, 2 * Math.PI); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function panelBg(a, y0 = 560, y1 = 1440) {
+  if (a <= .001) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.bg; ctx.fillRect(0, y0, W, y1 - y0); ctx.restore();
+}
+
+// ── son ayakta kalan: tek büyük masa, Yalova + düşen 80 ilin yığını ──
+const PILE = M.filter(m => m !== YAL).map((m, i) => {
+  const r1 = Math.sin(m.plaka * 12.9898) * 43758.5453, r2 = Math.sin(m.plaka * 78.233) * 12345.678, f = x => x - Math.floor(x);
+  const col = i % 16, row = Math.floor(i / 16);
+  return { m, x: 120 + col * 31 + f(r1) * 26, y: 1318 - row * 15 - f(r2) * 10, rot: (f(r1 * 3.1) - .5) * 1.4 + Math.PI / 2 };
+});
+function hero(t, a, reveal) {
+  if (a <= .001) return;
+  panelBg(a, 520, 1440);
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#22323D'; ctx.fillRect(60, 1338, 960, 10); ctx.restore();
+  for (const p of PILE) drawCard(p.m, p.x, p.y, 13, p.rot, { alpha: a * .55, lw: 1, fill: '#9AA6AE' });
+  text('80 il düştü', 120, 1222, 30, { weight: 700, color: C.mute, alpha: a });
+  const k = 132, px = 900, py = 1330, rot = 72 * Math.PI / 180;
+  plank(px, py, 4.55 * k, rot, { alpha: a, w: 12 });
+  drawCard(YAL, px, py, k, rot, { alpha: a, lw: 5 });
+  drawCard(YAL, px, py, k, rot, { alpha: a * reveal, lw: 5, fill: C.accent, stroke: C.accent });
+  if (reveal > .001) { const c = rotPt(YAL.cm[0] * k, YAL.cm[1] * k, rot); textTab('77', px + c[0], py + c[1] + 16, 52, { align: 'center', color: C.bg, alpha: a * reveal }); }
+}
+
+// ── kürsü: masa testinin ilk üçü ──
+function kursu(t, a) {
+  if (a <= .001) return;
+  panelBg(a, 520, 1440);
+  const base = 1220, bw = 290, spots = [[540, 300], [230, 220], [850, 160]];   // 1, 2, 3: [merkez x, yükseklik]
+  const when = [wt(7, 'Yalova', -.1), wt(7, 'Bolu', -.1), wt(7, 'Erzincan', -.1)];
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#22323D'; ctx.fillRect(40, base, W - 80, 10); ctx.restore();
+  KURSU.forEach((m, i) => {
+    const [cx, h] = spots[i], up = ease.outCubic(prog(t, when[i] - .25, when[i] + .15)), top = base - h * up;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = i === 0 ? '#2E4352' : '#263844';
+    ctx.beginPath(); ctx.roundRect(cx - bw / 2, top, bw, Math.max(0, base - top), [10, 10, 0, 0]); ctx.fill(); ctx.restore();
+    textTab(String(i + 1), cx, top + 96, 84, { align: 'center', color: i === 0 ? C.accent : C.text, alpha: a * prog(up, .5, 1) });
+    const k = i === 0 ? 92 : 70, b = BB[m.ad], ca = a * prog(t, when[i], when[i] + .2);
+    const drop = (1 - ease.outCubic(prog(t, when[i], when[i] + .3))) * 60;
+    drawCard(m, cx - (b.x0 + b.x1) / 2 * k, top - drop, k, 0, { alpha: ca, lw: 3, fill: i === 0 ? C.accent : C.land });
+    text(m.ad, cx, base + 64, 44, { align: 'center', weight: 800, color: i === 0 ? C.accent : C.text, alpha: ca });
+    textTab(f2(m.aci) + '°', cx, base + 112, 34, { align: 'center', color: C.mute, alpha: ca });
+  });
+}
+
+// ── 81 İl Ligi puan durumu: yalnızca puanı olan iller ──
+function lig(t, a) {
+  if (a <= .001) return;
+  panelBg(a, 520, 1440);
+  const x0 = 70, xY = 640, xM = 800, xP = 1010, y0 = 710, rh = 86;
+  text('YOKUŞ', xY, y0 - 64, 28, { align: 'center', weight: 800, color: C.mute, alpha: a });
+  text('MASA', xM, y0 - 64, 28, { align: 'center', weight: 800, color: C.mute, alpha: a });
+  text('PUAN', xP, y0 - 64, 28, { align: 'right', weight: 800, color: C.mute, alpha: a });
+  LIG.forEach((o, n) => {
+    const al = a * prog(t, T.s9 + .1 + n * .12, T.s9 + .35 + n * .12); if (al <= .001) return;
+    const y = y0 + n * rh, hot = o.m === YAL;
+    if (n % 2 === 0) { ctx.save(); ctx.globalAlpha = al * .06; ctx.fillStyle = C.text; ctx.beginPath(); ctx.roundRect(x0 - 24, y - 60, W - 2 * x0 + 48, rh - 8, 10); ctx.fill(); ctx.restore(); }
+    textTab(o.sira + '.', x0, y, 44, { color: C.mute, alpha: al });
+    text(o.m.ad, x0 + 80, y, 48, { weight: 800, color: hot ? C.accent : C.text, alpha: al, maxW: 440 });
+    textTab(o.y ? '+' + o.y : '·', xY, y, 42, { align: 'center', color: o.y ? C.text : C.mute, alpha: al });
+    textTab(o.s ? '+' + o.s : '·', xM, y, 42, { align: 'center', color: o.s ? C.text : C.mute, alpha: al });
+    textTab(String(o.top), xP, y, 52, { align: 'right', color: C.accent, alpha: al });
+  });
+  text('Her testte 1. → 3 puan · 2. → 2 · 3. → 1', 540, y0 + LIG.length * rh + 10, 34, { align: 'center', weight: 700, color: C.mute, alpha: a * prog(t, T.s9 + 1, T.s9 + 1.4) });
+}
+
+// ── durdur-bul: 81 ilin tam düşüş sırası (yorumlar buradan gelir) ──
+const SIRA = [...M].sort((a, b) => a.sira - b.sira);
+function siraTable(t, a) {
+  if (a <= .001) return;
+  const cols = 3, rows = 27, x0 = 44, colW = 332, y0 = 606, rowH = 26;
+  panelBg(a, 520, 1440);
+  for (let c = 0; c < cols; c++) textTab('sıra il            açı', x0 + c * colW, y0 - 34, 18, { color: C.mute, alpha: a * .9 });
+  SIRA.forEach((m, n) => {
+    const c = Math.floor(n / rows), r = n % rows, x = x0 + c * colW, y = y0 + r * rowH;
+    const al = a * prog(t, T.s10 + .03 + n * .006, T.s10 + .2 + n * .006);
+    if (al <= .001) return;
+    const hot = m.sira <= 3;
+    if (hot) { ctx.save(); ctx.globalAlpha = al * .2; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.roundRect(x - 6, y - 22, colW - 10, 28, 6); ctx.fill(); ctx.restore(); }
+    textTab(String(m.sira).padStart(2, ' ') + '.', x, y, 20, { color: C.mute, alpha: al });
+    let size = 21; ctx.font = `700 ${size}px ${SANS}`; const room = colW - 150, need = ctx.measureText(m.ad).width; if (need > room) size = Math.max(14, size * room / need);
+    text(m.ad, x + 46, y, size, { weight: hot ? 800 : 600, color: hot ? C.accent : C.text, alpha: al });
+    textTab(f1(m.aci) + '°', x + colW - 22, y, 20, { align: 'right', color: hot ? C.accent : C.mute, alpha: al });
+  });
+  text('Sıra: masada en son düşen 1., ilk düşen 81. · açı: devrilme açısı', x0, y0 + rows * rowH + 4, 18, { weight: 600, color: C.mute, alpha: a, maxW: W - 88 });
+}
+
+HYS.run({
+  vo: VO, cover: 2.2, flat: true, seed: 21, captionStyle: 'kinetic', drone: { gain: .022 },
+  times(L, at, DUR) {
+    T = {
+      s2: at(1) - .1, tilt: wt(1, 'eğiyorum', -.1), soru: wt(1, 'Sence', -.1), s3: at(2) - .05,
+      bar: wt(2, 'Bartın'), pes: wt(2, 'peş', -.1),
+      s4: at(3) - .1, uzun: wt(3, 'uzun', -.1), s5: at(4) - .1,
+      ank: wt(4, 'Ankara'), izm: wt(4, 'İzmir'), ist: wt(4, 'dayandı', -.2),
+      s6: at(5) - .1, bes: wt(5, 'beş', -.1), sessiz: at(5, 'end') + .05,
+      s7: at(6) - .1, yal: wt(6, 'YALOVA', -.1), kucuk: wt(6, 'Türkiye', -.1),
+      s8: at(7) - .1, s9: at(8) - .1, profil: wt(8, 'Puanların', -.1),
+      s10: at(9) - .1, yorum: wt(9, 'yorumlara', -.1), DUR,
+    };
+    TH = [
+      [T.tilt, 0], [T.s3 + .25, 30.5],
+      [T.bar - .15, BAR.aci], [T.s4 - .1, 41.0], [T.s5 - .15, 41.2], [T.s5 + .3, 44],
+      [T.ank - .15, BY['Ankara'].aci], [T.izm - .15, BY['İzmir'].aci], [T.ist, BY['İstanbul'].aci + .01], [T.s6 - .05, 62.0],
+      [T.bes, 64.2], [T.bes + 1.25, 64.85], [T.s7 - .1, 69.5], [at(6, 'end'), 72.0], [DUR, 72.0],
+    ];
+    TC = {}; for (const m of M) TC[m.ad] = crossTime(m.aci);
+    FALLS = M.filter(m => TC[m.ad] < Infinity).sort((a, b) => TC[a.ad] - TC[b.ad]);
+    return T;
+  },
+  scenes: (T, at, DUR) => [
+    { name: 'kurulum: harita → karton → masa', start: 0, end: T.s2 }, { name: 'masa eğiliyor', start: T.s2, end: T.s3 },
+    { name: 'ilk dalga: Bartın', start: T.s3, end: T.s4 }, { name: 'neden: yuvarlak', start: T.s4, end: T.s5 },
+    { name: '50–60°: Ankara, İzmir, İstanbul', start: T.s5, end: T.s6 }, { name: '64°: beş il', start: T.s6, end: T.s7 },
+    { name: 'YALOVA', start: T.s7, end: T.s8 }, { name: 'kürsü', start: T.s8, end: T.s9 },
+    { name: 'lig puan durumu', start: T.s9, end: T.s10 }, { name: 'durdur-bul: 81 il sırası + yorum', start: T.s10, end: DUR - 1.0 }, { name: 'döngü: harita', start: DUR - 1.0, end: DUR },
+  ],
+  keys: (T, at, DUR) => [[0, 35, 39, 1], [DUR, 35, 39, 1]],
+  beats: (T, at, DUR) => [
+    { t: .5, odul: 'Türkiye haritası kartona dönüşüyor' },
+    { t: 2.4, odul: '81 karton masada dizildi' },
+    { t: T.tilt + .1, odul: 'masa eğilmeye başlıyor' },
+    { t: 1.4, ac: 'A', soru: 'En son hangi il düşecek?' },
+    { t: T.bar, odul: 'ilk düşen Bartın 32,6°' }, { t: T.pes + .3, odul: 'peş peşe düşüyorlar' },
+    { t: T.s4 + .1, ac: 'B', soru: 'Neden?' }, { t: T.s4 + 1.4, odul: 'Bartın devrildi, Mersin ayakta' },
+    { t: T.uzun + .4, kapa: 'B' }, { t: T.uzun + .5, odul: 'kütle merkezi köşeyi geçince devrilir' },
+    { t: T.ank, odul: 'Ankara gitti' }, { t: T.izm, odul: 'İzmir gitti' }, { t: T.ist, odul: 'İstanbul 60,3°' },
+    { t: T.bes + .6, odul: 'beş il yarım derecede' },
+    { t: T.yal, kapa: 'A' }, { t: T.yal + .1, odul: 'YALOVA' }, { t: T.kucuk + .3, odul: 'en küçük il' },
+    { t: T.kucuk + .6, ac: 'K', soru: 'İkinci ve üçüncü kim?' }, { t: T.s8 + .2, odul: 'kürsü' }, { t: wt(7, 'Erzincan'), kapa: 'K' }, { t: T.s9 + .3, ac: 'L', soru: 'Ligde kim önde?' }, { t: T.s9 + 1.0, odul: 'puan durumu' },
+    { t: T.profil, kapa: 'L' }, { t: T.profil, ac: 'P', soru: 'Puanlar nasıl kazanıldı?', sonraki: true }, { t: T.profil + .3, odul: 'profildeki videolar' },
+    { t: T.s10 + .1, ac: 'Y', soru: 'Benim ilim kaçıncı düştü?', sonraki: true }, { t: T.s10 + .4, odul: '81 ilin tam sıralaması (durdur-bul)' }, { t: DUR - .8, odul: 'harita geri geldi' },
+  ],
+  draw(t, g) {
+    const { DUR } = g; DUR_ = DUR;
+    const pWhy = win(t, T.s4, T.s5 + .1, .25);
+    const pHero = win(t, T.s7 - .15, T.s8 + .1, .25), pKur = win(t, T.s8, T.s9 + .1, .25), pLig = win(t, T.s9, T.s10 + .1, .3);
+    const pSira = win(t, T.s10, DUR - 1.0, .25);
+    const mapA = t < T.s3 ? 1 : prog(t, DUR - .95, DUR - .5);
+    const gridA = (t < T.s10 ? 1 : 1 - prog(t, T.s10 - .1, T.s10 + .25)) * (1 - Math.max(pWhy, pHero, pKur, pLig));
+    const hotSet = new Set();
+    if (t >= T.s3 && t < T.s4) hotSet.add('Bartın');
+    if (t >= T.s5 && t < T.s6) ['Ankara', 'İzmir', 'İstanbul'].forEach(a => hotSet.add(a));
+    if (t >= T.s6 && t < T.s7) SON6.forEach(m => hotSet.add(m.ad));
+    grid(t, gridA, { hot: m => hotSet.has(m.ad) });
+    mapLayer(t, mapA * (t < T.s3 ? 1 : 1 - pLig));
+    if (t < T.s3) flyers(t);
+    // ızgara üstü etiketler
+    const lab = (ad, t0, t1, txt, o = {}) => { const a = win(t, t0, t1, .2) * gridA; if (a <= .001) return; const p = slotScr(BY[ad]); label(txt, p[0], p[1], { size: o.size || 30, color: o.color || C.text, alpha: a, dx: o.dx ?? 20, dy: o.dy ?? -26 }); };
+    lab('Bartın', T.bar - .1, T.s4, 'Bartın ' + f1(BAR.aci) + '°', { color: C.accent });
+    lab('Ankara', T.ank - .1, T.s6, 'Ankara ' + f1(BY['Ankara'].aci) + '°');
+    lab('İzmir', T.izm - .1, T.s6, 'İzmir ' + f1(BY['İzmir'].aci) + '°', { dy: 40 });
+    lab('İstanbul', T.ist - .1, T.s6, 'İstanbul ' + f1(BY['İstanbul'].aci) + '°', { color: C.accent });
+    BES.forEach((m, i) => lab(m.ad, T.bes + .1 + i * .22, T.s7, m.ad + ' ' + f2(m.aci) + '°', { size: 24, dy: -18 }));
+    // ── neden: yuvarlak (Bartın) ↔ uzun (Mersin) ──
+    if (pWhy > .001) {
+      panelBg(pWhy);
+      const th = lerp(0, 68, ease.inOutSine(prog(t, T.s4 + .15, T.s5 - .15)));
+      const tcB = T.s4 + .15 + (T.s5 - T.s4 - .3) * inv(BAR.aci / 68), tcR = T.s4 + .15 + (T.s5 - T.s4 - .3) * inv(MER.aci / 68);
+      bigStand(BAR, 450, 1110, 95, Math.min(th, BAR.aci), tcB, t, { len: 3.2, alpha: pWhy, cmGuide: 1 });
+      bigStand(MER, 1000, 1110, 95, Math.min(th, MER.aci), tcR, t, { len: 4.6, alpha: pWhy, cmGuide: 1 });
+      textTab(f1(Math.min(th, BAR.aci)) + '°', 300, 1215, 54, { align: 'center', color: t >= tcB ? C.accent : C.text, alpha: pWhy });
+      textTab(f1(Math.min(th, MER.aci)) + '°', 760, 1215, 54, { align: 'center', color: t >= tcR ? C.accent : C.text, alpha: pWhy });
+      text('Bartın (yuvarlak)', 300, 1268, 30, { align: 'center', weight: 700, color: C.mute, alpha: pWhy });
+      text('Mersin (uzun)', 760, 1268, 30, { align: 'center', weight: 700, color: C.mute, alpha: pWhy });
+      text('Turuncu nokta alt köşeyi geçince devrilir', 540, 620, 34, { align: 'center', weight: 700, alpha: pWhy * prog(t, T.s4 + .5, T.s4 + .9), maxW: 900 });
+    }
+    hero(t, pHero, prog(t, T.yal - .1, T.yal + .25));
+    kursu(t, pKur);
+    lig(t, pLig);
+    siraTable(t, pSira);
+    if (pLig > .001) statPill(540, 1288, 'Puanlar nasıl kazanıldı? → profildeki videolar', { size: 32, align: 'center', alpha: pLig * prog(t, T.profil, T.profil + .3), accentDot: C.accent });
+  },
+  header(t, g) {
+    const { DUR } = g;
+    const X = SAFE.x0, Y1 = SAFE.y0 + 110, Y2 = Y1 + 96, Y3 = Y2 + 96, MW = 520;
+    // kurulum (ve döngü sonu)
+    const h1 = Math.max(1 - prog(t, T.s2 - .2, T.s2 + .05), prog(t, DUR - .9, DUR - .25));
+    text('Türkiye\'nin 81 ili', X, Y1 - 20, 44, { weight: 600, color: C.mute, alpha: h1, maxW: 900 });
+    text('AYNI BOY KARTON', X, Y2 - 10, 84, { alpha: h1, maxW: 960 });
+    text('EĞİK MASADA', X, Y3 - 14, 96, { color: C.accent, alpha: h1, maxW: 960 });
+    ctx.font = `600 44px ${SANS}`; const w1 = ctx.measureText('Türkiye\'nin 81 ili  ').width;
+    text('· en son hangisi düşer?', X + w1, Y1 - 20, 44, { weight: 700, color: C.accent, alpha: h1 * prog(t, 1.3, 1.6), maxW: 960 - w1 });
+    // soru
+    const h2 = win(t, T.s2 + .02, T.s3 + .05, .2);
+    text('masa eğiliyor', X, Y1 - 20, 44, { weight: 600, color: C.mute, alpha: h2 });
+    text('EN SON', X, Y2 - 10, 84, { alpha: h2, maxW: MW });
+    text('HANGİSİ DÜŞER?', X, Y3 - 14, 72, { color: C.accent, alpha: h2 * prog(t, T.soru, T.soru + .2), maxW: 560 });
+    const showCounter = win(t, T.s2, T.s8 + .1, .25) * (1 - win(t, T.s4, T.s5 + .3, .25));
+    counter(thetaAt(t), showCounter);
+    // canlı: ayakta sayısı + son düşen
+    const dynA = Math.max(win(t, T.s3 + .05, T.s4 + .05, .2), win(t, T.s5 + .05, T.sessiz + .1, .2));
+    if (dynA > .001) {
+      let last = null; for (const m of FALLS) { if (TC[m.ad] + .1 <= t) last = m; else break; }
+      const ayakta = M.filter(m => TC[m.ad] + .3 > t).length;
+      text('AYAKTA', X, Y1 - 20, 44, { weight: 600, color: C.mute, alpha: dynA });
+      textTab(ayakta + ' / 81', X + 190, Y1 - 20, 44, { alpha: dynA });
+      if (last) {
+        text('ŞİMDİ DÜŞTÜ', X, Y2 - 10, 48, { weight: 700, color: C.mute, alpha: dynA });
+        const pop = ease.outBackSoft(prog(t, TC[last.ad] + .1, TC[last.ad] + .3));
+        text(UP(last.ad), X, Y3 - 6, 86 * (.85 + .15 * pop), { color: C.accent, alpha: dynA, maxW: MW });
+      } else text('Masa eğiliyor…', X, Y3 - 6, 64, { weight: 700, alpha: dynA });
+    }
+    // neden
+    const h4 = win(t, T.s4 + .02, T.s5 + .05, .2);
+    text('YUVARLAK OLAN', X, Y1 + 10, 80, { alpha: h4, maxW: 960 });
+    text('YUVARLANIR', X, Y2 + 30, 100, { color: C.accent, alpha: h4, maxW: 960 });
+    text('uzun olan dayanır', X, Y3 + 20, 44, { weight: 600, color: C.mute, alpha: h4 * prog(t, T.uzun, T.uzun + .3), maxW: 960 });
+    // sessizlik: tek il
+    const h6 = win(t, T.sessiz + .05, T.s7 + .1, .15);
+    text('AYAKTA', X, Y1 - 20, 44, { weight: 600, color: C.mute, alpha: h6 });
+    textTab('1 / 81', X + 190, Y1 - 20, 44, { color: C.accent, alpha: h6 });
+    // Yalova
+    const h7 = win(t, T.s7 + .02, T.s8 + .05, .2), yp = ease.outBackSoft(prog(t, T.yal, T.yal + .35));
+    text('SON AYAKTA KALAN', X, Y1 - 20, 44, { weight: 700, color: C.mute, alpha: h7, maxW: MW });
+    text('YALOVA', X, Y2 + 40, 130 * (.8 + .2 * yp), { color: C.accent, alpha: h7 * prog(t, T.yal - .05, T.yal + .1), maxW: MW });
+    text('Türkiye\'nin en küçük ili', X, Y3 + 26, 40, { weight: 600, alpha: h7 * prog(t, T.kucuk, T.kucuk + .3), maxW: MW });
+    // kürsü
+    const h8 = win(t, T.s8 + .02, T.s9 + .05, .2);
+    text('eğik masa testi', X, Y1 - 20, 44, { weight: 600, color: C.mute, alpha: h8 });
+    text('KÜRSÜ', X, Y2 + 30, 120, { color: C.accent, alpha: h8 });
+    // lig
+    const h9 = win(t, T.s9 + .02, T.s10 + .05, .2);
+    text('81 İL LİGİ', X, Y1 - 20, 44, { weight: 700, color: C.mute, alpha: h9 });
+    text('PUAN', X, Y2 - 10, 84, { alpha: h9 });
+    text('DURUMU', X, Y3 - 14, 96, { color: C.accent, alpha: h9 });
+    text('2 test sonra', SAFE.x1, Y1 - 20, 40, { align: 'right', weight: 700, color: C.mute, alpha: h9 });
+    // yorum çağrısı
+    const h10 = win(t, T.s10 + .02, DUR - .85, .25);
+    text('81 ilin düşüş sırası · durdur, bul', X, Y1 - 20, 44, { weight: 600, color: C.mute, alpha: h10, maxW: 960 });
+    text('SENİN İLİN', X, Y2 - 10, 84, { alpha: h10, maxW: 960 });
+    text('KAÇINCI DÜŞTÜ?', X, Y3 - 14, 96, { color: C.accent, alpha: h10, maxW: 960 });
+    // dipnot (masa eğilmeye başlarken)
+    const fn = win(t, T.s2 + .2, T.s4, .3) * .9;
+    text('Her il aynı alanda karton (π m²), en sağlam kenarında · masanın alçak ucunda kaymayı önleyen çıta', SAFE.x0 - 40, 566, 20, { weight: 600, color: C.mute, alpha: fn, maxW: W - 90 });
+  },
+  sounds(T, at, DUR) {
+    const S = [];
+    S.push({ t: .02, type: 'whoosh', dur: .6, gain: .08 }, { t: .05, type: 'sub', gain: .26 });
+    // kartlar haritadan kalkar: seyrek tık
+    const ls = [...M].map(m => liftStart(m) + .7).sort((a, b) => a - b);
+    let lt = -1; for (const x of ls) { if (x - lt < .09) continue; lt = x; S.push({ t: x, type: 'tick', gain: .035, f: 900 + (x * 120) % 500 }); }
+    S.push({ t: T.tilt, type: 'rise', dur: .9, gain: .09, f0: 160, f1: 420 });
+    let lastT = -1;
+    for (const m of FALLS) { const tt = TC[m.ad] + .32; if (tt - lastT < .07) continue; lastT = tt;
+      S.push({ t: tt, type: 'pop', gain: .07, f: 180 + (m.aci - 30) * 6 }); }
+    S.push({ t: T.bar + .2, type: 'ping', gain: .14, f: 523 });
+    S.push({ t: T.s4, type: 'whoosh', dur: .7, gain: .08 }, { t: T.uzun, type: 'chime', gain: .16 });
+    S.push({ t: T.ist + .3, type: 'sub', gain: .3 });
+    S.push({ t: T.bes - .6, type: 'rise', dur: .6, gain: .12, f0: 200, f1: 700 });
+    S.push({ t: T.yal - .45, type: 'rise', dur: .45, gain: .12, f0: 280, f1: 820 }, { t: T.yal, type: 'sub', gain: .42 }, { t: T.yal + .02, type: 'ping2', gain: .36 });
+    S.push({ t: T.s8, type: 'whoosh', dur: .6, gain: .08 });
+    [wt(7, 'Yalova'), wt(7, 'Bolu'), wt(7, 'Erzincan')].forEach((x, i) => S.push({ t: x, type: 'pop', gain: .14, f: 420 - i * 60 }));
+    S.push(...LIG.map((o, n) => ({ t: T.s9 + .2 + n * .12, type: 'tick', gain: .06, f: 1250 + n * 40 })));
+    S.push({ t: T.profil + .05, type: 'chime', gain: .16 });
+    S.push({ t: T.s10, type: 'whoosh', dur: .7, gain: .08 }, ...Array.from({ length: 14 }, (_, i) => ({ t: T.s10 + .05 + i * .05, type: 'tick', gain: .05, f: 1250 + i * 30 })));
+    S.push({ t: DUR - 1.0, type: 'whoosh', dur: .6, gain: .07 });
+    return S;
+  },
+});
+function inv(k) { // ease.inOutSine tersi: açı oranı → zaman oranı
+  return Math.acos(1 - 2 * clamp(k)) / Math.PI;
+}
+</script>
+</body>
+</html>

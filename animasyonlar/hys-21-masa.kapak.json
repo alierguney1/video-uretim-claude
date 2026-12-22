@@ -1,0 +1,42 @@
+{
+  "kaynak": "hys-21-masa.html",
+  "varyantlar": [
+    {
+      "ad": "masa",
+      "tur": "imkânsız iddia (kurulum)",
+      "t": 7.4,
+      "karart": 0.1,
+      "baslik": ["81 İLİ", "*MASAYA* DİKTİM"],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "Masayı eğdim: en son *hangisi* düşer?",
+      "altY": 1460,
+      "emoji": [{ "ad": "thinking-face", "x": 900, "y": 1430, "boyut": 150, "aci": 8 }]
+    },
+    {
+      "ad": "tek-il",
+      "tur": "gizem nesnesi",
+      "t": 23.3,
+      "karart": 0.05,
+      "zoom": { "x": 560, "y": 1330, "olcek": 1.12, "dx": -45, "dy": -40 },
+      "baslik": ["SADECE *1 İL*", "AYAKTA KALDI"],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "Masa *72°* · Hangisi?",
+      "altY": 1500,
+      "emoji": [{ "ad": "eyes", "x": 590, "y": 1080, "boyut": 170, "aci": -8 }]
+    },
+    {
+      "ad": "ilin",
+      "tur": "kendi ilin",
+      "t": 36.5,
+      "karart": 0.05,
+      "baslik": ["İLİN KAÇINCI", "*DÜŞTÜ?*"],
+      "baslikY": 260,
+      "boyut": 140,
+      "alt": "81 il, aynı boy karton, *eğik masa*",
+      "altY": 1460,
+      "emoji": [{ "ad": "red-question-mark", "x": 900, "y": 1330, "boyut": 150, "aci": 8 }]
+    }
+  ]
+}

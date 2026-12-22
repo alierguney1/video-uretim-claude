@@ -1,0 +1,57 @@
+{
+  "voice": "Charon",
+  "style": "net, sıcak ve merak uyandıran, spor yorumcusu gibi enerjik ama anlaşılır; ilk cümleyi tane tane söyle, büyük andan önce kısa gerilim, isimlerde vurgu.",
+  "tempo": 1.2,
+  "lead": 0.15,
+  "gap": 0.15,
+  "tail": 1.9,
+  "lines": [
+    {
+      "id": "l1",
+      "text": "Türkiye'nin seksen bir ilini aynı boyda kartondan kestim ve masaya diktim.",
+      "caption": "Türkiye'nin 81 ilini aynı boyda kartondan kestim ve masaya diktim."
+    },
+    {
+      "id": "l2",
+      "text": "Şimdi masayı eğiyorum. Sence en son hangisi düşecek?"
+    },
+    {
+      "id": "l3",
+      "text": "Otuz üç derece: ilk giden BARTIN. Sonra peş peşe düşüyorlar.",
+      "caption": "33 derece: ilk giden Bartın. Sonra peş peşe düşüyorlar."
+    },
+    {
+      "id": "l4",
+      "text": "Neden? Yuvarlak olan yuvarlanır, uzun olan dayanır."
+    },
+    {
+      "id": "l5",
+      "text": "Elli derece: Ankara ve İzmir gitti. İstanbul altmışa kadar dayandı.",
+      "caption": "50 derece: Ankara ve İzmir gitti. İstanbul 60'a kadar dayandı."
+    },
+    {
+      "id": "l6",
+      "text": "Altmış dört derece: beş il, yarım derecede düştü.",
+      "caption": "64 derece: beş il, yarım derecede düştü.",
+      "holdAfter": 0.5
+    },
+    {
+      "id": "l7",
+      "text": "Ayakta tek il kaldı: YALOVA. Türkiye'nin en küçük ili."
+    },
+    {
+      "id": "l8",
+      "text": "Kürsü: Yalova, Bolu, Erzincan."
+    },
+    {
+      "id": "l9",
+      "text": "Seksen bir İl Ligi'nde sadece ilk üç puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin.",
+      "caption": "81 İl Ligi'nde sadece ilk 3 puan alıyor. Puanların nasıl kazanıldığını profildeki videolarda görebilirsin."
+    },
+    {
+      "id": "l10",
+      "text": "Senin ilin kaçıncı düştü? Durdur, bul ve yorumlara yaz.",
+      "caption": "Senin ilin kaçıncı düştü? Durdur, bul, yorumlara yaz."
+    }
+  ]
+}
