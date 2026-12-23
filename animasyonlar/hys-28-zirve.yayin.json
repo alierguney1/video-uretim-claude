@@ -1,0 +1,35 @@
+{
+  "ad": "hys-28-zirve",
+  "onay": false,
+  "zaman": null,
+  "kapak": "erciyes",
+  "not": "Ali izlemeden onay verilmeyecek.",
+  "youtube": {
+    "baslik": "En yüksek dağdan en çok il görünmüyor! Ağrı 13, Erciyes 21 #harita",
+    "aciklama": "Türkiye'nin zirvesi Ağrı Dağı'na çıksan, hava tertemizse, 13 il görürsün. Üstelik gördüğün yerin %54'ü sınırın öte yanı.\n\nKayseri'deki Erciyes'ten ise 21 il görünüyor:\n• Çankırı bile (275 km)\n• Gaziantep bile\n• Hatay bile\n\nPeki senin ilin hangi dağdan görünüyor? Sondaki tabloda durdur, bul ve yorumlara yaz 👇\n\nHesap: AWS Terrain Tiles yükseklik verisi (~240 m), Dünya eğriliği ve standart atmosferik kırılma ile görüş analizi; sınırlar Natural Earth. Zemini doğrudan görünen il sayıldı; hava tertemiz varsayıldı, ağaç ve bina hesaba katılmadı. 3B görünümde dağlar abartılı çizildi.\n\n#harita #türkiye #erciyes #ağrıdağı #shorts",
+    "etiketler": [
+      "harita",
+      "türkiye haritası",
+      "ağrı dağı",
+      "erciyes",
+      "dağlar",
+      "81 il",
+      "coğrafya",
+      "harita yalan söyler"
+    ],
+    "gizlilik": "public",
+    "kategori": 27,
+    "sabitYorum": "Senin ilin hangi dağdan görünüyor? Yaz 👇"
+  },
+  "instagram": {
+    "aciklama": "En yüksek dağa çıkarsan en çok ili görürsün, değil mi? Değil ⛰️\nAğrı'dan 13 il, Erciyes'ten 21 il görünüyor. Çankırı bile, Hatay bile.\nSenin ilin hangi dağdan görünüyor? Sonda durdur, bul ve yorumlara yaz 👇\n.\nHesap: AWS Terrain Tiles yükseklik verisi (~240 m), Dünya eğriliği ve standart atmosferik kırılma ile görüş analizi; sınırlar Natural Earth. Zemini doğrudan görünen il sayıldı; hava tertemiz varsayıldı, ağaç ve bina hesaba katılmadı. 3B görünümde dağlar abartılı çizildi.\n.\n#harita #türkiye #erciyes #ağrıdağı #haritayalansoyler",
+    "aiEtiketi": true
+  },
+  "tiktok": {
+    "aciklama": "En yüksek dağdan en çok il mi görünür? Değil ⛰️ Erciyes'ten 21 il! Senin ilin hangi dağdan görünüyor? Sonda durdur, bul, yorumlara yaz 👇\n.\n#harita #türkiye #erciyes #ağrıdağı #haritayalansoyler",
+    "gizlilik": "PUBLIC_TO_EVERYONE",
+    "yorum": true,
+    "aiEtiketi": true,
+    "muzikOnay": true
+  }
+}

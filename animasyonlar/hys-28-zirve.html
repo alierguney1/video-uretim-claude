@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En yüksek dağdan en çok il mi görünür?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0c1530; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-28-zirve/voice.wav" preload="auto"></audio>
+<script src="../veri/hys-28/doku.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 28 — "En yüksek dağdan en çok il mi görünür?"
+// Veri: tools/hys-28-zirve.py (240 m yükseklik, eğrilik + kırılma k=0,13 ile görüş analizi), tools/hys-28-doku.py.
+
+/*VO:BEGIN*/ const VO = {"duration":30.16,"lines":[{"id":"l1","start":0.15,"end":3.821,"text":"En yüksek dağa çıkarsan en çok ili görürsün, değil mi? Değil."},{"id":"l2","start":4.001,"end":8.059,"text":"Ağrı Dağı'nın tepesinden, hava tertemizse, 13 il görünüyor."},{"id":"l3","start":9.539,"end":12.218,"text":"Çünkü gördüğü yerin yarısından fazlası komşu ülke."},{"id":"l4","start":12.798,"end":14.868,"text":"Erciyes'e çık. Bak ışık nereye kadar gidiyor."},{"id":"l5","start":18.448,"end":23.432,"text":"21 il. Çankırı bile. Gaziantep bile. Hatay bile."},{"id":"l6","start":24.412,"end":28.355,"text":"Peki senin ilin hangi dağdan görünüyor? Durdur, bul, yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, zengin, basliklar, rozet, isik, hale, tablo } = SAHNE;
+const D3 = DOKU, AGRI = D3.gorus.agri, ERC = D3.gorus.erciyes;
+const ALTIN = '#FFD25E', PEMBE = '#FF6FA8', UFUK = '#6B4A63';
+const km = v => v.toLocaleString('tr-TR');
+
+// ── dünya: 1 birim = 1° enlem; yükseklik ×14 ──
+const CS = Math.cos(39 * Math.PI / 180), EX = 14;
+const X = lon => (lon - 35.5) * CS, Z = lat => -(lat - 39);
+const [LO0, LA0, LO1, LA1] = D3.kutu, NX = D3.nx, NY = D3.ny;
+const HM = new Int16Array(Uint8Array.from(atob(D3.yuk), c => c.charCodeAt(0)).buffer);
+const yukAt = (lon, lat) => {
+  const fx = clamp((lon - LO0) / (LO1 - LO0) * NX - .5, 0, NX - 1.001), fy = clamp((LA1 - lat) / (LA1 - LA0) * NY - .5, 0, NY - 1.001);
+  const i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j, h = (x, y) => HM[y * NX + x];
+  const m = (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b;
+  return m / 111200 * EX * clamp(Math.min(lon - LO0, LO1 - lon, lat - LA0, LA1 - lat) / .8);
+};
+
+let R, sahne, kamera, ISIK;
+const yukle = src => new Promise((ok, hata) => { const i = new Image(); i.onload = () => ok(i); i.onerror = hata; i.src = src; });
+const doku = (img, veri = false) => { const t = new THREE.Texture(img); t.colorSpace = veri ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = veri ? 1 : 8; t.needsUpdate = true; return t; };
+function yama([lo0, la0, lo1, la1], nx, ny, kaldir = 0, duz = false) {
+  const g = new THREE.PlaneGeometry(1, 1, nx - 1, ny - 1), p = g.attributes.position, uv = g.attributes.uv;
+  for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) {
+    const lon = lo0 + (lo1 - lo0) * i / (nx - 1), lat = la1 - (la1 - la0) * j / (ny - 1);
+    p.setXYZ(k, X(lon), (duz ? 0 : yukAt(lon, lat)) + kaldir, Z(lat));
+    uv.setXY(k, i / (nx - 1), 1 - j / (ny - 1));
+  }
+  return g;
+}
+
+const GORUS_SHADER = {
+  vertexShader: `varying vec2 vUv; varying float vD;
+    void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform sampler2D uG; uniform float uR, uA, uY, uFogN, uFogF, uNabiz; uniform vec2 uDag; uniform vec4 uKutu; uniform vec3 uFog;
+    varying vec2 vUv; varying float vD;
+    void main(){
+      vec3 t = texture2D(uG, vUv).rgb;
+      float lon = mix(uKutu.x, uKutu.z, vUv.x), lat = mix(uKutu.y, uKutu.w, vUv.y);
+      float uzak = length(vec2((lon - uDag.x) * cos(radians(39.0)), lat - uDag.y)) * 111.2;
+      float d = t.r * 510.0;
+      float acik = smoothstep(d - 2.5, d + 2.5, uR);
+      float cephe = exp(-pow((uR - d) / 9.0, 2.0));
+      vec3 renk = mix(vec3(1.0, 0.80, 0.30), mix(vec3(0.98, 0.30, 0.58), vec3(1.0, 0.80, 0.30), smoothstep(0.35, 0.65, t.b)), uY);
+      renk = mix(renk, vec3(1.0, 0.97, 0.86), cephe * 0.75);
+      float a = smoothstep(0.04, 0.45, t.g) * acik * (0.68 + 0.32 * cephe);
+      float halka = exp(-pow((uzak - uR) / 2.6, 2.0)) * 0.55 * step(1.0, uR) * (1.0 - smoothstep(300.0, 330.0, uR));
+      float nabiz = 0.0;
+      if (uNabiz >= 0.0) for (int i = 0; i < 2; i++) { float r = fract(uNabiz + float(i) * 0.5) * 90.0; nabiz += exp(-pow((uzak - r) / 2.2, 2.0)) * (1.0 - r / 90.0); }
+      vec3 c = renk; float alfa = a * uA;
+      float ek = max(halka, nabiz * 0.8);
+      c = mix(c, vec3(1.0, 0.93, 0.75), clamp(ek / max(alfa + ek, 0.001), 0.0, 1.0));
+      alfa = clamp(alfa + ek, 0.0, 0.93);
+      float sis = smoothstep(uFogN, uFogF, vD);
+      gl_FragColor = vec4(mix(c, uFog, sis), alfa * (1.0 - sis));
+    }`,
+};
+
+async function sahneKur() {
+  const [taban, dis, ga, ge] = await Promise.all([D3.doku, D3.dis.doku, AGRI.doku, ERC.doku].map(yukle));
+  R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(W, H, false); R.setClearColor(0x000000, 0);
+  sahne = new THREE.Scene(); sahne.fog = new THREE.Fog(new THREE.Color(UFUK), 18, 60);
+  kamera = new THREE.PerspectiveCamera(40, W / H, .2, 400);
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 512, 256); x.filter = 'blur(8px)'; x.fillStyle = '#fff'; x.fillRect(16, 16, 480, 224);
+  sahne.add(new THREE.Mesh(yama(D3.dis.kutu, 90, 80, -.02, true), new THREE.MeshBasicMaterial({ map: doku(dis) })));
+  const geo = yama(D3.kutu, NX, NY);
+  sahne.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: doku(taban), transparent: true, alphaMap: new THREE.CanvasTexture(c) })));
+  ISIK = [ga, ge].map((img, i) => {
+    const m = i ? ERC : AGRI;
+    const mat = new THREE.ShaderMaterial({ ...GORUS_SHADER, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+      uniforms: { uG: { value: doku(img, true) }, uR: { value: 0 }, uA: { value: 1 }, uY: { value: 0 }, uNabiz: { value: -1 }, uDag: { value: new THREE.Vector2(m.lon, m.lat) },
+        uKutu: { value: new THREE.Vector4(...D3.kutu) }, uFog: { value: new THREE.Vector3(...[1, 3, 5].map(k => parseInt(UFUK.slice(k, k + 2), 16) / 255)) }, uFogN: { value: 18 }, uFogF: { value: 60 } } });
+    const o = new THREE.Mesh(geo, mat); o.renderOrder = 2 + i; sahne.add(o); return o;
+  });
+}
+
+const vp = new THREE.Vector3();
+function P(lon, lat, lift = 0) {
+  vp.set(X(lon), yukAt(lon, lat) + lift, Z(lat)).project(kamera);
+  return [(vp.x + 1) / 2 * W, (1 - vp.y) / 2 * H];
+}
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+function zaman(DUR) {
+  T = { degil: wt(VO, 0, 'Değil.', -.1), l2: L[1].start, l3: L[2].start, l4: L[3].start, bak: wt(VO, 3, 'Bak', .2), l5: L[4].start,
+    can: wt(VO, 4, 'Çankırı', -.1), gaz: wt(VO, 4, 'Gaziantep', -.1), hat: wt(VO, 4, 'Hatay', -.1), tab: L[5].start - .2, don: DUR - .55 };
+  T.a0 = T.l2 + .15; T.a1 = L[1].end - .35; T.e0 = Math.max(T.bak + .7, T.l4 + 1.9); T.e1 = T.l5 - .25;
+}
+const agriR = t => 320 * ease.inOutSine(prog(t, T.a0, T.a1));
+const ercR = t => 310 * ease.inOutSine(prog(t, T.e0, T.e1));
+
+// ── kamera [boylam, enlem, uzaklık, eğim°, sapma°, içeriği yukarı kaydır px] ──
+const K0 = [AGRI.lon, AGRI.lat - .05, 3.5, 70, -38, -60];
+function kamAt(t) {
+  if (t > T.tab + .3) return K0;
+  const yol = [
+    [0, K0], [T.degil, [AGRI.lon, AGRI.lat - .08, 4.3, 66, -28, -60]], [T.a0 + .5, [44.2, 39.6, 8.5, 54, -20, 60]], [T.a1 + .4, [43.6, 39.3, 16, 38, -8, 120]],
+    [T.l3 - .2, [43.6, 39.35, 16, 38, -6, 120]], [T.l3 + .9, [44.3, 39.4, 14.5, 34, 0, 120]], [T.l4, [44.2, 39.4, 14.5, 34, 2, 120]],
+    [T.l4 + .95, [40.0, 39.0, 16, 48, 8, 0]], [T.l4 + 2.0, [ERC.lon, ERC.lat - .1, 5.2, 66, 22, 0]], [T.e0 + .4, [35.4, 38.35, 8, 56, 18, 80]],
+    [T.e1, [35.2, 38.2, 17, 30, 4, 70]], [T.hat + 1.2, [35.3, 38.1, 16.2, 28, 0, 70]], [T.tab + .3, [35.3, 38.1, 16, 28, 0, 70]],
+  ];
+  let i = 0; while (i < yol.length - 2 && t >= yol[i + 1][0]) i++;
+  const [ta, a] = yol[i], [tb, b] = yol[i + 1], k = ease.inOutCubic(prog(t, ta, tb));
+  return a.map((v, j) => lerp(v, b[j], k));
+}
+function kamKur(t) {
+  const [lon, lat, d, egim, sapma, oy] = kamAt(t), p = egim * Math.PI / 180, y = (sapma + Math.sin(t * .35) * 2) * Math.PI / 180;
+  const h = X(lon), v = Z(lat), ty = yukAt(lon, lat) * .5;
+  kamera.position.set(h + d * Math.sin(p) * Math.sin(y), ty + d * Math.cos(p), v + d * Math.sin(p) * Math.cos(y));
+  kamera.lookAt(h, ty, v); kamera.setViewOffset(W, H, 0, oy, W, H); kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+  // ufuk çizgisinin ekrandaki yeri
+  vp.set(kamera.position.x - 300 * Math.sin(y), 0, kamera.position.z - 300 * Math.cos(y)).project(kamera);
+  return (1 - vp.y) / 2 * H;
+}
+
+const YILDIZ = (() => { let s = 23; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); return Array.from({ length: 120 }, () => [r() * W, r(), r() * 2 + .6]); })();
+function gok(t, ufuk) {
+  const u = clamp(ufuk, -200, H);
+  const g = ctx.createLinearGradient(0, u - 900, 0, u);
+  g.addColorStop(0, '#0C1530'); g.addColorStop(.6, '#263262'); g.addColorStop(.86, '#7A5270'); g.addColorStop(.95, '#D9886A'); g.addColorStop(1, UFUK);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.fillStyle = UFUK; ctx.fillRect(0, u, W, H - u);
+  ctx.fillStyle = '#fff';
+  for (const [x, f, r] of YILDIZ) { const y = f * (u - 420); if (y < 0) continue; ctx.globalAlpha = .5 * (1 - y / Math.max(1, u - 300)) + .1 * Math.sin(t * 3 + x); ctx.fillRect(x, y, r, r); }
+  ctx.globalAlpha = 1;
+}
+
+// ── il etiketleri (çakışma ofsetleri, süpürme sonundaki kamerada bir kez hesaplanır) ──
+const OFS = new Map();
+function ofsHesapla(liste, t) {
+  kamKur(t);
+  const noktalar = liste.map(e => P(...e.p)), kutular = [];
+  liste.forEach((e, n) => {
+    const p = noktalar[n]; ctx.font = `800 32px ${SANS}`; const w = ctx.measureText(e.ad).width + 28, h = 46, y = w / 2 + 10;
+    const adaylar = [[0, -32], [0, 34], [y, 0], [-y, 0], [y - 14, -36], [14 - y, -36], [y - 14, 38], [14 - y, 38], [0, -76], [0, 78], [y + 24, -20], [-y - 24, -20], [y, 56], [-y, 56], [y, -60], [-y, -60]];
+    const ceza = ([dx, dy]) => {
+      const x = p[0] + dx, yy = p[1] + dy;
+      let c = Math.hypot(dx, dy) * .15 + (x + w / 2 > W - 40 || x - w / 2 < 30 ? 1e4 : 0) + (yy > 1110 ? (yy - 1110) * 40 : 0) + (yy < 440 ? (440 - yy) * 40 : 0);
+      for (const k of kutular) c += Math.max(0, (k.w + w) / 2 + 4 - Math.abs(k.x - x)) * Math.max(0, h + 2 - Math.abs(k.y - yy));
+      noktalar.forEach((q, m) => { if (m !== n && Math.abs(q[0] - x) < w / 2 && Math.abs(q[1] - yy) < h / 2) c += 300; });
+      return c;
+    };
+    const en = adaylar.reduce((a, b) => ceza(b) < ceza(a) ? b : a);
+    kutular.push({ x: p[0] + en[0], y: p[1] + en[1], w }); OFS.set(e, en);
+  });
+}
+function ilEtiketleri(t, liste, yaricapFn, t0, t1, soluk = 0) {
+  const a = win(t, t0, t1, .25);
+  if (a <= 0) return;
+  for (const e of liste) {
+    let acildi = null;
+    if (yaricapFn(t) >= e.min) { let lo = t0, hi = t; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; yaricapFn(m) >= e.min ? hi = m : lo = m; } acildi = hi; }
+    if (acildi === null) continue;
+    const p = P(...e.p), k = pop(t, acildi, .3), [dx, dy] = OFS.get(e) || [0, -32];
+    ctx.save(); ctx.globalAlpha = a * (1 - soluk * .65); ctx.fillStyle = ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + dx * k, p[1] + dy * k); ctx.stroke(); ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); ctx.restore();
+    rozet(p[0] + dx, p[1] + dy, e.ad, { size: 32, bg: '#F4F1EA', k, alpha: a * (1 - soluk * .65) });
+  }
+}
+function zirve(t, m, ad, alpha, buyuk = true) {
+  if (alpha <= .001) return;
+  const p = P(m.lon, m.lat, .05);
+  hale(p[0], p[1], 60 + 8 * Math.sin(t * 6), '#FFE9B0', alpha * .85);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1b1020'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(p[0], p[1] - 22); ctx.lineTo(p[0] + 17, p[1] + 9); ctx.lineTo(p[0] - 17, p[1] + 9); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  if (buyuk) rozet(p[0], p[1] - 100, ad, { size: 48, bg: '#FF6B2C', color: '#fff', alpha, nokta: [p[0], p[1] - 24] });
+}
+function sayac(n, alt, a, renk = ALTIN) {
+  if (a <= .001) return;
+  ctx.save(); ctx.globalAlpha = a * .93; ctx.fillStyle = '#0B1124'; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 140, 1140, 585, 196, 30); ctx.fill(); ctx.restore();
+  const w = textTab(String(n), SAFE.x0 + 190, 1262, 120, { weight: 700, alpha: a, color: renk });
+  text(alt, SAFE.x0 + 218 + w, 1260, 54, { weight: 800, alpha: a, maxW: 690 - w - 80 });
+}
+function dipnot(a) { if (a > 0) text('hava tertemiz varsayımı · dağlar abartılı çizildi', SAFE.x0 + 432, 1312, 27, { weight: 600, alpha: a * .85, align: 'center', color: '#D6D3E6' }); }
+
+/** zirveden görülen noktaya bakış çizgisi */
+function bakis(t, t0, ad) {
+  const e = ERC.il.find(x => x.ad === ad), k = prog(t, t0, t0 + .35), a = k > 0 ? 1 - prog(t, T.tab - .2, T.tab + .1) : 0;
+  if (a <= 0) return;
+  const A = [ERC.lon, ERC.lat], pts = [];
+  for (let i = 0; i <= 24; i++) {
+    const f = i / 24 * ease.outCubic(k), lon = lerp(A[0], e.p[0], f), lat = lerp(A[1], e.p[1], f);
+    const h = lerp(yukAt(...A), yukAt(...e.p), f) + Math.sin(Math.PI * f) * .12;
+    vp.set(X(lon), h, Z(lat)).project(kamera); pts.push([(vp.x + 1) / 2 * W, (1 - vp.y) / 2 * H]);
+  }
+  isik(pts, '#FFF3C8', { w: 6, alpha: a });
+  if (k >= 1) { const p = P(...e.p); rozet(p[0], p[1] - 62, `${ad} · ${e.uzak} km`, { size: 44, bg: ALTIN, k: pop(t, t0 + .35), alpha: a, nokta: p }); }
+}
+
+function baslik(t) {
+  const acik = { baslik: 'En yüksek = *en çok il?*', alt: 'Ağrı Dağı, Türkiye’nin zirvesi', boy: 96, vurgu: ALTIN };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }]); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.degil, baslik: '*Değil.*', boy: 130, vurgu: '#FF5A5F' },
+    { a: T.l2 - .05, baslik: 'Ağrı’dan *görünen* yerler', alt: 'ışık = tepeden doğrudan görünen zemin', vurgu: ALTIN },
+    { a: T.l3 - .05, baslik: 'Yarıdan fazlası *komşuda*', alt: 'pembe: sınırın ötesi', vurgu: PEMBE },
+    { a: T.l4 - .05, baslik: 'Şimdi *Erciyes*', alt: 'Kayseri, Anadolu’nun ortası', vurgu: ALTIN },
+    { a: T.l5 - .1, b: T.tab + .2, baslik: 'Erciyes’ten *21 il*', alt: `${ERC.il.find(e => e.ad === 'Çankırı').uzak} km ötedeki Çankırı bile`, vurgu: ALTIN },
+  ]);
+}
+
+const KISA_DAG = { 'Ağrı Dağı': 'Ağrı', 'Hasan Dağı': 'Hasan', 'Nemrut (Adıyaman)': 'Nemrut', 'Bolkar (Medetsiz)': 'Bolkar', 'Munzur (Akbaba)': 'Munzur', 'Cilo (Uludoruk)': 'Cilo', 'Akdağ (Muğla)': 'Akdağ' };
+const satirlar = Object.entries(D3.tablo).map(([ad, dag]) => ({ ad, deger: dag ? (KISA_DAG[dag] || dag) : 'yok', renk: !dag ? '#FF5A5F' : dag === 'Erciyes' ? ALTIN : '#CFE3FF' }));
+
+function kare(t) {
+  const DUR = VO.duration;
+  const tt = t > T.don - .4 ? t - DUR : t;
+  const ufuk = kamKur(t > T.don ? t - DUR : t);
+  gok(t, ufuk);
+  const [ma, me] = ISIK;
+  const erciyes = tt >= T.l4 + .6;
+  ma.visible = !erciyes; me.visible = erciyes;
+  ma.material.uniforms.uR.value = tt < T.a0 ? 0 : agriR(tt);
+  ma.material.uniforms.uA.value = 1 - prog(tt, T.l4, T.l4 + .55);
+  ma.material.uniforms.uY.value = ease.inOutSine(prog(tt, T.l3 - .1, T.l3 + .5));
+  ma.material.uniforms.uNabiz.value = tt < T.a0 ? ((t * .7) % 1) : -1;
+  me.material.uniforms.uR.value = ercR(tt);
+  me.material.uniforms.uNabiz.value = tt > T.l4 + 1.6 && tt < T.e0 ? ((t * .9) % 1) : -1;
+  R.render(sahne, kamera); ctx.drawImage(R.domElement, 0, 0, W, H);
+  HYS.vignette(.4);
+
+  // Ağrı
+  zirve(t, AGRI, 'Ağrı Dağı', 1 - prog(tt, T.l4 + .2, T.l4 + .6), tt < T.a1 - 1.2);
+  ilEtiketleri(tt, AGRI.il, agriR, T.a0, T.l4 + .25, prog(tt, T.l3 - .1, T.l3 + .4));
+  const n1 = AGRI.il.filter(e => e.min <= agriR(tt)).length;
+  sayac(n1, 'il görünüyor', win(tt, T.a0, T.l3 + .1, .25));
+  dipnot(win(tt, T.a0 + .3, T.l3 + .1, .25));
+  const b = win(tt, T.l3 + .25, T.l4 + .2, .25);
+  if (b > 0) sayac(`%${Math.round(AGRI.disari * ease.outCubic(prog(tt, T.l3 + .25, T.l3 + 1.1)))}`, 'sınır ötesi', b, PEMBE);
+  // Erciyes
+  zirve(t, ERC, 'Erciyes', win(tt, T.l4 + .8, T.tab + .4, .3), tt < T.e1 - 2.2);
+  ilEtiketleri(tt, ERC.il.filter(e => !['Çankırı', 'Gaziantep', 'Hatay'].includes(e.ad) || tt < T.l5 - .2), ercR, T.e0, T.tab + .2, prog(tt, T.l5, T.can));
+  const n2 = ERC.il.filter(e => e.min <= ercR(tt)).length;
+  sayac(n2, 'il görünüyor', win(tt, T.e0, T.l5 + .9, .25));
+  dipnot(win(tt, T.e0 + .3, T.l5 + .9, .25));
+  bakis(tt, T.can, 'Çankırı'); bakis(tt, T.gaz, 'Gaziantep'); bakis(tt, T.hat, 'Hatay');
+}
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [5], drone: { gain: .026, f: 73 },
+  async init() {
+    zaman(VO.duration); await sahneKur();
+    ofsHesapla(AGRI.il, T.a1 + .4); ofsHesapla(ERC.il, T.e1);
+  },
+  times: () => T,
+  scenes: () => { const b = [['agri', 0], ['agri-isik', T.l2], ['sinir-otesi', T.l3], ['ucus', T.l4], ['erciyes-isik', T.e0], ['uzaklar', T.l5], ['tablo', T.tab], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare(t); },
+  header(t) {
+    baslik(t);
+    tablo(t, T.tab, { baslik: 'İlin *hangi dağdan?*', not: 'ilinin en geniş alanını gören zirve (20 dağ tarandı)', satirlar, cagri: 'Durdur, bul, *yorumlara yaz*', bitis: T.don + .1, punto: 29, degerFont: SANS });
+  },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    s.push({ t: .05, type: 'rise', dur: 1.4, gain: .1 }, { t: T.degil, type: 'sub', gain: .65, f: 170, f1: 45, dur: .5 });
+    f(T.degil, 'hata', .5);
+    s.push({ t: T.a0, type: 'rise', dur: T.a1 - T.a0, gain: .14 }, { t: T.a1, type: 'ping2', gain: .14 });
+    AGRI.il.forEach((e, i) => s.push({ t: lerp(T.a0 + .3, T.a1 - .2, i / 12), type: 'pop', f: 380 + i * 28, gain: .09 }));
+    s.push({ t: T.l3, type: 'sub', gain: .4, f: 140, f1: 60, dur: .45 }, { t: T.l4 + .1, type: 'whoosh', dur: 1.8, gain: .2 });
+    s.push({ t: T.e0, type: 'rise', dur: T.e1 - T.e0, gain: .15 }, { t: T.e1, type: 'ping2', gain: .17 });
+    ERC.il.forEach((e, i) => s.push({ t: lerp(T.e0 + .3, T.e1 - .2, i / 20), type: 'pop', f: 360 + i * 22, gain: .085 }));
+    [T.can, T.gaz, T.hat].forEach((t, i) => s.push({ t, type: 'ping', f: [740, 880, 1109][i], gain: .14 }, { t, type: 'whoosh', dur: .35, gain: .09 }));
+    s.push({ t: T.tab + .05, type: 'chime', gain: .13 });
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>
