@@ -1,0 +1,8 @@
+{
+  "kaynak": "hys-25-yagmur.html",
+  "varyantlar": [
+    { "ad": "uc", "tur": "gizem", "t": 2.3, "zoom": { "x": 540, "y": 960, "olcek": 1.22, "dy": 90 }, "karart": 0.08, "baslik": ["ERZURUM'UN SUYU", "*3 DENİZE*"], "baslikY": 290, "boyut": 140, "alt": "Aynı il, *üç* yol", "altY": 1500 },
+    { "ad": "yol", "tur": "sayı şoku", "t": 8.75, "zoom": { "x": 540, "y": 960, "olcek": 1.06, "dy": 120 }, "baslik": ["BU DAMLA", "*BASRA'YA*"], "baslikY": 290, "boyut": 170, "alt": "Erzurum'dan *2.844 km*", "altY": 1520 },
+    { "ad": "il", "tur": "kendi ilin", "t": 12.7, "zoom": { "x": 540, "y": 820, "olcek": 1.3, "dy": 150 }, "baslik": ["İLİNİN SUYU", "*NEREYE?*"], "baslikY": 290, "boyut": 156, "alt": "81 il, *81* damla", "altY": 1500 }
+  ]
+}
