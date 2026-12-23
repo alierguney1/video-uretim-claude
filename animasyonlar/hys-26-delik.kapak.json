@@ -3,6 +3,6 @@
   "varyantlar": [
     { "ad": "cin", "tur": "gizem", "t": 2.1, "zoom": { "x": 540, "y": 960, "olcek": 1.08, "dy": 130 }, "baslik": ["ÇİN'E", "*ÇIKMAZSIN*"], "baslikY": 290, "boyut": 180, "alt": "Peki *nereye?*", "altY": 1520 },
     { "ad": "su", "tur": "kendi ilin", "t": 11.9, "zoom": { "x": 540, "y": 1050, "olcek": 1.3, "dy": 0 }, "baslik": ["81 İLİN", "*KARŞISI SU*"], "baslikY": 290, "boyut": 180, "alt": "Dünya'nın *öbür ucu*", "altY": 1500 },
-    { "ad": "dakika", "tur": "sayı şoku", "t": 19.7, "zoom": { "x": 540, "y": 985, "olcek": 1.05, "dy": 90 }, "baslik": ["*38 DAKİKADA*", "KARŞIDASIN"], "baslikY": 290, "boyut": 156, "alt": "Dünya'nın içinden *atla*", "altY": 1560 }
+    { "ad": "dakika", "tur": "sayı şoku", "t": 19.7, "zoom": { "x": 540, "y": 985, "olcek": 1.0, "dy": 215 }, "baslik": ["*38 DAKİKADA*", "KARŞIDASIN"], "baslikY": 290, "boyut": 156, "alt": "Dünya'nın içinden *atla*", "altY": 1560 }
   ]
 }

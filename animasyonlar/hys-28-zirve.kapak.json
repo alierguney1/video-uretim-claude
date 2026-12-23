@@ -2,7 +2,7 @@
   "kaynak": "hys-28-zirve.html",
   "varyantlar": [
     { "ad": "dag", "tur": "soru", "t": 0.3, "zoom": { "x": 540, "y": 900, "olcek": 1.25, "dy": 60 }, "baslik": ["AĞRI'DAN", "*NE GÖRÜNÜR?*"], "baslikY": 290, "boyut": 170, "alt": "Türkiye'nin *zirvesi*", "altY": 1520 },
-    { "ad": "erciyes", "tur": "sayı şoku", "t": 18.0, "zoom": { "x": 540, "y": 800, "olcek": 1.12, "dy": 140 }, "baslik": ["TEK DAĞDAN", "*21 İL*"], "baslikY": 280, "boyut": 180, "alt": "Ağrı değil, *Erciyes*", "altY": 1520 },
+    { "ad": "erciyes", "tur": "sayı şoku", "t": 18.0, "zoom": { "x": 540, "y": 800, "olcek": 1.05, "dy": 210 }, "baslik": ["TEK DAĞDAN", "*21 İL*"], "baslikY": 280, "boyut": 180, "alt": "Ağrı değil, *Erciyes*", "altY": 1520 },
     { "ad": "komsu", "tur": "iddia", "t": 11.0, "zoom": { "x": 540, "y": 800, "olcek": 1.12, "dy": 120 }, "baslik": ["EN YÜKSEK", "*YETMEZ*"], "baslikY": 290, "boyut": 190, "alt": "Ağrı'nın gördüğü *yarısı komşu*", "altY": 1520 }
   ]
 }
