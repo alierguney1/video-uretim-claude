@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sen doğduğunda Türkiye'de kaç il vardı?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0F1C26; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-29-yas/voice.wav" preload="auto"></audio>
+<script src="../lib/iller.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 29 — "Sen doğduğunda Türkiye'de kaç il vardı?"
+// İl sınırları: Natural Earth 1:10m (bugünkü sınırlar; ayrılan il, ana iline geri yapıştırılır).
+// Kuruluş tarihleri: 1989 (3578 s.K.), 1990 (3647), 1991 (3760), 1992 (3806), 1995 (550 KHK), 1996 (4200), 1999 (584 KHK).
+
+/*VO:BEGIN*/ const VO = {"duration":37.39,"lines":[{"id":"l1","start":0.15,"end":3.661,"text":"1999'dan önce doğduysan, Düzce ilinden büyüksün."},{"id":"l2","start":4.041,"end":4.924,"text":"Haritayı geri saralım."},{"id":"l3","start":5.404,"end":8.076,"text":"1999: Düzce daha Bolu."},{"id":"l4","start":8.506,"end":11.441,"text":"1996: Osmaniye, Adana'nın ilçesi."},{"id":"l5","start":11.871,"end":16.204,"text":"1995: Yalova İstanbul, Karabük Zonguldak, Kilis Antep."},{"id":"l6","start":16.584,"end":19.638,"text":"1992: Ardahan ve Iğdır, Kars."},{"id":"l7","start":20.018,"end":24.455,"text":"1991: Bartın, Zonguldak. 1990: Batman ve Şırnak, Siirt."},{"id":"l8","start":24.835,"end":28.867,"text":"1989: Aksaray, Bayburt, Karaman, Kırıkkale de yok."},{"id":"l9","start":29.447,"end":32.964,"text":"1988'de Türkiye sadece 67 ildi."},{"id":"l10","start":33.444,"end":36.189,"text":"Sen doğduğunda kaç il vardı? Yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, basliklar, rozet, isik, hale } = SAHNE;
+const TURUNCU = '#FF7A3D', KAGIT = ['#E9E3D5', '#DFD7C4', '#EEE9DE', '#D8CFBB'];
+
+// ── harita ──
+const TOPO = window.ILLER.topo, GEOS = TOPO.objects.iller.geometries;
+const CS = Math.cos(39 * Math.PI / 180);
+const M = (lon, lat) => [(lon - 35.5) * CS * 100, -(lat - 39) * 100];
+function yol(g, p = new Path2D()) {
+  const halka = (r, kapat) => { r.forEach((c, i) => { const [x, y] = M(...c); i ? p.lineTo(x, y) : p.moveTo(x, y); }); if (kapat) p.closePath(); };
+  if (g.type === 'Polygon') g.coordinates.forEach(r => halka(r, true));
+  else if (g.type === 'MultiPolygon') g.coordinates.forEach(q => q.forEach(r => halka(r, true)));
+  else g.coordinates.forEach(r => halka(r, false));
+  return p;
+}
+const IL = {};
+for (const f of topojson.feature(TOPO, TOPO.objects.iller).features) {
+  const xs = [], ys = [];
+  (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(q => q[0].forEach(c => { const [x, y] = M(...c); xs.push(x); ys.push(y); }));
+  const ad = f.properties.ad, h = [...ad].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  IL[ad] = { ad, yol: yol(f.geometry), orta: [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], merkez: M(...f.properties.merkez), renk: KAGIT[h % 4] };
+}
+const SILUET = yol(topojson.merge(TOPO, GEOS));
+const KIYI = yol(topojson.mesh(TOPO, TOPO.objects.iller, (a, b) => a === b));
+
+// ── birleşmeler (geriye sarış sırası) ──
+const OLAY = [
+  ['Düzce', 'Bolu', 1999], ['Osmaniye', 'Adana', 1996],
+  ['Yalova', 'İstanbul', 1995], ['Karabük', 'Zonguldak', 1995], ['Kilis', 'Gaziantep', 1995],
+  ['Ardahan', 'Kars', 1992], ['Iğdır', 'Kars', 1992],
+  ['Bartın', 'Zonguldak', 1991], ['Batman', 'Siirt', 1990], ['Şırnak', 'Siirt', 1990],
+  ['Aksaray', 'Niğde', 1989], ['Bayburt', 'Gümüşhane', 1989], ['Karaman', 'Konya', 1989], ['Kırıkkale', 'Ankara', 1989],
+].map(([cocuk, ana, yil]) => ({ cocuk, ana, yil, t: 0 }));
+const GENC = new Set(OLAY.map(o => o.cocuk));
+for (const o of OLAY) o.sinir = yol(topojson.mesh(TOPO, TOPO.objects.iller, (a, b) => (a.properties.ad === o.cocuk && b.properties.ad === o.ana) || (a.properties.ad === o.ana && b.properties.ad === o.cocuk)));
+const AGLAR = [];
+for (let n = 0; n <= OLAY.length; n++) {
+  const ust = Object.fromEntries(OLAY.slice(0, n).map(o => [o.cocuk, o.ana]));
+  const g = a => ust[a.properties.ad] || a.properties.ad;
+  AGLAR.push(yol(topojson.mesh(TOPO, TOPO.objects.iller, (a, b) => a !== b && g(a) !== g(b))));
+}
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+function zaman(DUR) {
+  T = { buyuk: wt(VO, 0, 'büyüksün', -.05), l2: L[1].start, l3: L[2].start, l4: L[3].start, l5: L[4].start, l6: L[5].start, l7: L[6].start, l8: L[7].start, l9: L[8].start, l10: L[9].start,
+    yalova: wt(VO, 4, 'Yalova', .1), karabuk: wt(VO, 4, 'Karabük'), kilis: wt(VO, 4, 'Kilis'), ardahan: wt(VO, 5, 'Ardahan'), igdir: wt(VO, 5, 'Iğdır'),
+    bartin: wt(VO, 6, 'Bartın'), y90: wt(VO, 6, '1990', -.1), batman: wt(VO, 6, 'Batman'), sirnak: wt(VO, 6, 'Şırnak'),
+    aksaray: wt(VO, 7, 'Aksaray'), bayburt: wt(VO, 7, 'Bayburt'), karaman: wt(VO, 7, 'Karaman'), kirik: wt(VO, 7, 'Kırıkkale'), don: DUR - .55 };
+  [T.l3 + .9, T.l4 + .9, T.yalova, T.karabuk, T.kilis, T.ardahan + .15, T.igdir + .15, T.bartin + .3, T.batman + .15, T.sirnak + .15, T.aksaray, T.bayburt, T.karaman, T.kirik]
+    .forEach((t, i) => OLAY[i].t = t);
+}
+const yilAt = t => seg(t, [[0, 2026], [T.l2 + .25, 2026], [T.l3 + .35, 1999], [T.l4 - .2, 1999], [T.l4 + .35, 1996], [T.l5 - .2, 1996], [T.l5 + .3, 1995], [T.l6 - .2, 1995], [T.l6 + .35, 1992],
+  [T.l7 - .2, 1992], [T.l7 + .3, 1991], [T.y90 - .15, 1991], [T.y90 + .25, 1990], [T.l8 - .2, 1990], [T.l8 + .3, 1989], [T.l9 - .25, 1989], [T.l9 + .3, 1988]]);
+const sayiAt = t => 81 - OLAY.reduce((a, o) => a + ease.inOutCubic(prog(t, o.t + .3, o.t + .55)), 0);
+
+// ── kamera [boylam, enlem, ekrandaki boylam genişliği] ──
+const TAM = [35.25, 39.0, 20.4];
+function kamAt(t) {
+  const k = [
+    [0, [31.45, 40.75, 3.4]], [T.l2, [31.45, 40.75, 3.0]], [T.l2 + .8, TAM], [T.l3, TAM], [T.l3 + .65, [31.5, 40.75, 4.2]],
+    [T.l4 - .1, [31.5, 40.75, 3.9]], [T.l4 + .65, [35.8, 37.35, 5.2]], [T.l5 - .15, [35.8, 37.35, 4.9]], [T.l5 + .55, [29.2, 40.8, 4.4]],
+    [T.karabuk - .35, [29.2, 40.8, 4.3]], [T.karabuk + .1, [32.4, 41.15, 4.4]], [T.kilis - .35, [32.4, 41.15, 4.3]], [T.kilis + .15, [37.2, 37.1, 4.6]],
+    [T.l6 - .2, [37.2, 37.1, 4.5]], [T.l6 + .6, [43.1, 40.45, 5.4]], [T.l7 - .15, [43.1, 40.45, 5.1]], [T.l7 + .55, [32.3, 41.3, 4.6]],
+    [T.y90 - .1, [32.3, 41.3, 4.4]], [T.y90 + .65, [41.8, 37.7, 5.6]], [T.l8 - .15, [41.8, 37.7, 5.4]], [T.l8 + .7, [34.6, 39.1, 15]],
+    [T.l9 - .2, [34.6, 39.1, 14.6]], [T.l9 + .6, TAM], [T.don, [35.25, 39, 20]],
+  ];
+  if (t < 0) return k[0][1];
+  let i = 0; while (i < k.length - 2 && t >= k[i + 1][0]) i++;
+  const [ta, a] = k[i], [tb, b] = k[i + 1], q = ease.inOutCubic(prog(t, ta, tb));
+  return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), q))];
+}
+const MY = 900;
+let K = { s: 1, ox: 0, oy: 0 };
+function kamKur(t) {
+  const [lon, lat, gen] = kamAt(t), s = W / (gen * CS * 100), [cx, cy] = M(lon, lat);
+  K = { s, ox: W / 2 - cx * s, oy: MY - cy * s };
+}
+const E = ([x, y]) => [x * K.s + K.ox, y * K.s + K.oy];
+const haritaTr = () => ctx.setTransform(K.s, 0, 0, K.s, K.ox, K.oy);
+
+// ── kağıt dokusu (tohumlu) ──
+let DOKU_P;
+function dokuKur() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d'); let s = 7; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(110,90,60,${r() * .22})`; x.fillRect(r() * 512, r() * 512, 1 + r() * 2.4, 1 + r() * 2.4); }
+  x.strokeStyle = 'rgba(120,100,70,.12)';
+  for (let i = 0; i < 500; i++) { const a = r() * 512, b = r() * 512, d = r() * 6.28, l = 6 + r() * 18; x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(d) * l, b + Math.sin(d) * l); x.stroke(); }
+  DOKU_P = ctx.createPattern(c, 'repeat');
+}
+
+const karistir = (a, b, k) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const p = h(a), q = h(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], k))).join(',')})`; };
+
+function zemin(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = ctx.createRadialGradient(540, 900, 100, 540, 900, 1300);
+  g.addColorStop(0, '#1C3142'); g.addColorStop(1, '#0C171F'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // ince enlem-boylam ağı (haritayla birlikte kayar)
+  ctx.strokeStyle = 'rgba(160,190,210,.09)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let lon = 20; lon <= 52; lon += 2) { const x = E(M(lon, 39))[0]; if (x > -10 && x < W + 10) { ctx.moveTo(x, 0); ctx.lineTo(x, H); } }
+  for (let lat = 28; lat <= 52; lat += 2) { const y = E(M(35, lat))[1]; if (y > -10 && y < H + 10) { ctx.moveTo(0, y); ctx.lineTo(W, y); } }
+  ctx.stroke();
+}
+
+function harita(t) {
+  const s = K.s;
+  // kalınlık ve gölge
+  haritaTr();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 26; ctx.translate(0, 14 / s); ctx.fillStyle = '#8A7C63'; ctx.fill(SILUET); ctx.restore();
+  // il parçaları
+  const durum = {};
+  for (const o of OLAY) durum[o.cocuk] = { o, k: prog(t, o.t, o.t + .75) };
+  for (const ad in IL) {
+    const il = IL[ad], d = durum[ad];
+    let renk = il.renk;
+    if (GENC.has(ad)) renk = karistir(TURUNCU, IL[d.o.ana].renk, ease.inOutCubic(prog(d.k, .45, 1)));
+    ctx.fillStyle = renk; ctx.fill(il.yol);
+    ctx.strokeStyle = renk; ctx.lineWidth = 1.2 / s; ctx.stroke(il.yol); // dikiş boşluğu kalmasın
+  }
+  // sınırlar: birleşenler siliniyor
+  const n = OLAY.filter(o => t >= o.t + .5).length;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(30,40,48,.55)'; ctx.lineWidth = clamp(s * .34, 1.3, 3.6) / s; ctx.stroke(AGLAR[n]);
+  for (const o of OLAY.slice(0, n)) { const a = 1 - prog(t, o.t + .5, o.t + .85); if (a > 0) { ctx.globalAlpha = a; ctx.stroke(o.sinir); ctx.globalAlpha = 1; } }
+  ctx.strokeStyle = 'rgba(30,40,48,.8)'; ctx.stroke(KIYI);
+  // kağıt dokusu
+  ctx.save(); ctx.clip(SILUET); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = DOKU_P; ctx.fillRect(0, 0, W, H); ctx.restore();
+  // havaya kalkan parça
+  for (const o of OLAY) {
+    const k = prog(t, o.t - .25, o.t + .75);
+    const bekle = o.cocuk === 'Düzce' && t < T.l2 ? .55 + .45 * Math.abs(Math.sin(t * 3.2 + 1)) : 0;
+    const kalk = Math.max(bekle, k > 0 && k < 1 ? Math.sin(Math.PI * k) : 0);
+    if (kalk <= .001) continue;
+    const il = IL[o.cocuk], [cx, cy] = il.orta, b = 1 + .14 * kalk;
+    haritaTr();
+    ctx.translate(cx, cy - 34 * kalk / s); ctx.rotate(Math.sin(k * 9) * .05 * kalk); ctx.scale(b, b); ctx.translate(-cx, -cy);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 24 * kalk; ctx.shadowOffsetY = 30 * kalk;
+    ctx.fillStyle = karistir(TURUNCU, IL[o.ana].renk, ease.inOutCubic(prog(t, o.t + .34, o.t + .75))); ctx.fill(il.yol); ctx.restore();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 5 / s / b; ctx.stroke(il.yol);
+  }
+  // ana ilin parlayan çerçevesi
+  for (const o of OLAY) {
+    const a = win(t, o.t + .15, o.t + 1.0, .2);
+    if (a <= 0) continue;
+    haritaTr(); ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = TURUNCU; ctx.lineWidth = 8 / s; ctx.lineJoin = 'round'; ctx.stroke(IL[o.ana].yol); ctx.restore();
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+// ── etiketler ──
+/** tek tek anlatılan birleşmeler: "DÜZCE → BOLU" */
+function baglanti(t, o, t1, dy = -110, boy = 52) {
+  const a = win(t, o.t - .25, t1, .2);
+  if (a <= 0) return;
+  const p = E(IL[o.cocuk].orta), q = E(IL[o.ana].orta);
+  if (o.cocuk === 'Yalova') { // komşu değil: ip çek
+    const m = [(p[0] + q[0]) / 2 - 120, (p[1] + q[1]) / 2 - 90], pts = [];
+    const k = ease.outCubic(prog(t, o.t - .1, o.t + .4));
+    for (let i = 0; i <= 30; i++) { const f = i / 30 * k; pts.push([(1 - f) ** 2 * p[0] + 2 * (1 - f) * f * m[0] + f * f * q[0], (1 - f) ** 2 * p[1] + 2 * (1 - f) * f * m[1] + f * f * q[1]]); }
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.setLineDash([18, 12]); ctx.beginPath(); pts.forEach((v, i) => i ? ctx.lineTo(...v) : ctx.moveTo(...v)); ctx.stroke(); ctx.restore();
+  }
+  rozet(p[0], clamp(p[1] + dy, 680, 1100), `${o.cocuk} → ${o.ana}`, { size: boy, bg: '#0E1B24', color: '#fff', k: pop(t, o.t - .25), alpha: a, nokta: p });
+}
+function isimler(t) {
+  const son = t1 => Math.min(t1, T.don);
+  baglanti(t, OLAY[0], son(T.l4 + .1));
+  baglanti(t, OLAY[1], son(T.l5 + .1));
+  baglanti(t, OLAY[2], T.karabuk - .2);
+  baglanti(t, OLAY[3], T.kilis - .2);
+  baglanti(t, OLAY[4], T.l6 + .1);
+  baglanti(t, OLAY[5], T.l7 + .1, -130, 46); baglanti(t, OLAY[6], T.l7 + .1, 120, 46);
+  baglanti(t, OLAY[7], T.y90 + .1);
+  baglanti(t, OLAY[8], T.l8 + .1, -140, 46); baglanti(t, OLAY[9], T.l8 + .1, 140, 46);
+  // 1989: dört il birden, kısa adlar
+  [[10, 120, 70], [11, 0, -110], [12, -140, 90], [13, 0, -120]].forEach(([i, dx, dy]) => {
+    const o = OLAY[i], a = win(t, o.t - .2, T.l9 + .1, .2);
+    if (a <= 0) return;
+    const p = E(IL[o.cocuk].orta);
+    rozet(p[0] + dx, clamp(p[1] + dy, 690, 1090), o.cocuk, { size: 40, bg: '#0E1B24', color: '#fff', k: pop(t, o.t - .2), alpha: a, nokta: p });
+  });
+  // açılış
+  const a = 1 - prog(t, T.l2 + .1, T.l2 + .35);
+  if (a > 0 && t < T.l2 + .35) {
+    const p = E(IL['Düzce'].orta), bob = Math.sin(t * 5) * 8;
+    rozet(p[0], p[1] - 230 + bob, 'DÜZCE', { size: 84, bg: TURUNCU, color: '#fff', alpha: a, nokta: [p[0], p[1] - 30] });
+    rozet(p[0], p[1] - 132 + bob, 'il oldu: 1999', { size: 46, bg: '#fff', alpha: a });
+    const q = E(IL['Bolu'].orta); rozet(q[0] + 30, q[1] + 90, 'Bolu', { size: 44, bg: '#0E1B24', color: '#fff', alpha: a });
+  }
+}
+
+/** döner rakam: değer sürekli, rakamlar yuvarlanır */
+function sayac(v, x, y, boy, hane, renk, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.font = `700 ${boy}px ${MONO}`; ctx.fillStyle = renk; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const w = ctx.measureText('0').width, h = boy * 1.02;
+  ctx.beginPath(); ctx.rect(x, y - boy * .82, w * hane, boy * .94); ctx.clip();
+  for (let p = 0; p < hane; p++) {
+    const b = 10 ** p, alt = ((v % b) + b) % b;
+    const kay = p === 0 ? v - Math.floor(v) : Math.max(0, alt - (b - 1));
+    const d = Math.floor(v / b + 1e-9) % 10, cx = x + w * (hane - 1 - p) + w / 2;
+    ctx.fillText(String(d), cx, y - kay * h);
+    ctx.fillText(String((d + 1) % 10), cx, y - kay * h + h);
+  }
+  ctx.restore();
+  return w * hane;
+}
+const plaka = (x, y, w, h, a, renk = '#0B141C') => { ctx.save(); ctx.globalAlpha = a * .94; ctx.fillStyle = renk; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.beginPath(); ctx.roundRect(x, y, w, h, 30); ctx.fill(); ctx.restore(); };
+
+function gostergeler(t) {
+  const a = win(t, T.l2 + .1, T.l10 - .25, .25);
+  if (a <= 0) return;
+  // yıl
+  const y = yilAt(t), donuyor = Math.abs(yilAt(t + .03) - y) > .02;
+  plaka(SAFE.x0, 438, 560, 190, a);
+  sayac(y, SAFE.x0 + 160, 596, 160, 4, '#FFFFFF', a);
+  ctx.save(); ctx.globalAlpha = a * (donuyor ? 1 : .35); ctx.fillStyle = TURUNCU;
+  for (const dx of [0, 46]) { ctx.beginPath(); const x = SAFE.x0 + 46 + dx; ctx.moveTo(x, 533); ctx.lineTo(x + 46, 500); ctx.lineTo(x + 46, 566); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // il sayısı
+  const n = sayiAt(t), vurus = OLAY.reduce((m, o) => Math.max(m, win(t, o.t + .3, o.t + .75, .15)), 0);
+  plaka(SAFE.x0 + 140, 1140, 585, 180, a);
+  const w = sayac(n, SAFE.x0 + 200, 1284, 150, 2, vurus > .1 ? TURUNCU : '#FFFFFF', a);
+  text('il vardı', SAFE.x0 + 226 + w, 1270, 76, { weight: 800, alpha: a });
+}
+
+const SATIR = [['Haziran 1989’dan önce', 67], ['Haz 1989 – May 1990', 71], ['May 1990 – Eyl 1991', 73], ['Eyl 1991 – May 1992', 74], ['May 1992 – Haz 1995', 76], ['Haz 1995 – Eki 1996', 79], ['Eki 1996 – Ara 1999', 80], ['Aralık 1999’dan sonra', 81]];
+function tabloCiz(t) {
+  const t0 = T.l10 - .2, a = win(t, t0, T.don + .1, .22);
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a * .9; ctx.fillStyle = '#08121A'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  text('Doğduğunda', SAFE.x0, 330, 88, { weight: 800, alpha: a });
+  text('kaç il vardı?', SAFE.x0, 430, 88, { weight: 800, alpha: a, color: TURUNCU });
+  SATIR.forEach(([ad, n], i) => {
+    const k = ease.outCubic(prog(t, t0 + .05 + i * .07, t0 + .3 + i * .07)); if (k <= 0) return;
+    const y = 490 + i * 102, x = SAFE.x0 + (1 - k) * 60;
+    ctx.save(); ctx.globalAlpha = a * k; ctx.fillStyle = i % 2 ? '#132635' : '#1A3244'; ctx.beginPath(); ctx.roundRect(x - 14, y, 860, 92, 18); ctx.fill(); ctx.restore();
+    text(ad, x + 14, y + 62, 46, { weight: 700, alpha: a * k });
+    text(String(n), x + 818, y + 68, 68, { font: MONO, weight: 700, alpha: a * k, align: 'right', color: n === 67 || n === 81 ? TURUNCU : '#FFD25E' });
+  });
+  text('Yorumlara yaz', 505, 1378, 68, { weight: 800, alpha: a, align: 'center', color: '#fff' });
+}
+
+function baslik(t) {
+  const acik = { baslik: 'Düzce’den *büyük müsün?*', boy: 82, vurgu: TURUNCU };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }]); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.l2 - .05, baslik: 'Haritayı *geri saralım*', boy: 84, alt: 'turuncu: 1989’dan sonra il olanlar', vurgu: TURUNCU },
+    { a: T.l9 - .05, baslik: 'Sadece *67 il*', boy: 110, alt: 'Türkiye, 1988', vurgu: TURUNCU },
+    { a: T.l10 - .25, b: T.l10 - .2, baslik: '' },
+  ]);
+}
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [9], drone: { gain: .02, f: 98 },
+  init() { zaman(VO.duration); dokuKur(); },
+  times: () => T,
+  scenes: () => { const b = [['duzce', 0], ['geri-sar', T.l2], ['1999', T.l3], ['1996', T.l4], ['1995', T.l5], ['1992', T.l6], ['1991', T.l7], ['1989', T.l8], ['67', T.l9], ['tablo', T.l10], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) {
+    const tt = t > T.don ? t - VO.duration : t;
+    kamKur(tt); zemin(tt); harita(tt);
+    HYS.vignette(.35);
+    isimler(tt); gostergeler(tt);
+  },
+  header(t) {
+    baslik(t);
+    tabloCiz(t);
+  },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    f(.02, 'kumas', .5, 1.1);
+    s.push({ t: T.buyuk, type: 'ping', f: 880, gain: .13 }, { t: T.l2, type: 'whoosh', dur: .9, gain: .2 });
+    // geri sarış tıkırtısı: yıl değiştikçe
+    let once = 2026;
+    for (let t = T.l2; t < T.l9 + .4; t += 1 / 60) { const y = Math.round(yilAt(t)); if (y !== once) { once = y; s.push({ t, type: 'tick', gain: .07, f: 700 + (y - 1988) * 14 }); } }
+    OLAY.forEach((o, i) => { f(o.t + .5, 'kitap-kapa', .28, 1.15 + i * .02); s.push({ t: o.t + .45, type: 'pop', f: 620 - i * 24, gain: .12 }); });
+    s.push({ t: T.l9, type: 'sub', gain: .55, f: 150, f1: 45, dur: .55 }, { t: T.l9 + .05, type: 'ping2', gain: .15 }, { t: T.l10 - .15, type: 'chime', gain: .13 });
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>
