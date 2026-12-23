@@ -17,11 +17,13 @@ Ortak fikir havuzu. Yeni fikir ve karar buraya tek satır olarak eklenir. Uzun p
 `10` Anamur · `11` Kuzey · `12` Batı · `13` Vergi · `14` Konya (Voronoi) · `16` Plaka nüfus · `18` Uzun gece · `19` İl merkezi ·
 `20` Yokuş yarışı · `21` Masa · `22` En sıradan il · `23` Yılbaşı (kuyrukta, 30 Aralık) · `24` Katlanan harita
 
+Hazır, Ali'nin onayını bekliyor (`onay: false`): `25` Yağmur damlası hangi denize · `26` Delik kazsak nereden çıkarız ·
+`27` Nüfusa göre harita · `28` Hangi dağdan ilin görünür · `29` Sen doğduğunda kaç il vardı
+
 ## Sıradaki adaylar
 
 | Fikir | Kanca | Not |
 | --- | --- | --- |
-| İlin senden genç mi | "1999'dan önce doğduysan Düzce'den büyüksün." | Kuruluş yılları Resmî Gazete'den doğrulanacak. Ocak başı |
 | Google Haritalar ilini şişiriyor | "Kastamonu Adana'dan büyük görünür. Değil." | Kodda hesaplanır |
 | Türkiye'nin gerçek boyutu, Avrupa'ya karşı | "Almanya'nın 2 katından büyük. Haritada neden değil?" | Yorumda söz verildi; rakip çok |
 | İlini yaz serisi | "En çok yorum Sivas'tan geldi. Haritan yalan söylüyor." | Tek ilin tüm gerçekleri |
