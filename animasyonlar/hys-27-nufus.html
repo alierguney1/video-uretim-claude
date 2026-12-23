@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bu harita sana yalan söylüyor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&family=Anton&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b141b; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-27-nufus/voice.wav" preload="auto"></audio>
+<script src="../veri/hys-27/nufus.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 27 — "Bu harita sana yalan söylüyor"
+// Veri: tools/hys-27-nufus.py (Gastner–Newman kartogramı; TÜİK ADNKS il nüfusları) → veri/hys-27/nufus.js.
+// Kâğıt parçaları 2B: her il kesilmiş karton, her nokta 10 bin kişi.
+
+/*VO:BEGIN*/ const VO = {"duration":30.38,"lines":[{"id":"l1","start":0.15,"end":1.759,"text":"Bu harita sana yalan söylüyor."},{"id":"l2","start":2.139,"end":5.18,"text":"Her nokta 10 bin kişi. Bak nasıl sıkışmışlar."},{"id":"l3","start":5.66,"end":8.987,"text":"Şimdi her ile toprağı kadar değil, insanı kadar yer verelim."},{"id":"l4","start":11.367,"end":13.357,"text":"İstanbul 26 kat şişiyor."},{"id":"l5","start":14.337,"end":17.881,"text":"Kocaeli 6 kat. İzmir 3,4 kat."},{"id":"l6","start":18.661,"end":21.896,"text":"Konya yarıya iniyor. Tunceli ise onda birine."},{"id":"l7","start":22.676,"end":24.575,"text":"81 ilin 56'sı küçülüyor."},{"id":"l8","start":25.055,"end":29.177,"text":"Senin ilin büyüdü mü, küçüldü mü? Durdur, bul ve yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, zengin, basliklar, rozet, isik, hale, tablo } = SAHNE;
+const N = NUFUS, IL = Object.fromEntries(N.iller.map((i, k) => [i.ad, { ...i, k }]));
+const ORANGE = C.accent, KAGIT = '#E8E2D4', KOYU = '#0F1C26';
+const sayi = v => v.toLocaleString('tr-TR');
+const katYaz = k => '×' + k.toLocaleString('tr-TR', { maximumFractionDigits: k >= 10 ? 0 : k >= 1 ? 1 : 2 });
+const AZALAN = N.iller.filter(i => i.kat < 1).length;
+
+// ── geometri: ara kare ──
+const OFS = []; N.yayBoy.reduce((o, n) => { OFS.push(o); return o + n; }, 0);
+function ara(diziler, f) {
+  const i = Math.min(diziler.length - 2, Math.floor(f)), k = clamp(f - i), a = diziler[i], b = diziler[i + 1];
+  if (k <= 0) return a;
+  const out = new Float32Array(a.length); for (let j = 0; j < a.length; j++) out[j] = a[j] + (b[j] - a[j]) * k;
+  return out;
+}
+const noktaKonum = m => {                       // m: 0..39 morf karesi
+  const K = N.noktaKare; let i = 0; while (i < K.length - 2 && K[i + 1] <= m) i++;
+  return ara([N.nok[i], N.nok[i + 1]], (m - K[i]) / (K[i + 1] - K[i]));
+};
+let V = { s: 62, cx: 0, cy: 0, ox: 540, oy: 990 };
+const EK = (x, y) => [V.ox + (x / 1000 - V.cx) * V.s, V.oy - (y / 1000 - V.cy) * V.s];
+/** ilin yolunu çizime ekler */
+function ilYolu(path, il, yay, dx = 0, dy = 0) {
+  for (const poly of il.poli) for (const ring of poly) {
+    let ilk = true;
+    for (const a of ring) {
+      const i = a >= 0 ? a : ~a, n = N.yayBoy[i], o = OFS[i];
+      for (let q = 0; q < n; q++) {
+        const j = a >= 0 ? o + q : o + n - 1 - q;
+        const x = V.ox + (yay[2 * j] / 1000 - V.cx) * V.s + dx, y = V.oy - (yay[2 * j + 1] / 1000 - V.cy) * V.s + dy;
+        if (ilk) { path.moveTo(x, y); ilk = false; } else path.lineTo(x, y);
+      }
+    }
+    path.closePath();
+  }
+}
+
+// ── renk ──
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const karisim = (a, b, k) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',')})`; };
+const hedefRenk = kat => kat >= 1
+  ? (kat >= 2.5 ? '#FF6B2C' : kat >= 1.4 ? '#FF9457' : '#FFC79E')
+  : (kat >= .7 ? '#C4CFD3' : kat >= .4 ? '#93A9B6' : kat >= .2 ? '#6E8799' : '#4F697D');
+const RENK = N.iller.map(i => hedefRenk(i.kat));
+
+// ── kâğıt dokusu ──
+const TANE = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  let s = 5; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647);
+  for (let i = 0; i < 26000; i++) { x.fillStyle = r() > .5 ? `rgba(255,255,255,${r() * .09})` : `rgba(0,0,0,${r() * .09})`; x.fillRect(r() * 512, r() * 512, 1 + r() * 2, 1 + r() * 2); }
+  return c;
+})();
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+function zaman(DUR) {
+  T = { yalan: wt(VO, 0, 'yalan', .05), l2: L[1].start, sik: wt(VO, 1, 'Bak', -.1), l3: L[2].start,
+    m0: wt(VO, 2, 'insanı', -.5), l4: L[3].start, ist: wt(VO, 3, '26', -.15), l5: L[4].start, izm: wt(VO, 4, 'İzmir', -.15),
+    l6: L[5].start, tun: wt(VO, 5, 'Tunceli', .15), l7: L[6].start, tab: L[7].start - .2, don: DUR - .55 };
+  T.m1 = T.l4 - .15;
+}
+const morf = t => (t > T.don - .4 ? 0 : 39 * ease.inOutSine(prog(t, T.m0, T.m1)));
+
+// ── kamera ──
+/** ilin ara karedeki kutusu [cx, cy, en, boy] (harita birimi) */
+function ilKutu(ad, yay) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const poly of IL[ad].poli) for (const ring of poly) for (const a of ring) {
+    const i = a >= 0 ? a : ~a;
+    for (let q = 0; q < N.yayBoy[i]; q++) { const j = OFS[i] + q; x0 = Math.min(x0, yay[2 * j]); x1 = Math.max(x1, yay[2 * j]); y0 = Math.min(y0, yay[2 * j + 1]); y1 = Math.max(y1, yay[2 * j + 1]); }
+  }
+  return [(x0 + x1) / 2000, (y0 + y1) / 2000, (x1 - x0) / 1000, (y1 - y0) / 1000];
+}
+const TAM = [-.3, .0, 64, 990];
+let ODAKLAR;
+function odaklar() {
+  const son = N.yay[N.yay.length - 1];
+  const o = (ad, yay, enBoy = 700, boyBoy = 500) => {
+    const [cx, cy, w, h] = ilKutu(ad, yay), k0 = ilKutu(ad, N.yay[0]);
+    return [cx, cy, Math.min(enBoy / Math.max(w, k0[2]), boyBoy / Math.max(h, k0[3]), 420), 920];
+  };
+  ODAKLAR = { sik: o('İstanbul', N.yay[0], 820, 520), ist: o('İstanbul', son, 800, 520), koc: o('Kocaeli', son), izm: o('İzmir', son), kon: o('Konya', son), tun: o('Tunceli', son, 620, 420) };
+}
+const yakin = (a, k) => [a[0], a[1], a[2] * k, a[3]];
+function kamAt(t) {
+  const O = ODAKLAR, orta = [-.45, .3, 63, 990], elli = [-.45, .3, 64, 940];
+  const anahtar = [
+    [0, TAM], [T.yalan + .2, yakin(TAM, 1.03)], [T.l2, yakin(TAM, 1.01)], [T.sik + .9, O.sik], [T.l3 - .05, yakin(O.sik, 1.08)],
+    [T.l3 + 1.0, orta], [T.m1, orta], [T.ist + .35, O.ist], [T.l5 - .1, yakin(O.ist, 1.04)],
+    [T.l5 + .5, O.koc], [T.izm, yakin(O.koc, 1.04)], [T.izm + .6, O.izm], [T.l6 - .15, yakin(O.izm, 1.04)],
+    [T.l6 + .55, O.kon], [T.tun, yakin(O.kon, 1.04)], [T.tun + .65, O.tun], [T.l7 - .1, yakin(O.tun, 1.05)],
+    [T.l7 + .7, elli], [T.tab + .5, yakin(elli, 1.02)],
+  ];
+  if (t > T.don - .4) return TAM;
+  let i = 0; while (i < anahtar.length - 2 && t >= anahtar[i + 1][0]) i++;
+  const [ta, a] = anahtar[i], [tb, b] = anahtar[i + 1], k = ease.inOutCubic(prog(t, ta, tb));
+  return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), k)), lerp(a[3], b[3], k)];
+}
+
+// ── çizim ──
+const ODAK = [['İstanbul', 'ist', 'l5'], ['Kocaeli', 'l5', 'izm'], ['İzmir', 'izm', 'l6'], ['Konya', 'l6', 'tun'], ['Tunceli', 'tun', 'l7']];
+const odakta = t => ODAK.find(([, a, b]) => t >= T[a] - .1 && t < T[b] - .05);
+function harita(t, tt) {
+  const m = morf(tt), yay = ara(N.yay, m), et = ara(N.et, m);
+  const [cx, cy, s, oy] = kamAt(tt);
+  const [sx, sy] = sars(t, T.yalan, 18, .5);
+  V = { s, cx, cy, ox: 530 + sx, oy: oy + sy };
+  const renkK = tt > T.don - .4 ? 0 : ease.inOutSine(prog(tt, T.m0 + .2, T.m1 - .4));
+  const od = odakta(tt), od_ = od ? IL[od[0]].k : -1;
+  // gölge (karton kalınlığı)
+  const derin = clamp(s * .16, 9, 26);
+  const g = new Path2D(); N.iller.forEach(il => ilYolu(g, il, yay, 0, derin));
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 18; ctx.fillStyle = '#6E6658'; ctx.fill(g); ctx.restore();
+  // yüzler
+  const ayir = tt >= T.l7 - .1 && tt < T.tab + .6;
+  N.iller.forEach((il, k) => {
+    const p = new Path2D(); ilYolu(p, il, yay);
+    let renk = renkK > 0 ? karisim(KAGIT, RENK[k], renkK) : KAGIT;
+    if (od && k !== od_) renk = karisim(rgbHex(renk), '#2B3945', .42 * win(tt, T[od[1]] - .1, T[od[2]] + .1, .3));
+    if (ayir) renk = karisim(rgbHex(renk), il.kat < 1 ? '#5D7B93' : '#FF6B2C', prog(tt, T.l7 - .1, T.l7 + .3));
+    ctx.fillStyle = renk; ctx.fill(p);
+    ctx.lineWidth = clamp(s * .012, 1.1, 3.5); ctx.strokeStyle = 'rgba(15,28,38,.78)'; ctx.stroke(p);
+  });
+  // tane
+  const hepsi = new Path2D(); N.iller.forEach(il => ilYolu(hepsi, il, yay));
+  ctx.save(); ctx.clip(hepsi); ctx.globalAlpha = .9; const d = ctx.createPattern(TANE, 'repeat'); ctx.fillStyle = d; ctx.fillRect(0, 0, W, H); ctx.restore();
+  noktalar(t, tt, m, yay, s);
+  // odak ilin gerçek (ilk) boyu: büyüyende üstüne konan krem parça, küçülende kesikli çerçeve
+  if (od) {
+    const il = IL[od[0]], a = win(tt, T[od[1]] + .15, T[od[2]] + .05, .25);
+    const simdi = new Path2D(); ilYolu(simdi, il, yay);
+    ctx.save(); ctx.lineWidth = 7; ctx.strokeStyle = '#FFFFFF'; ctx.globalAlpha = a; ctx.stroke(simdi); ctx.restore();
+    const [ux, uy] = ilKutu(od[0], yay), [ex, ey] = ilKutu(od[0], N.yay[0]);
+    const eski = new Path2D(); ilYolu(eski, il, N.yay[0], (ux - ex) * s, -(uy - ey) * s);
+    ctx.save(); ctx.globalAlpha = a;
+    if (il.kat > 1) {
+      ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 12; ctx.fillStyle = KAGIT; ctx.fill(eski); ctx.shadowColor = 'transparent';
+      ctx.lineWidth = 4; ctx.strokeStyle = '#0B141B'; ctx.stroke(eski);
+    } else {
+      ctx.setLineDash([22, 14]); ctx.lineWidth = 14; ctx.strokeStyle = '#0B141B'; ctx.stroke(eski); ctx.lineWidth = 7; ctx.strokeStyle = '#FFFFFF'; ctx.stroke(eski);
+    }
+    ctx.restore();
+  }
+  return { yay, et, s };
+}
+const rgbHex = c => c[0] === '#' ? c : '#' + c.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
+
+const YAGIS = (() => { let s = 17; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); return Array.from({ length: 8608 }, () => [r(), r()]); })();
+function noktalar(t, tt, m, yay, s) {
+  const p = noktaKonum(m), r = clamp(s * .0165, 1.8, 5.2);
+  const yagiyor = tt < 1.9;
+  const havada = [];
+  const istK = IL['İstanbul'].k, ik = win(tt, T.sik + .2, T.l3 + .4, .35), turuncu = [];
+  const soluk = 1 - .45 * prog(tt, T.l7 - .1, T.l7 + .3);
+  ctx.save(); ctx.fillStyle = '#142430'; ctx.globalAlpha = .9 * soluk;
+  ctx.beginPath();
+  for (let i = 0; i < 8608; i++) {
+    let x = V.ox + (p[2 * i] / 1000 - V.cx) * V.s, y = V.oy - (p[2 * i + 1] / 1000 - V.cy) * V.s;
+    if (yagiyor) {
+      const t0 = -.7 + YAGIS[i][0] * 1.9, k = (tt - t0) / .7;
+      if (k <= 0) continue;
+      if (k < 1) { y -= (1 - k * k) * (330 + YAGIS[i][1] * 560); if (i % 3 === 0) havada.push(x, y, k); continue; }
+    }
+    if (x < -5 || x > W + 5 || y < -5 || y > H + 5) continue;
+    if (ik > 0 && N.nokta_il[i] === istK) turuncu.push(x, y);
+    ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
+  }
+  ctx.fill(); ctx.restore();
+  if (turuncu.length) {
+    ctx.save(); ctx.globalAlpha = ik; ctx.fillStyle = ORANGE; ctx.beginPath();
+    for (let i = 0; i < turuncu.length; i += 2) { ctx.moveTo(turuncu[i] + r * .85, turuncu[i + 1]); ctx.arc(turuncu[i], turuncu[i + 1], r * .85, 0, 6.2832); }
+    ctx.fill(); ctx.restore();
+  }
+  if (havada.length) {                             // düşmekte olan noktalar: iri, turuncu
+    ctx.save(); ctx.fillStyle = ORANGE;
+    ctx.beginPath();
+    for (let i = 0; i < havada.length; i += 3) { const q = 3.2 + 2.4 * (1 - havada[i + 2]); ctx.moveTo(havada[i] + q, havada[i + 1]); ctx.arc(havada[i], havada[i + 1], q, 0, 6.2832); }
+    ctx.fill(); ctx.restore();
+  }
+}
+
+/** küçük "toprağa göre" haritası (ilk hâl) */
+function kucuk(a, y) {
+  if (a <= .001) return;
+  const v = V; V = { s: 30, cx: 0, cy: 0, ox: 530, oy: y };
+  const p = new Path2D(); N.iller.forEach(il => ilYolu(p, il, N.yay[0]));
+  ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8; ctx.fillStyle = KAGIT; ctx.fill(p); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(15,28,38,.55)'; ctx.stroke(p); ctx.restore();
+  V = v;
+  rozet(SAFE.x0 + 95, y - 118, 'toprağa göre', { size: 34, bg: '#E8E2D4', alpha: a });
+}
+
+function damga(t) {                               // "YALAN" kaşesi
+  const k = prog(t, T.yalan - .12, T.yalan + .04);
+  if (k <= 0 || t > T.l2 + .6) return;
+  const a = 1 - prog(t, T.l2 + .15, T.l2 + .55), s = lerp(2.3, 1, ease.inCubic(k));
+  ctx.save(); ctx.globalAlpha = k * a * .96; ctx.translate(540, 1010); ctx.rotate(-.16); ctx.scale(s, s);
+  ctx.strokeStyle = '#E8332A'; ctx.lineWidth = 16; ctx.beginPath(); ctx.roundRect(-330, -120, 660, 240, 22); ctx.stroke();
+  ctx.font = '190px Anton, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 14; ctx.strokeStyle = '#F4F1EA'; ctx.strokeText('YALAN', 0, 12); ctx.fillStyle = '#E8332A'; ctx.fillText('YALAN', 0, 12);
+  ctx.restore();
+}
+
+function kutu(x, y, w, h, a, bg = 'rgba(11,20,27,.93)') { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x, y, w, h, 24); ctx.fill(); ctx.restore(); }
+function etiketler(t, tt, G) {
+  // karşılaştırma: üstte bilinen harita, altta nüfusa göre
+  kucuk(win(tt, T.m0 + .9, T.l4 + .25, .3), 655);
+  const c = win(tt, T.l7 + .45, T.tab + .3, .3);
+  kucuk(c, 620);
+  rozet(SAFE.x0 + 95, 1135, 'insana göre', { size: 34, bg: ORANGE, color: '#fff', alpha: c });
+  // sıkışma: İstanbul
+  const ik = win(tt, T.sik + .6, T.l3 + .15, .25);
+  if (ik > 0) rozet(540, 640, `İstanbul: ${sayi(Math.round(IL['İstanbul'].nufus / 10000))} nokta`, { size: 54, bg: ORANGE, color: '#fff', alpha: ik, k: pop(tt, T.sik + .6) });
+  // nokta anahtarı
+  const a = win(tt, T.l2 + .1, T.ist - .2, .25);
+  if (a > 0) {
+    kutu(SAFE.x0 + 120, 1228, 625, 118, a);
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#F4F1EA'; ctx.beginPath(); ctx.arc(SAFE.x0 + 172, 1287, 17, 0, 7); ctx.fill(); ctx.restore();
+    text('= 10.000 kişi', SAFE.x0 + 210, 1307, 58, { alpha: a });
+  }
+  // odak ilin katsayısı ve adı
+  const od = odakta(tt);
+  if (od) {
+    const [ad, a0, a1] = od, il = IL[ad], buyur = il.kat >= 1, renk = buyur ? ORANGE : '#9DBBD1';
+    const k = prog(tt, T[a0], T[a0] + .7), al = win(tt, T[a0] - .05, T[a1] - .02, .2);
+    const v = Math.exp(Math.log(il.kat) * ease.outCubic(k));
+    kutu(SAFE.x0 + 60, 1190, 745, 172, al);
+    text(ad, SAFE.x0 + 100, 1297, ad.length > 7 ? 74 : 86, { alpha: al, maxW: 390 });
+    textTab(katYaz(k >= 1 ? il.kat : v), SAFE.x0 + 770, 1314, 112, { weight: 700, alpha: al, align: 'right', color: renk });
+    rozet(540, 1140, buyur ? `${sayi(il.nufus)} kişi` : 'kesikli çizgi: gerçek boyu', { size: 38, bg: '#F4F1EA', alpha: al * prog(tt, T[a0] + .25, T[a0] + .5) });
+  }
+  // 56 küçülüyor
+  const b = win(tt, T.l7 - .05, T.tab + .1, .25);
+  if (b > 0) {
+    const n = Math.round(AZALAN * ease.outCubic(prog(tt, T.l7, T.l7 + 1.1)));
+    kutu(SAFE.x0, 1180, 420, 168, b, 'rgba(93,123,147,.97)'); kutu(SAFE.x0 + 445, 1180, 420, 168, b, 'rgba(232,97,35,.97)');
+    textTab(String(n), SAFE.x0 + 210, 1293, 104, { weight: 700, alpha: b, align: 'center' });
+    textTab(String(Math.round((81 - AZALAN) * ease.outCubic(prog(tt, T.l7, T.l7 + 1.1)))), SAFE.x0 + 655, 1293, 104, { weight: 700, alpha: b, align: 'center' });
+    text('küçülen', SAFE.x0 + 210, 1334, 34, { alpha: b, align: 'center', weight: 700 });
+    text('büyüyen', SAFE.x0 + 655, 1334, 34, { alpha: b, align: 'center', weight: 700 });
+  }
+}
+
+function baslik(t) {
+  const acik = { baslik: 'Bu harita *yalan* söylüyor', alt: 'Türkiye’yi böyle biliyorsun', boy: 90, vurgu: '#FF5348' };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }]); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.l2 - .05, baslik: 'Her nokta *10 bin* kişi', alt: 'ne kadar sıkışmışlar bak' },
+    { a: T.l3 - .05, baslik: 'Toprağa göre değil', alt: 'haritayı yeniden çizelim' },
+    { a: T.m0, baslik: '*İnsana göre* harita', alt: 'her ilin alanı = nüfusu' },
+    { a: T.ist - .1, baslik: 'Şişenler', alt: 'krem parça: ilin gerçek büyüklüğü' },
+    { a: T.l6 - .05, baslik: 'Eriyenler', alt: 'kesikli çizgi: ilin gerçek büyüklüğü', vurgu: '#9DBBD1' },
+    { a: T.l7 - .05, b: T.tab + .2, baslik: `81 ilin *${AZALAN}’sı* küçülüyor`, alt: 'nüfus payı, toprak payından az', vurgu: '#9DBBD1' },
+  ]);
+}
+
+const satirlar = N.iller.map(i => ({ ad: i.ad, kat: i.kat }))
+  .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))
+  .map(i => ({ ad: i.ad, deger: katYaz(i.kat), renk: i.kat >= 1 ? '#FF8A4F' : '#9DBBD1' }));
+
+function kare(t) {
+  const DUR = VO.duration;
+  const tt = t > T.don - .4 ? t - DUR : t;
+  // zemin
+  const z = ctx.createRadialGradient(540, 990, 100, 540, 990, 1200); z.addColorStop(0, '#1B3040'); z.addColorStop(1, '#0A131B');
+  ctx.fillStyle = z; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = .5; ctx.fillStyle = ctx.createPattern(TANE, 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+  const G = harita(t, tt < 0 ? tt : t);
+  damga(t);
+  etiketler(t, tt < 0 ? tt : t, G);
+  HYS.vignette(.35);
+}
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [7], drone: { gain: .02, f: 98 },
+  init() { zaman(VO.duration); odaklar(); return document.fonts.load('190px Anton', 'YALAN'); },
+  times: () => T,
+  scenes: () => { const b = [['yalan', 0], ['nokta', T.l2], ['morf', T.l3], ['istanbul', T.l4], ['kocaeli-izmir', T.l5], ['konya-tunceli', T.l6], ['elli-alti', T.l7], ['tablo', T.tab], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare(t); },
+  header(t) {
+    baslik(t);
+    tablo(t, T.tab, { baslik: 'Senin ilin *büyüdü mü?*', not: 'haritadaki alan, gerçek alanın kaç katı (nüfusa göre)', satirlar, cagri: 'Durdur, bul, *yorumlara yaz*', bitis: T.don + .1, punto: 29 });
+  },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    for (let j = 0; j < 16; j++) f(.04 + j * .1, 'damla', .16, 1.3 + (j % 4) * .12);
+    f(T.yalan, 'kitap-kapa', .9, .9); s.push({ t: T.yalan, type: 'sub', gain: .65, f: 160, f1: 45, dur: .4 });
+    s.push({ t: T.l2, type: 'whoosh', dur: .6, gain: .1 }, { t: T.sik, type: 'whoosh', dur: .9, gain: .13 }, { t: T.l3, type: 'whoosh', dur: .9, gain: .12 });
+    s.push({ t: T.m0, type: 'rise', dur: T.m1 - T.m0, gain: .14 }, { t: T.m1, type: 'ping2', gain: .17 });
+    f(T.m0, 'kumas', .6); f(T.m0 + 1.2, 'kumas', .5, 1.15); f(T.m0 + 2.3, 'kumas', .45, .9);
+    [T.ist, T.l5 + .35, T.izm + .35].forEach((t, i) => s.push({ t, type: 'pulse', f: 150 + i * 30, gain: .3, dur: .4 }, { t: t + .05, type: 'pop', f: 260 + i * 60, gain: .2 }));
+    [T.l6 + .4, T.tun + .45].forEach((t, i) => s.push({ t, type: 'sub', gain: .5, f: 220 - i * 40, f1: 60, dur: .5 }));
+    for (let j = 0; j < 14; j++) s.push({ t: T.l7 + j * .078, type: 'tick', f: 1400 + j * 40, gain: .09 });
+    s.push({ t: T.l7 + 1.15, type: 'ping', f: 880, gain: .15 }, { t: T.tab + .05, type: 'chime', gain: .13 });
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>

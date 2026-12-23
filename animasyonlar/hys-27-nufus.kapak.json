@@ -1,0 +1,8 @@
+{
+  "kaynak": "hys-27-nufus.html",
+  "varyantlar": [
+    { "ad": "yalan", "tur": "iddia", "t": 11.3, "zoom": { "x": 540, "y": 990, "olcek": 1.22, "dy": 40 }, "baslik": ["BU HARİTA", "*GERÇEK*"], "baslikY": 290, "boyut": 180, "alt": "Alışık olduğun *yalan*", "altY": 1500 },
+    { "ad": "ist", "tur": "sayı şoku", "t": 13.6, "zoom": { "x": 540, "y": 920, "olcek": 1.0, "dy": 90 }, "baslik": ["İSTANBUL", "*26 KAT*"], "baslikY": 290, "boyut": 200, "alt": "Nüfusa göre *harita*", "altY": 1500 },
+    { "ad": "senin", "tur": "kendi ilin", "t": 24.3, "zoom": { "x": 540, "y": 950, "olcek": 1.1, "dy": 120 }, "baslik": ["İLİN BÜYÜDÜ", "*MÜ?*"], "baslikY": 290, "boyut": 180, "alt": "81 il, *nüfusa* göre", "altY": 1520 }
+  ]
+}
