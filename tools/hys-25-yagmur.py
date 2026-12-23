@@ -176,4 +176,60 @@ for h in ciz:
 print('ağ kolu', len(ag))
 gol = [sadelestir(list(shape(f['geometry']).geoms[0].exterior.coords) if f['geometry']['type'] == 'MultiPolygon' else f['geometry']['coordinates'][0], .01)
        for f in GOLLER['features'] if (lambda b: 24 < b[0] < 55 and 30 < b[1] < 47 and (b[2] - b[0]) > .15)(shape(f['geometry']).bounds)]
-ortak.yaz('hys-25', 'yagmur', 'YAGMUR', dict(iller=sonuc, turkiye=tum, ag=ag, gol=gol))
+
+# ── her hücrenin vardığı deniz (görsel katman) ──
+import shapely
+G = .01
+xs = np.arange(25.6, 44.85, G); ys = np.arange(42.15, 35.75, -G)
+XX, YY = np.meshgrid(xs, ys)
+from PIL import Image, ImageDraw
+def raster(geom):
+    im = Image.new('L', (len(xs), len(ys)), 0); d = ImageDraw.Draw(im)
+    for poly in (geom.geoms if geom.geom_type == 'MultiPolygon' else [geom]):
+        d.polygon([((x - 25.6) / G, (42.15 - y) / G) for x, y in poly.exterior.coords], fill=1)
+    return np.asarray(im).astype(bool)
+tr = np.zeros(XX.shape, bool)
+for p, g in L: tr |= raster(g)
+pts = shapely.points(XX[tr], YY[tr])
+pi, gi = agac.query(pts, predicate='intersects')
+SIRA = ['Karadeniz', 'Basra', 'Hazar', 'Akdeniz', 'Ege', 'Marmara', 'Kapali']
+kod = np.full(len(pts), 255, np.uint8)
+onbellek = {}
+for a, b in zip(pi, gi):
+    hb = ids[b]
+    if hb not in onbellek:
+        k = sinif(son(hb)); onbellek[hb] = SIRA.index(k) if k in SIRA else 0
+    kod[a] = onbellek[hb]
+S = np.full(XX.shape, 255, np.uint8); S[tr] = kod
+np.save(os.path.join(ortak.HAM, 'yagmur-sinif.npy'), S)
+
+# ── Erzurum: birbirine en yakın üç hücre, üç ayrı denize ──
+ez = next(g for p, g in L if p['ad'] == 'Erzurum'); m = raster(ez)
+P = {k: np.stack([XX[m & (S == i)] * math.cos(math.radians(40)), YY[m & (S == i)]], 1) for i, k in enumerate(SIRA[:3])}
+from scipy.spatial import cKDTree
+T = {k: cKDTree(v) for k, v in P.items()}
+aday = P['Karadeniz']
+d1, i1 = T['Basra'].query(aday); d2, i2 = T['Hazar'].query(aday)
+k = int(np.argmin(np.maximum(d1, d2)))
+uc = {'Karadeniz': aday[k], 'Basra': P['Basra'][i1[k]], 'Hazar': P['Hazar'][i2[k]]}
+merkez = np.mean(list(uc.values()), axis=0)
+uclu = []
+def iz(pt):
+    h, hb = yakin(pt); pts_ = kol_geom(h); cx, cy = pt; c = math.cos(math.radians(cy))
+    k0 = min(range(len(pts_)), key=lambda i: ((pts_[i][0] - cx) * c) ** 2 + (pts_[i][1] - cy) ** 2)
+    yol = [tuple(pt)] + pts_[k0:]; n = h
+    while R[n][0] != 0:
+        n = R[n][0]; yol += kol_geom(n)[1:]
+    return yol, sinif(son(R[n][3])), R[h][1]
+for k, q in uc.items():
+    # üç noktayı damla görseli için birkaç km dışa kaydır ki akacağı kol doğru havzada bulunsun
+    v = q - merkez; yon = v / (np.linalg.norm(v) + 1e-9)
+    for it in [0, .03, .06, .1, .15, .22]:
+        r = q + yon * it; pt = (float(r[0] / math.cos(math.radians(40))), float(r[1]))
+        yol, hedef, km = iz(pt)
+        if hedef == k: break
+    assert hedef == k, (k, hedef)
+    uclu.append(dict(hedef=k, nokta=[round(pt[0], 3), round(pt[1], 3)], km=round(km), yol=sadelestir(yol)))
+    print('Erzurum', k, pt, round(km), 'km')
+print('üç nokta arası en fazla', round(max(np.linalg.norm(uc[a] - uc[b]) for a in uc for b in uc) * 111), 'km')
+ortak.yaz('hys-25', 'yagmur', 'YAGMUR', dict(iller=sonuc, turkiye=tum, ag=ag, gol=gol, uclu=uclu))
