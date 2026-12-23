@@ -33,5 +33,11 @@
     "yorum": true,
     "aiEtiketi": true,
     "muzikOnay": true
+  },
+  "yayinlandi": {
+    "instagram": {
+      "url": "https://www.instagram.com/reel/DhGWhgmoQK9/",
+      "tarih": "2026-12-18"
+    }
   }
 }
