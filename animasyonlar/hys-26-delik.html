@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dümdüz kazsan nereden çıkarsın?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #050c14; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-26-delik/voice.wav" preload="auto"></audio>
+<script src="../veri/hys-26/delik.js"></script>
+<script src="../veri/hys-26/doku.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 26 — "Dümdüz kazsan nereden çıkarsın?"
+// Veri: tools/hys-26-delik.py (karşı noktalar, en yakın kara, PREM ile sürtünmesiz düşüş) → veri/hys-26/delik.js;
+// küre dokuları tools/hys-26-doku.py. Sahne: Three.js küre + 2B kesit.
+
+/*VO:BEGIN*/ const VO = {"duration":35.71,"lines":[{"id":"l1","start":0.15,"end":3.473,"text":"Çocukken kazarsan Çin'e çıkacağını sanıyordun. Çıkmazsın."},{"id":"l2","start":3.653,"end":8.164,"text":"Ankara'dan dümdüz kaz. Dünya'nın öbür ucunda okyanusun ortasından çıkarsın."},{"id":"l3","start":8.594,"end":12.041,"text":"Hangi ilden kazarsan kaz, 81'inin de karşısı su."},{"id":"l4","start":12.221,"end":16.063,"text":"Ve hepsine en yakın kara aynı küçücük ada: Rapa."},{"id":"l5","start":16.693,"end":20.903,"text":"Bu tünele atlarsan, sürtünme olmasa, 38 dakikada karşıdasın."},{"id":"l6","start":21.083,"end":24.054,"text":"Merkezden saatte 35 bin kilometreyle geçersin."},{"id":"l7","start":24.434,"end":27.805,"text":"Çin'e çıkmak mı istiyorsun? Arjantin'den kazman lazım."},{"id":"l8","start":28.335,"end":34.511,"text":"Senin ilinden kazsak, karaya kaç kilometre kalır? Durdur ve bul. Sen olsan atlar mıydın? Yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, zengin, basliklar, rozet, isik, hale, tablo } = SAHNE;
+const ORANGE = C.accent, RAD = Math.PI / 180, km = v => v.toLocaleString('tr-TR');
+const IL = Object.fromEntries(DELIK.iller.map(i => [i.ad, i]));
+const ANK = IL.Ankara.m, ANKA = IL.Ankara.anti;
+const PEKIN = [116.39, 39.91], PEKA = DELIK.pekin_karsi;
+const RAPA = [-144.33, -27.62];
+const antip = ([lo, la]) => [lo > 0 ? lo - 180 : lo + 180, -la];
+
+// ── küre ──
+const vec = (lon, lat, r = 1) => new THREE.Vector3(r * Math.cos(lat * RAD) * Math.sin(lon * RAD), r * Math.sin(lat * RAD), r * Math.cos(lat * RAD) * Math.cos(lon * RAD));
+let R, sahne, kamera, ON, ARKA, PAS;
+function kureGeo(lo0, la0, lo1, la1, nx, ny, r = 1) {
+  const g = new THREE.BufferGeometry(), pos = [], uv = [], ix = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const lon = lo0 + (lo1 - lo0) * i / nx, lat = la1 - (la1 - la0) * j / ny, v = vec(lon, lat, r);
+    pos.push(v.x, v.y, v.z); uv.push(i / nx, 1 - j / ny);
+  }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+    ix.push(a, c, b, b, c, d);
+  }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+  return g;
+}
+const yukle = src => new Promise((ok, hata) => { const i = new Image(); i.onload = () => ok(i); i.onerror = hata; i.src = src; });
+const doku = img => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
+
+async function sahneKur() {
+  const [dunya, pas] = await Promise.all([DOKU.dunya, DOKU.pasifik.doku].map(yukle));
+  R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(W, H, false); R.setClearColor(0x000000, 0);
+  sahne = new THREE.Scene(); kamera = new THREE.PerspectiveCamera(30, W / H, .05, 100);
+  const g = kureGeo(-180, -90, 180, 90, 360, 180), tx = doku(dunya);
+  ARKA = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, transparent: true, depthWrite: false }));
+  ON = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx, transparent: true }));
+  ARKA.renderOrder = 0; ON.renderOrder = 1;
+  const pb = DOKU.pasifik.kutu;
+  const alfa = document.createElement('canvas'); alfa.width = alfa.height = 256;
+  const ax = alfa.getContext('2d'); ax.fillStyle = '#000'; ax.fillRect(0, 0, 256, 256); ax.filter = 'blur(10px)'; ax.fillStyle = '#fff'; ax.fillRect(22, 22, 212, 212);
+  PAS = new THREE.Mesh(kureGeo(pb[0], pb[1], pb[2], pb[3], 100, 100, 1.0004), new THREE.MeshBasicMaterial({ map: doku(pas), alphaMap: new THREE.CanvasTexture(alfa), transparent: true, depthWrite: false }));
+  PAS.renderOrder = 2;
+  sahne.add(ARKA, ON, PAS);
+}
+
+// ── izdüşüm ──
+const tmp = new THREE.Vector3();
+const ekran = v => { tmp.copy(v).project(kamera); return [(tmp.x + 1) / 2 * W, (1 - tmp.y) / 2 * H]; };
+const gorunur = v => v.dot(tmp.copy(kamera.position).sub(v)) > 0;
+const Pl = (lon, lat, r = 1.001) => ekran(vec(lon, lat, r));
+const gor = (lon, lat) => gorunur(vec(lon, lat));
+/** yüzey çizgisi: arka yüzde kopar */
+function yuzey(pts, r = 1.001, arka = false) {
+  return pts.map(([lo, la]) => { const v = vec(lo, la, r); return arka || gorunur(v) ? ekran(v) : null; });
+}
+const buyukDaire = (a, b, n = 48) => { const f = d3.geoInterpolate(a, b); return Array.from({ length: n + 1 }, (_, i) => f(i / n)); };
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+function zaman(DUR) {
+  T = { cin: wt(VO, 0, "Çin'e", -.1), cikmaz: wt(VO, 0, 'Çıkmazsın', .05),
+    l2: L[1].start, kaz: wt(VO, 1, 'dümdüz', .1), obur: wt(VO, 1, 'öbür'), ocean: wt(VO, 1, 'okyanusun'),
+    l3: L[2].start, su: wt(VO, 2, "81'inin", -.1), l4: L[3].start, rapa: wt(VO, 3, 'Rapa', -.25),
+    l5: L[4].start, atla: wt(VO, 4, 'atlarsan'), k38: wt(VO, 4, '38'),
+    l6: L[5].start, hiz: wt(VO, 5, '35'), l7: L[6].start, cin2: wt(VO, 6, 'Arjantin', -.3),
+    tab: L[7].start - .2, don: DUR - .55 };
+  T.varis = T.k38 + .9;
+}
+
+// ── kamera: [boylam, enlem, ölçek] ──
+function kamAt(t) {
+  if (t > T.tab + .3) return [34, 30, 1.0];
+  const yol = [
+    [0, [31, 30, 1.0]], [T.cin - .2, [40, 32, 1.02]], [T.cin + .75, [104, 30, 1.06]], [T.l2 - .1, [106, 30, 1.08]],
+    [T.l2 + .75, [38, 30, 1.25]], [T.kaz + .35, [118, 6, 1.02]], [T.obur + .35, [122, 4, 1.02]], [T.ocean + .5, [-147, -36, 1.9]],
+    [T.l3 + .7, [-145.5, -39.5, 3.7]], [T.l4 - .1, [-145.5, -39.5, 3.8]], [T.rapa + .2, [-145, -34, 3.3]], [T.l5 - .1, [-145, -33.5, 3.45]],
+    [T.l6 + 1.0, [-145, -33.5, 3.45]], [T.l7 - .15, [80, 30, 1.05]], [T.l7 + .9, [108, 34, 1.3]], [T.cin2 + .15, [-64, -30, 1.3]],
+    [T.cin2 + 1.5, [28, -2, 1.02]], [T.tab + .3, [24, -3, 1.0]],
+  ];
+  let i = 0; while (i < yol.length - 2 && t >= yol[i + 1][0]) i++;
+  const [ta, a] = yol[i], [tb, b] = yol[i + 1], k = ease.inOutCubic(prog(t, ta, tb));
+  const c = d3.geoInterpolate([a[0], a[1]], [b[0], b[1]])(k);
+  return [c[0], c[1], Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), k))];
+}
+function kamKur(t) {
+  const [lon, lat, k] = kamAt(t), D = Math.sqrt((3582 / (430 * k)) ** 2 + 1);
+  const sx = sars(t, T.cikmaz, 16)[0], sy = sars(t, T.cikmaz, 16)[1];
+  kamera.position.copy(vec(lon + Math.sin(t * .5) * 1.2 / k, lat, D)); kamera.up.set(0, 1, 0); kamera.lookAt(0, 0, 0);
+  kamera.setViewOffset(W, H, sx, -50 + sy, W, H); kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+  return { lon, lat, k, D, Rpx: 3582 / Math.sqrt(D * D - 1) };
+}
+/** küre ne kadar saydam (röntgen) */
+const rontgen = t => Math.max(win(t, T.kaz - .15, T.ocean + .1, .45), win(t, T.cin2 + .7, T.tab + .5, .6), .55 * win(t, -1, T.cin - .2, .3) * 0);
+
+// ── arka plan: yıldızlar + hale ──
+const YILDIZ = (() => { let s = 11; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); return Array.from({ length: 260 }, () => [r() * W, r() * H, r() * 1.8 + .4, r()]); })();
+function uzay(t, kam) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050c14'); g.addColorStop(1, '#0a1522'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#dfeaf2';
+  for (const [x, y, r, f] of YILDIZ) { ctx.globalAlpha = .25 + .45 * f * (0.7 + .3 * Math.sin(t * 2 + f * 30)); ctx.fillRect(x, (y + kam.lat * 3) % H, r, r); }
+  ctx.globalAlpha = 1;
+  const c = ekran(new THREE.Vector3(0, 0, 0));
+  const h = ctx.createRadialGradient(c[0], c[1], kam.Rpx * .96, c[0], c[1], kam.Rpx * 1.16);
+  h.addColorStop(0, 'rgba(92,170,220,.55)'); h.addColorStop(.25, 'rgba(70,140,200,.22)'); h.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = h; ctx.beginPath(); ctx.arc(c[0], c[1], kam.Rpx * 1.16, 0, 7); ctx.fill();
+}
+
+// ── tünel (küre içinden düz çizgi) ──
+function tunel(a, p, alpha, renk = ORANGE, w = 9) {
+  if (alpha <= .001 || p <= 0) return;
+  const A = vec(...a, 1.0), B = A.clone().multiplyScalar(-1);
+  const uc = A.clone().lerp(B, p);
+  const pa = ekran(A), pu = ekran(uc);
+  isik([pa, pu], renk, { w, alpha });
+  hale(pu[0], pu[1], 46, '#FFD2B0', alpha * (p < 1 ? .9 : .35));
+  hale(pa[0], pa[1], 34, renk, alpha * .8);
+}
+function toprak(t, x, y, alpha, n = 26) {          // kazma parçacıkları
+  if (alpha <= .001) return;
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const f = (t * 1.3 + i / n) % 1, a = -Math.PI / 2 + ((i * 73) % 31 - 15) / 15 * 1.1, v = 90 + (i * 47) % 130;
+    const px = x + Math.cos(a) * v * f, py = y + Math.sin(a) * v * f + 190 * f * f;
+    ctx.globalAlpha = alpha * (1 - f); ctx.fillStyle = i % 3 ? '#C99A6B' : ORANGE; ctx.beginPath(); ctx.arc(px, py, 3 + (i % 4), 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function pinle(lon, lat, renk = ORANGE, r = 13, alpha = 1, t = 0) {
+  if (!gor(lon, lat) || alpha <= .001) return null;
+  const p = Pl(lon, lat);
+  hale(p[0], p[1], r * 3.4, renk, alpha * .5 * (1 + .3 * Math.sin(t * 6)));
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = renk; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+  return p;
+}
+function halka(x, y, k, renk, r = 120) {
+  if (k <= 0 || k >= 1) return;
+  ctx.save(); ctx.strokeStyle = renk; ctx.globalAlpha = (1 - k); ctx.lineWidth = 8 * (1 - k) + 1;
+  ctx.beginPath(); ctx.arc(x, y, r * ease.outCubic(k), 0, 7); ctx.stroke(); ctx.restore();
+}
+
+// ── Türkiye ve karşısı ──
+const TRK = DOKU.turkiye;
+const ANTITR = TRK.map(r => r.map(antip));
+const ANTIL = DOKU.il.map(r => r.map(antip));
+function trCiz(t) {
+  const a = 1 - prog(t, T.ocean - .2, T.ocean + .3);
+  if (a > 0 && t < T.l3) for (const r of TRK) isik(yuzey(r), ORANGE, { w: 3, alpha: a * .9 });
+}
+function antiCiz(t) {
+  if (t < T.ocean || t > T.l5 + .5) return;
+  const son = 1 - prog(t, T.l5 - .1, T.l5 + .45);
+  const ciz = ease.inOutSine(prog(t, T.ocean + .1, T.l3 + .4));
+  const ilA = prog(t, T.l3 + .3, T.l3 + 1.2) * son;
+  if (ilA > 0) for (const r of ANTIL) isik(yuzey(r), '#FFB38A', { w: 1.2, alpha: ilA * .45, hale: false });
+  for (const r of ANTITR) { const n = Math.max(2, Math.ceil(r.length * ciz)); isik(yuzey(r.slice(0, n)), ORANGE, { w: 5, alpha: son }); }
+  // dolgu (çok hafif)
+  if (ciz >= 1) {
+    ctx.save(); ctx.globalAlpha = .13 * son; ctx.fillStyle = ORANGE;
+    for (const r of ANTITR) { const p = yuzey(r, 1.001, true); ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.fill(); }
+    ctx.restore();
+  }
+}
+const KUZEYDEN = [...DELIK.iller].sort((a, b) => a.anti[0] - b.anti[0]);
+function seksenBir(t) {
+  if (t < T.l3 + .3 || t > T.l5 + .5) return;
+  const son = 1 - prog(t, T.l5 - .1, T.l5 + .45);
+  let say = 0;
+  KUZEYDEN.forEach((d, i) => {
+    const t0 = T.l3 + .45 + i * .022, k = prog(t, t0, t0 + .3);
+    if (k <= 0) return;
+    const p = Pl(...d.anti);
+    if (k >= 1) say++;
+    const y = p[1] - (1 - ease.inCubic(k)) * 240;
+    ctx.save(); ctx.globalAlpha = son * clamp(k * 3); ctx.fillStyle = '#7FD8F2'; ctx.strokeStyle = '#06121d'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p[0], y, 8, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    if (k >= 1) halka(p[0], p[1], prog(t, t0 + .3, t0 + .75), '#7FD8F2', 34);
+  });
+  const a = win(t, T.l3 + .4, T.l4 + .25, .25);
+  if (a > 0) {
+    ctx.save(); ctx.globalAlpha = a * .95; ctx.fillStyle = '#0B141B'; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 130, 1215, 605, 128, 26); ctx.fill(); ctx.restore();
+    text('suya düşen', SAFE.x0 + 170, 1297, 48, { weight: 700, alpha: a });
+    textTab(`${say}/81`, SAFE.x0 + 705, 1302, 66, { weight: 700, alpha: a, color: '#7FD8F2', align: 'right' });
+  }
+}
+function rapaCiz(t) {
+  if (t < T.l4 || t > T.l5 + .5) return;
+  const son = 1 - prog(t, T.l5 - .1, T.l5 + .45);
+  const p = Pl(...RAPA);
+  const k = ease.inOutSine(prog(t, T.rapa - .5, T.rapa + .7));
+  if (k > 0) KUZEYDEN.forEach(d => {
+    const yol = buyukDaire(d.anti, d.kara, 16);
+    isik(yuzey(yol.slice(0, Math.max(2, Math.ceil(yol.length * k)))), '#9FE7FF', { w: 1.1, alpha: .5 * son, hale: false });
+  });
+  const kk = prog(t, T.rapa, T.rapa + .3);
+  if (kk > 0) {
+    halka(p[0], p[1], prog(t, T.rapa, T.rapa + .9), '#FFE27A', 190); halka(p[0], p[1], prog(t, T.rapa + .35, T.rapa + 1.25), '#FFE27A', 140);
+    hale(p[0], p[1], 70, '#FFE27A', son * .8);
+    ctx.save(); ctx.globalAlpha = son; ctx.fillStyle = '#FFE27A'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 14 * ease.outBackSoft(kk), 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    rozet(p[0] + 10, p[1] - 110, 'Rapa Adası', { size: 52, bg: '#FFE27A', k: pop(t, T.rapa + .1), alpha: son, nokta: p });
+    const q = Pl(...IL.Ankara.anti);
+    rozet(q[0], q[1] + 120, "Ankara'nın karşısından 1.391 km", { size: 38, bg: '#F4F1EA', k: pop(t, T.rapa + .9), alpha: son });
+  }
+}
+
+// ── kesit: tünelde düşüş ──
+const TABLO = DELIK.tablo, SURE = TABLO.at(-1)[0];
+function dusus(tf) {                              // tf: fiziksel saniye → [r/R, km/sa]
+  const x = clamp(tf, 0, SURE); let i = 0; while (i < TABLO.length - 2 && TABLO[i + 1][0] < x) i++;
+  const a = TABLO[i], b = TABLO[i + 1], k = (x - a[0]) / (b[0] - a[0] || 1);
+  return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+}
+const CX = 540, CY = 985, RK = 430;
+function fiziksel(t) {                            // film zamanı → düşüş zamanı
+  if (t < T.atla) return 0;
+  if (t < T.l6 - .1) return SURE * prog(t, T.atla, T.varis);
+  // ikinci geçiş: merkez çevresi ağır çekim, "35 bin" sözünde tam merkezde
+  return SURE * (.5 + (t - T.hiz) * .055);
+}
+function kesit(t) {
+  const a = Math.min(prog(t, T.l5 - .05, T.l5 + .4), 1 - prog(t, T.l7 - .15, T.l7 + .25));
+  if (a <= .001) return;
+  const yak = ease.inOutCubic(prog(t, T.l6 - .2, T.l6 + .6)), s = lerp(1, 2.25, yak);
+  const [sx, sy] = sars(t, T.hiz, 10, .6);
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#050c14'; ctx.fillRect(0, 0, W, H);
+  ctx.translate(CX + sx, CY + sy); ctx.scale(s * lerp(.86, 1, ease.outCubic(prog(t, T.l5, T.l5 + .5))), s * lerp(.86, 1, ease.outCubic(prog(t, T.l5, T.l5 + .5)))); ctx.translate(-CX, -CY);
+  const daire = (r, ic, dis) => { const g = ctx.createRadialGradient(CX, CY, r * RK * .25, CX, CY, r * RK); g.addColorStop(0, ic); g.addColorStop(1, dis); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, r * RK, 0, 7); ctx.fill(); };
+  const hl = ctx.createRadialGradient(CX, CY, RK, CX, CY, RK * 1.15); hl.addColorStop(0, 'rgba(92,170,220,.5)'); hl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = hl; ctx.beginPath(); ctx.arc(CX, CY, RK * 1.15, 0, 7); ctx.fill();
+  daire(1, '#245570', '#2F6F8E'); daire(.982, '#5A1F14', '#A8431F'); daire(.546, '#E07A20', '#F5A33A'); daire(.19, '#FFF3C0', '#FFD25E');
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2; for (const r of [.89, .72, .546, .19]) { ctx.beginPath(); ctx.arc(CX, CY, r * RK, 0, 7); ctx.stroke(); }
+  // kabuk: üstte Türkiye (kara), altta okyanus
+  ctx.strokeStyle = '#FF6B2C'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(CX, CY, RK - 3, -Math.PI / 2 - .17, -Math.PI / 2 + .17); ctx.stroke();
+  // tünel
+  ctx.fillStyle = '#120905'; ctx.fillRect(CX - 13, CY - RK - 2, 26, RK * 2 + 4);
+  ctx.fillStyle = 'rgba(255,170,90,.55)'; ctx.fillRect(CX - 15, CY - RK, 2.5, RK * 2); ctx.fillRect(CX + 12.5, CY - RK, 2.5, RK * 2);
+  // düşen kişi (kapsül) + iz
+  const tf = fiziksel(t), [r, v] = dusus(tf), y = CY - r * RK;
+  if (t >= T.atla - .4) {
+    for (let j = 10; j >= 1; j--) { const [r2] = dusus(fiziksel(t - j * .035)); hale(CX, CY - r2 * RK, 16 / s + 6, '#FFFFFF', a * .1 * (1 - j / 11)); }
+    hale(CX, y, 56 / s + 16, '#BFF3FF', a * .9);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(CX - 9, y - 17, 18, 34, 9); ctx.fill();
+    ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.arc(CX, y - 6, 5, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  // etiketler (ölçekten bağımsız)
+  const sc = q => [CX + sx + (q[0] - CX) * s, CY + sy + (q[1] - CY) * s];
+  const la = a * (1 - yak);
+  rozet(CX + 150, CY - RK - 20, 'Ankara', { size: 42, bg: ORANGE, color: '#fff', alpha: la, nokta: [CX, CY - RK] });
+  rozet(CX - 170, CY + RK + 25, 'Pasifik', { size: 42, bg: '#3E9BC4', color: '#fff', alpha: la, nokta: [CX, CY + RK] });
+  text('mağma değil, taş: manto', CX + 40, CY - RK * .66, 30, { weight: 700, alpha: la * prog(t, T.l5 + .6, T.l5 + .9), maxW: 300 });
+  text('dış çekirdek', CX + 40, CY - RK * .34, 30, { weight: 700, alpha: la * prog(t, T.l5 + .75, T.l5 + 1.05), color: '#22130a' });
+  // saat
+  if (t < T.l6 - .1) {
+    const sn = Math.round(tf), mm = String(Math.floor(sn / 60)).padStart(2, '0'), ss = String(sn % 60).padStart(2, '0');
+    ctx.save(); ctx.globalAlpha = a * .95; ctx.fillStyle = '#0B141B'; ctx.beginPath(); ctx.roundRect(SAFE.x0, 520, 330, 122, 24); ctx.fill(); ctx.restore();
+    textTab(`${mm}:${ss}`, SAFE.x0 + 165, 607, 82, { weight: 700, alpha: a, align: 'center', color: t >= T.varis ? ORANGE : C.text });
+  } else {
+    ctx.save(); ctx.globalAlpha = a * yak * .95; ctx.fillStyle = '#0B141B'; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 30, 1205, 800, 160, 30); ctx.fill(); ctx.restore();
+    const gen = textTab(km(Math.round(v)), SAFE.x0 + 70, 1322, 116, { weight: 700, alpha: a * yak, color: '#FFD25E' });
+    text('km/sa', SAFE.x0 + 90 + gen, 1322, 54, { weight: 800, alpha: a * yak });
+    rozet(CX + 250, CY - 60, 'Dünya’nın merkezi', { size: 36, bg: '#F4F1EA', alpha: a * yak, nokta: sc([CX + 14, CY]) });
+  }
+  if (t >= T.varis && t < T.l6 - .1) halka(CX, CY + RK, prog(t, T.varis, T.varis + .8), '#7FD8F2', 150);
+}
+
+// ── Çin / Arjantin ──
+function cinCiz(t) {
+  if (t > T.l2 + .6) return;
+  const p = pinle(104, 34, '#FF4D4D', 14, prog(t, T.cin, T.cin + .25) * (1 - prog(t, T.l2, T.l2 + .5)), t);
+  if (!p) return;
+  rozet(p[0], p[1] - 120, 'Çin?', { size: 58, bg: '#F4F1EA', k: pop(t, T.cin + .1), alpha: 1 - prog(t, T.l2, T.l2 + .4), nokta: p });
+  const k = pop(t, T.cikmaz, .25);
+  if (k > 0) {
+    const a = 1 - prog(t, T.l2 - .05, T.l2 + .3);
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(p[0], p[1]); ctx.scale(k, k); ctx.lineCap = 'round';
+    for (const [w, col] of [[52, '#fff'], [34, '#FF2D2D']]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-105, -105); ctx.lineTo(105, 105); ctx.moveTo(105, -105); ctx.lineTo(-105, 105); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function arjantin(t) {
+  if (t < T.l7 || t > T.tab + .5) return;
+  const son = 1 - prog(t, T.tab, T.tab + .3);
+  const pk = pinle(...PEKIN, '#FF4D4D', 14, son * prog(t, T.l7 + .25, T.l7 + .5), t);
+  if (pk) rozet(pk[0], pk[1] - 100, 'Pekin', { size: 48, bg: '#F4F1EA', k: pop(t, T.l7 + .35), alpha: son, nokta: pk });
+  const p = ease.inOutCubic(prog(t, T.cin2 + .55, T.cin2 + 2.0));
+  tunel(PEKA, p, son * rontgen(t), ORANGE, 10);
+  const pa = pinle(...PEKA, ORANGE, 15, son * prog(t, T.cin2, T.cin2 + .25), t);
+  if (pa) { rozet(pa[0], pa[1] + 110, 'buradan kaz', { size: 48, bg: ORANGE, color: '#fff', k: pop(t, T.cin2 + .1), alpha: son, nokta: pa }); toprak(t, pa[0], pa[1], son * win(t, T.cin2 + .2, T.cin2 + 2.1, .3)); }
+  if (p >= 1) { const q = Pl(...PEKIN); halka(q[0], q[1], prog(t, T.cin2 + 2.0, T.cin2 + 2.8), ORANGE, 170); }
+}
+
+// ── açılış ──
+function acilis(t) {                              // t: açılışa göre (döngü sonunda negatif)
+  const p = pinle(...ANK, ORANGE, 15, 1, t);
+  if (p) { toprak(t + 10, p[0], p[1], 1, 30); }
+}
+
+function baslik(t) {
+  const acik = { baslik: 'Kazsan *Çin’e* mi çıkarsın?', boy: 92, alt: 'Türkiye’den dümdüz aşağı', vurgu: '#FF6B5C' };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }]); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.cikmaz, baslik: '*Çıkmazsın.*', boy: 122, vurgu: '#FF4D4D' },
+    { a: T.l2 - .05, baslik: 'Ankara’dan *dümdüz* kaz', alt: 'Dünya’nın tam içinden' },
+    { a: T.ocean - .1, baslik: 'Okyanusun *ortası*', alt: 'Güney Pasifik', vurgu: '#7FD8F2' },
+    { a: T.l3 - .05, baslik: '81 ilin karşısı da *su*', alt: 'tek bir il bile karaya çıkmıyor', vurgu: '#7FD8F2' },
+    { a: T.rapa - .15, baslik: 'En yakın kara: *Rapa*', alt: 'küçücük bir Pasifik adası · 956–1.766 km', vurgu: '#FFE27A' },
+    { a: T.l5 - .05, baslik: 'Tünele *atlarsan?*', alt: 'sürtünme yok, hava yok' },
+    { a: T.k38 - .1, baslik: '*38 dakikada* karşıdasın', alt: 'Dünya’nın yoğunluk modeliyle (PREM)' },
+    { a: T.l6 - .05, baslik: 'Merkezden *roket* gibi', alt: 'sonra yavaşlayarak karşıya', vurgu: '#FFD25E' },
+    { a: T.l7 - .05, baslik: 'Çin’e çıkmak mı?', alt: 'Pekin’in tam karşısı neresi?' },
+    { a: T.cin2, b: T.tab + .2, baslik: '*Arjantin’den* kazman lazım', alt: 'Pekin’in karşı noktası karada' },
+  ]);
+}
+
+const satirlar = DELIK.iller.map(i => ({ ad: i.ad, deger: `${km(i.km)} km`, renk: i.ad === 'Hatay' ? '#FFE27A' : i.ad === 'Edirne' ? ORANGE : '#7FD8F2', vurgu: i.ad === 'Hatay' || i.ad === 'Edirne' }));
+
+function kare(t) {
+  const DUR = VO.duration;
+  const kam = kamKur(t > T.don ? t - DUR : t);
+  uzay(t, kam);
+  const x = rontgen(t);
+  ON.material.opacity = lerp(1, .42, x); ON.material.depthWrite = x < .02;
+  ARKA.visible = x > .02; ARKA.material.opacity = .55 * x;
+  PAS.visible = kam.k > 1.7 && x < .3; PAS.material.opacity = clamp((kam.k - 1.7) / 1);
+  R.render(sahne, kamera); ctx.drawImage(R.domElement, 0, 0, W, H);
+  const tt = t > T.don - .4 ? t - DUR : t;
+  if (t < T.l3) {
+    trCiz(t);
+    tunel(ANK, ease.inOutCubic(prog(t, T.kaz - .1, T.obur + .3)), x, ORANGE, 10);
+    if (x > .05) { const c = ekran(new THREE.Vector3()); hale(c[0], c[1], kam.Rpx * .24, '#FF9A3C', x * .85); hale(c[0], c[1], kam.Rpx * .5, '#B2461F', x * .5); }
+  }
+  if (tt < T.l2 + .2) { ctx.save(); ctx.globalAlpha = 1 - prog(tt, T.l2 - .1, T.l2 + .2); if (t <= T.don - .4 || t > T.don) acilis(tt); ctx.restore(); }
+  if (t < T.ocean && t >= T.l2) { const p = pinle(...ANK, ORANGE, 14, 1, t); if (p) rozet(p[0] - 130, p[1] - 70, 'Ankara', { size: 44, bg: ORANGE, color: '#fff', k: pop(t, T.l2 + .2), alpha: 1 - prog(t, T.ocean - .3, T.ocean), nokta: p }); }
+  if (t > T.obur && t < T.l3) { const p = pinle(...ANKA, '#7FD8F2', 15, win(t, T.obur + .2, T.l3 + .2, .2), t); if (p) { halka(p[0], p[1], prog(t, T.ocean, T.ocean + .8), '#7FD8F2', 190); halka(p[0], p[1], prog(t, T.ocean + .3, T.ocean + 1.1), '#7FD8F2', 130); } }
+  cinCiz(t); antiCiz(t); seksenBir(t); rapaCiz(t); kesit(t); arjantin(t);
+  HYS.vignette(.42);
+}
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [7], drone: { gain: .022, f: 82 },
+  async init() { zaman(VO.duration); await sahneKur(); },
+  times: () => T,
+  scenes: () => { const b = [['cin', 0], ['tunel', T.l2], ['81-su', T.l3], ['rapa', T.l4], ['dusus', T.l5], ['merkez', T.l6], ['arjantin', T.l7], ['tablo', T.tab], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare(t); },
+  header(t) {
+    baslik(t);
+    tablo(t, T.tab, { baslik: 'Karaya *kaç km?*', not: 'il merkezinin karşı noktasından en yakın karaya (81’inde de Rapa Adası)', satirlar, cagri: 'Sen olsan *atlar mıydın?*', bitis: T.don + .1, punto: 29 });
+  },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    f(.05, 'kazma', .7); f(.6, 'kazma', .55, 1.1); f(1.15, 'kazma', .4, 1.2);
+    s.push({ t: T.cin - .1, type: 'whoosh', dur: .85, gain: .14 }, { t: T.cikmaz, type: 'sub', gain: .65, f: 190, f1: 50, dur: .45 });
+    f(T.cikmaz, 'hata', .6);
+    s.push({ t: T.l2, type: 'whoosh', dur: .7, gain: .1 }, { t: T.kaz - .1, type: 'rise', dur: T.obur - T.kaz + .4, gain: .14 }, { t: T.obur + .3, type: 'whoosh', dur: 1.0, gain: .12 }, { t: T.ocean, type: 'ping2', gain: .17 });
+    f(T.ocean, 'damla', .8, .6);
+    for (let i = 0; i < 81; i += 6) f(T.l3 + .75 + i * .022, 'damla', .3, 1 + (i % 5) * .08);
+    s.push({ t: T.rapa - .4, type: 'rise', dur: .6, gain: .1 }, { t: T.rapa, type: 'ping2', gain: .18 });
+    s.push({ t: T.l5, type: 'whoosh', dur: .5, gain: .12 }, { t: T.atla, type: 'rise', dur: (T.varis - T.atla) / 2, gain: .12 }, { t: (T.atla + T.varis) / 2, type: 'whoosh', dur: (T.varis - T.atla) / 2, gain: .13 }, { t: T.varis, type: 'ping', f: 880, gain: .16 });
+    for (let j = 0; j < 9; j++) s.push({ t: lerp(T.atla, T.varis - .2, j / 8), type: 'tick', f: 1800, gain: .08 });
+    s.push({ t: T.l6 - .2, type: 'whoosh', dur: .7, gain: .14 }, { t: T.hiz - .6, type: 'rise', dur: .6, gain: .14 }, { t: T.hiz, type: 'sub', gain: .65, f: 130, f1: 40, dur: .7 });
+    s.push({ t: T.l7 - .1, type: 'whoosh', dur: .8, gain: .12 }, { t: T.cin2 + .1, type: 'whoosh', dur: 1.2, gain: .14 }, { t: T.cin2 + 2.0, type: 'ping2', gain: .18 }, { t: T.tab + .05, type: 'chime', gain: .13 });
+    f(T.cin2 + .25, 'kazma', .6); f(T.cin2 + .75, 'kazma', .45, 1.1);
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 # Python veri betiklerinin ortak parçaları: il sınırları (lib/iller.js'teki Natural Earth 1:10m), il adları, ham veri indirme.
-import json, os, time, urllib.request, zipfile
+import json, os, threading, time, urllib.request, zipfile
 from shapely.geometry import shape, Polygon, MultiPolygon, Point
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11,13 +11,14 @@ def indir(url, ad=None):
     yol = os.path.join(HAM, ad)
     if not os.path.exists(yol):
         os.makedirs(os.path.dirname(yol), exist_ok=True)
+        tmp = f'{yol}.{os.getpid()}.{threading.get_ident()}.tmp'
         for deneme in range(5):
             try:
-                urllib.request.urlretrieve(url, yol + f'.{os.getpid()}.tmp'); break
+                urllib.request.urlretrieve(url, tmp); break
             except Exception:
                 if deneme == 4: raise
                 time.sleep(1 + deneme)
-        os.replace(yol + f'.{os.getpid()}.tmp', yol)
+        os.replace(tmp, yol)
     return yol
 
 def ac(url):

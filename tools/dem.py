@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ortak
 
 def karo(z, x, y):
+    n = 2 ** z; x %= n; y = min(max(y, 0), n - 1)   # 180° boylam sarar, kutup dışı kenar karosu
     f = ortak.indir(f'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png', f'dem/{z}-{x}-{y}.png')
     a = np.asarray(Image.open(f).convert('RGB'), dtype=np.float64)
     return a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
