@@ -3,6 +3,7 @@
 // Kullanım: npm run contact -- animasyonlar/ad.html [--times 0,1.5,3] [--cols 6] [--no-guides]
 // Çıktı: out/<ad>/contact.png (+ tek tek kareler out/<ad>/contact/)
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { parseArgs, resolveInput, outDir, openAnimation, frameAt, requireContract } from './lib.mjs';
 
@@ -42,7 +43,7 @@ for (const s of shots) {
   const buf = await frameAt(page, meta, s.t);
   const name = `t${s.t.toFixed(2).padStart(6, '0')}.png`;
   fs.writeFileSync(path.join(framesDir, name), buf);
-  imgs.push({ ...s, b64: buf.toString('base64'), frame: Math.round(s.t * (meta.fps || 60)) });
+  imgs.push({ ...s, name, frame: Math.round(s.t * (meta.fps || 60)) });
 }
 
 // Izgara sayfası: güvenli alan katmanı araçtan çizilir (her animasyonda çalışsın diye)
@@ -62,11 +63,14 @@ h1{font-size:15px;margin:0 0 16px;color:#fff}
 .s .rgt{position:absolute;top:12%;bottom:20%;right:0;width:12%;background:rgba(255,0,80,.10);border-left:1px dashed rgba(255,0,80,.6)}
 .l{margin-top:6px;display:flex;justify-content:space-between;gap:8px}.l b{color:#fff;font-weight:600}
 </style><h1>${path.basename(file)} · ${meta.width}x${meta.height} · ${meta.fps || 60} fps · ${d} sn${guides ? ' · kırmızı = güvenli alan dışı' : ''}</h1>
-<div class="g">${imgs.map(i => `<div class="c"><img src="data:image/png;base64,${i.b64}">${guides ? '<div class="s"><div class="top"></div><div class="bot"></div><div class="rgt"></div></div>' : ''}
+<div class="g">${imgs.map(i => `<div class="c"><img src="${i.name}">${guides ? '<div class="s"><div class="top"></div><div class="bot"></div><div class="rgt"></div></div>' : ''}
 <div class="l"><b>${i.t.toFixed(2)} sn</b><span>kare ${i.frame}</span></div><div>${i.label}</div></div>`).join('')}</div>`;
 
 const sheet = await anim.browser.newPage({ viewport: { width: 48 + cols * thumbW + (cols - 1) * 14, height: 400 } });
-await sheet.setContent(html);
+// kareler dosyadan okunur: fotoğraf benzeri karelerde base64 gömmek sayfayı çökertiyordu
+const sheetFile = path.join(framesDir, 'sheet.html');
+fs.writeFileSync(sheetFile, html);
+await sheet.goto(pathToFileURL(sheetFile).href);
 await sheet.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
 const out = path.join(dir, 'contact.png');
 await sheet.screenshot({ path: out, fullPage: true });

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erzurum'a düşen yağmur üç ayrı denize gidiyor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #08151f; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-25-yagmur/voice.wav" preload="auto"></audio>
+<script src="../veri/hys-25/yagmur.js"></script>
+<script src="../veri/hys-25/doku.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 25 — "Erzurum'a düşen yağmur, üç ayrı denize gidebilir"
+// Veri: tools/hys-25-yagmur.py (HydroSHEDS HydroBASINS + HydroRIVERS) → veri/hys-25/yagmur.js;
+// görseller tools/hys-25-doku.py → veri/hys-25/doku.js. Sahne: Three.js kabartma harita, yollar 2B ışık.
+
+/*VO:BEGIN*/ const VO = {"duration":33.32,"lines":[{"id":"l1","start":0.15,"end":2.708,"text":"Erzurum'a düşen yağmur, üç ayrı denize gidebilir."},{"id":"l2","start":2.888,"end":8.785,"text":"Birkaç kilometre arayla düşen üç damla: biri Karadeniz'e, biri Hazar'a, biri ta Basra'ya."},{"id":"l3","start":9.265,"end":13.421,"text":"81 ilin merkezine birer damla bıraktım, gerçek nehirlerden akıttım."},{"id":"l4","start":15.001,"end":18.884,"text":"En uzun yolu Ağrı'nın damlası yapıyor: 2.900 kilometre."},{"id":"l5","start":19.864,"end":23.169,"text":"Türkiye'nin beşte birinden fazlasının suyu Basra Körfezi'ne akıyor."},{"id":"l6","start":23.549,"end":26.316,"text":"Konya'nın damlası ise hiçbir denize varamıyor."},{"id":"l7","start":27.196,"end":31.716,"text":"Peki senin ilinin damlası nereye gidiyor? Durdur, bul, yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, zengin, basliklar, rozet, isik, hale, tablo } = SAHNE;
+const Y = YAGMUR, D3 = DOKU;
+const RENK = { Karadeniz: '#3EC6E0', Basra: '#FFB238', Hazar: '#B06CF0', Akdeniz: '#5BE38B', Ege: '#4F8BFF', Marmara: '#7FE7D4', Kapali: '#FF5A5F' };
+const ADI = { Karadeniz: 'Karadeniz', Basra: 'Basra', Hazar: 'Hazar', Akdeniz: 'Akdeniz', Ege: 'Ege', Marmara: 'Marmara', Kapali: 'Kapalı' };
+const km = v => v.toLocaleString('tr-TR');
+const IL = Object.fromEntries(Y.iller.map(i => [i.ad, i]));
+
+// ── dünya: 1 birim = 1° enlem (~111 km); yükseklik ×12 ──
+const CS = Math.cos(37 * Math.PI / 180), EX = 12;
+const X = lon => (lon - 37.5) * CS, Z = lat => -(lat - 36.75);
+const [LO0, LA0, LO1, LA1] = D3.kutu, NX = D3.nx, NY = D3.ny;
+const HM = new Int16Array(Uint8Array.from(atob(D3.yuk), c => c.charCodeAt(0)).buffer);
+const yukAt = (lon, lat) => {
+  const fx = clamp((lon - LO0) / (LO1 - LO0) * NX - .5, 0, NX - 1.001), fy = clamp((LA1 - lat) / (LA1 - LA0) * NY - .5, 0, NY - 1.001);
+  const i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j, h = (x, y) => HM[y * NX + x];
+  const m = (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b;
+  // bölge kenarında sıfıra iner: alttaki dış harita ile basamak kalmasın
+  const k = clamp(Math.min(lon - LO0, LO1 - lon, lat - LA0, LA1 - lat) / 1.6);
+  return m / 111200 * EX * k;
+};
+
+let R, sahne, kamera, KAT = {}, ERZ;
+const yukle = src => new Promise((ok, hata) => { const i = new Image(); i.onload = () => ok(i); i.onerror = hata; i.src = src; });
+const doku = img => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
+
+/** [lon0,lat0,lon1,lat1] yaması; yüksekliği yukAt'tan. */
+function yama([lo0, la0, lo1, la1], nx, ny, kaldir = 0, duz = false) {
+  const g = new THREE.PlaneGeometry(1, 1, nx - 1, ny - 1), p = g.attributes.position, uv = g.attributes.uv;
+  for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) {
+    const lon = lo0 + (lo1 - lo0) * i / (nx - 1), lat = la1 - (la1 - la0) * j / (ny - 1);
+    p.setXYZ(k, X(lon), (duz ? 0 : yukAt(lon, lat)) + kaldir, Z(lat));
+    uv.setXY(k, i / (nx - 1), 1 - j / (ny - 1));
+  }
+  return g;
+}
+function kenarAlfa() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 512, 384);
+  x.filter = 'blur(14px)'; x.fillStyle = '#fff'; x.fillRect(28, 28, 456, 328);
+  const t = new THREE.CanvasTexture(c); return t;
+}
+
+async function sahneKur() {
+  const [taban, dis, basra, kapali, diger, erz] = await Promise.all([D3.doku, D3.dis.doku, D3.kat.basra, D3.kat.kapali, D3.kat.diger, D3.erz.doku].map(yukle));
+  R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(W, H, false);
+  sahne = new THREE.Scene(); sahne.background = new THREE.Color('#0a1a28');
+  kamera = new THREE.PerspectiveCamera(40, W / H, .5, 500);
+  const mat = (img, o = {}) => new THREE.MeshBasicMaterial({ map: doku(img), ...o });
+  const disM = new THREE.Mesh(yama(D3.dis.kutu, 80, 72, -.03, true), mat(dis));
+  sahne.add(disM);
+  const geo = yama(D3.kutu, NX, NY);
+  sahne.add(new THREE.Mesh(geo, mat(taban, { transparent: true, alphaMap: kenarAlfa() })));
+  const ust = (img, sira, g = geo) => {
+    const m = new THREE.Mesh(g, mat(img, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -sira, polygonOffsetUnits: -sira * 2 }));
+    m.renderOrder = sira; sahne.add(m); return m;
+  };
+  KAT = { diger: ust(diger, 1), basra: ust(basra, 2), kapali: ust(kapali, 3) };
+  ERZ = ust(erz, 4, yama(D3.erz.kutu, 220, 180, .004));
+}
+
+// ── kamera ──
+const V = () => new THREE.Vector3();
+const vp = V();
+function P(lon, lat, lift = 0) {
+  vp.set(X(lon), yukAt(lon, lat) + .02 + lift, Z(lat)).project(kamera);
+  return [(vp.x + 1) / 2 * W, (1 - vp.y) / 2 * H];
+}
+
+// ── yollar ──
+function hazirla(yol) {
+  const pts = yol.map(([lon, lat]) => ({ lon, lat }));
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    cum.push(cum[i - 1] + Math.hypot((b.lon - a.lon) * CS, b.lat - a.lat));
+  }
+  return { pts, cum, top: cum.at(-1) || 1e-6 };
+}
+/** yolun s (0..1) kadarını ekrana izdürür; son nokta = baş */
+function kismi(y, s) {
+  const d = clamp(s) * y.top, out = [];
+  let i = 0;
+  while (i < y.pts.length && y.cum[i] <= d) { out.push(P(y.pts[i].lon, y.pts[i].lat)); i++; }
+  if (i < y.pts.length && i > 0) {
+    const a = y.pts[i - 1], b = y.pts[i], k = (d - y.cum[i - 1]) / (y.cum[i] - y.cum[i - 1] || 1);
+    out.push(P(lerp(a.lon, b.lon, k), lerp(a.lat, b.lat, k)));
+  }
+  return out;
+}
+const konum = (y, s) => {
+  const d = clamp(s) * y.top; let i = 1; while (i < y.pts.length - 1 && y.cum[i] < d) i++;
+  const a = y.pts[i - 1] || y.pts[0], b = y.pts[i] || a, k = clamp((d - y.cum[i - 1]) / (y.cum[i] - y.cum[i - 1] || 1));
+  return [lerp(a.lon, b.lon, k), lerp(a.lat, b.lat, k)];
+};
+
+const UCLU = Y.uclu.map(u => ({ ...u, y: hazirla(u.yol) }));
+const ILY = Y.iller.map(i => ({ ...i, y: hazirla(i.yol) }));
+const AGRI = ILY.find(i => i.ad === 'Ağrı'), KONYA = ILY.find(i => i.ad === 'Konya');
+const SAYIM = {}; Y.iller.forEach(i => { SAYIM[i.hedef] = (SAYIM[i.hedef] || 0) + 1; });
+const SIRALI = Object.keys(SAYIM).sort((a, b) => SAYIM[b] - SAYIM[a]);
+const DOGUDAN = [...ILY].sort((a, b) => b.merkez[0] - a.merkez[0]);
+DOGUDAN.forEach((d, i) => { d.sira = i; });
+const UC = [41.55, 40.165];                       // üç damlanın düştüğü yer
+
+// ── damla ──
+function damla(x, y, r, color, alpha = 1) {
+  if (alpha <= .001 || r <= .5) return;
+  hale(x, y, r * 3.2, color, alpha * .5);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
+  ctx.beginPath(); ctx.moveTo(0, -r * 2.1);
+  ctx.bezierCurveTo(r * .55, -r * 1.15, r, -r * .55, r, 0);
+  ctx.arc(0, 0, r, 0, Math.PI); ctx.bezierCurveTo(-r, -r * .55, -r * .55, -r * 1.15, 0, -r * 2.1);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-r * .34, -r * .2, r * .2, r * .38, .5, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function halka(x, y, k, color, r = 90) {
+  if (k <= 0 || k >= 1) return;
+  ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha = (1 - k) * .9; ctx.lineWidth = 6 * (1 - k) + 1;
+  ctx.beginPath(); ctx.ellipse(x, y, r * ease.outCubic(k), r * .55 * ease.outCubic(k), 0, 0, 7); ctx.stroke(); ctx.restore();
+}
+/** tohumlu yağmur çizgileri (ekran uzayında) */
+const YAGIS = (() => { let s = 7; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); return Array.from({ length: 150 }, () => ({ x: r() * 1200 - 60, f: r(), v: 1300 + r() * 900, l: 30 + r() * 55, a: .12 + r() * .25 })); })();
+function yagmur(t, alpha) {
+  if (alpha <= .001) return;
+  ctx.save(); ctx.strokeStyle = '#BFE6FF'; ctx.lineCap = 'round'; ctx.lineWidth = 2.4;
+  for (const d of YAGIS) {
+    const y = ((d.f * 2200 + t * d.v) % 2200) - 150, x = d.x - (y / 2200) * 90;
+    ctx.globalAlpha = d.a * alpha; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + d.l); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+const INIS = [.62, 1.02, 1.42];                   // açılışta üç damlanın yere değdiği anlar
+function zaman(DUR) {
+  T = { l2: L[1].start, kd: wt(VO, 1, 'Karadeniz'), hz: wt(VO, 1, 'Hazar'), bs: wt(VO, 1, 'Basra'),
+    l3: L[2].start, l4: L[3].start, agriKm: wt(VO, 3, '2.900'), l5: L[4].start, b5: wt(VO, 4, 'Basra'),
+    l6: L[5].start, yok: wt(VO, 5, 'hiçbir'), tab: L[6].start - .2, don: DUR - .55 };
+  T.akit = T.l3 + 1.0; T.hiz = 850 / 111.2;     // damla hızı: ~850 km/sn (yol birimiyle)
+  T.a0 = T.l4 + .25; T.a1 = T.agriKm + .75;
+}
+
+const K0 = [41.45, 40.02, 7.6, 40];              // [lon, lat, uzaklık, eğim]
+function kamAt(t, DUR) {
+  if (t > T.tab + .3) return K0.map((v, i) => i === 2 ? v * (1 + .08 * clamp((DUR - t) / .6)) : v);
+  const k = seg(t, [
+    [0, [K0[0], K0[1], K0[2] * 1.08, 40]], [1.6, K0], [T.l2 + .2, [41.5, 40.15, 6.0, 44]],
+    [T.kd + .1, [41.6, 40.7, 9.6, 44]], [T.hz + .25, [44.9, 40.0, 19, 40]], [T.bs + 1.0, [44.6, 35.4, 33, 32]],
+    [T.l3 + .1, [44.4, 35.6, 33, 32]], [T.l3 + 1.1, [36.0, 38.9, 40, 26]], [T.l4 - .15, [36.2, 38.6, 39, 26]],
+    [T.a1 + .1, [44.0, 35.3, 31, 30]], [T.l5 + .4, [36.6, 37.6, 39, 20]], [T.b5 + .6, [38.4, 36.9, 37, 22]],
+    [T.l6 - .1, [38.0, 37.0, 37, 22]], [T.l6 + .9, [33.0, 37.95, 10.5, 40]], [T.tab + .3, [33.05, 37.9, 8.6, 44]],
+  ]);
+  // Ağrı damlasını takip
+  const w = win(t, T.a0 - .5, T.a1 + 1.1, .65);
+  if (w > 0) {
+    let lon = 0, lat = 0, n = 0;
+    for (let d = -.55; d <= .55; d += .11) { const p = konum(AGRI.y, agriS(t + d)); lon += p[0]; lat += p[1]; n++; }
+    const d = lerp(15, 27, prog(t, T.a0, T.a1));
+    return [lerp(k[0], lon / n, w), lerp(k[1], lat / n - .4, w), lerp(k[2], d, w), lerp(k[3], 44, w)];
+  }
+  return k;
+}
+const agriS = t => ease.inOutSine(prog(t, T.a0, T.a1));
+function kamKur(t, DUR) {
+  const [lon, lat, d, egim] = kamAt(t, DUR), e = egim * Math.PI / 180;
+  const sx = sars(t, T.bs + 1.0, 7)[0] + sars(t, T.a1, 10)[0];
+  // 81 damla sahnesinde harita yukarı kayar: altta sayaçlara yer
+  const kay = seg(t, [[0, -80], [T.l3, -80], [T.l3 + .9, 130], [T.l4 - .15, 130], [T.l4 + .5, -80], [DUR, -80]]);
+  kamera.setViewOffset(W, H, sx, kay, W, H);
+  const hx = X(lon), hz = Z(lat), yaw = Math.sin(t * .23) * .035;
+  kamera.position.set(hx + d * Math.sin(e) * Math.sin(yaw), d * Math.cos(e), hz + d * Math.sin(e) * Math.cos(yaw));
+  kamera.lookAt(hx, 0, hz); kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+}
+
+// ── katman saydamlıkları ──
+function katmanlar(t) {
+  const b = win(t, T.l5 - .1, T.l6 + .15, .4), k = win(t, T.l6 + .1, T.tab + .5, .45);
+  const vurgu = prog(t, T.b5 - .15, T.b5 + .25);
+  const set = (m, a) => { m.visible = a > .003; m.material.opacity = a; };
+  set(KAT.diger, b * lerp(.92, .34, vurgu));
+  set(KAT.basra, b * lerp(.85, 1, vurgu));
+  set(KAT.kapali, k);
+  const e = t > T.tab ? prog(t, T.don - .2, T.don) : 1 - prog(t, T.kd - .2, T.kd + .9);
+  set(ERZ, e * .95);
+}
+
+// ── sahne 1: üç damla (açılış ve döngü sonu) ──
+function acilis(t) {                              // t: açılışa göre zaman (döngü sonunda negatif)
+  const p = P(...UC);
+  const yer = [[-30, 6], [0, -26], [30, 8]], renkler = ['Karadeniz', 'Hazar', 'Basra'];
+  renkler.forEach((ad, i) => {
+    const kalan = INIS[i] - t, renk = RENK[ad], dx = [-190, 10, 200][i];
+    const son = [p[0] + yer[i][0], p[1] + yer[i][1]];
+    if (kalan > 0) {
+      const x = son[0] + dx * Math.min(1, kalan * .8), y = son[1] - kalan * 620 - kalan * kalan * 170;
+      isik([[x + dx * .08, y - 170], [x, y - 40]], renk, { w: 3, alpha: .55 });
+      damla(x, y, 34, renk);
+    } else {
+      halka(son[0], son[1], -kalan / .6, renk, 130);
+      halka(son[0], son[1], (-kalan - .18) / .6, renk, 90);
+      const nefes = 1 + .12 * Math.sin((t + i * .4) * 5);
+      damla(son[0], son[1], lerp(34, 17, ease.outCubic(clamp(-kalan / .35))) * nefes, renk);
+    }
+  });
+}
+
+// ── sahne 2: üç damla üç denize ──
+function ucYol(t) {
+  if (t < T.l2 || t > T.l3 + .9) return;
+  const son = 1 - prog(t, T.l3 - .1, T.l3 + .35);
+  const bitir = { Karadeniz: T.kd + .45, Hazar: T.hz + .7, Basra: T.bs + 1.0 };
+  const bas = { Karadeniz: T.l2 + .15, Hazar: T.l2 + .3, Basra: T.l2 + .45 };
+  for (const u of UCLU) {
+    const s = ease.inOutSine(prog(t, bas[u.hedef], bitir[u.hedef])), renk = RENK[u.hedef];
+    const pts = kismi(u.y, s);
+    isik(pts, renk, { w: 7, alpha: son });
+    const bas_ = pts.at(-1); if (bas_ && s < 1) damla(bas_[0], bas_[1], 17, renk, son);
+    else if (bas_) { halka(bas_[0], bas_[1], prog(t, bitir[u.hedef], bitir[u.hedef] + .7), renk, 120); damla(bas_[0], bas_[1], 14, renk, son); }
+  }
+  if (t < T.kd) rozet(...[P(...UC)[0], P(...UC)[1] - 120], 'aralarında ~1 km', { size: 44, bg: '#F4F1EA', k: pop(t, T.l2 + .25), alpha: 1 - prog(t, T.kd - .25, T.kd) });
+  const yer = { Karadeniz: [-40, -130], Hazar: [-130, -100], Basra: [-210, -60] };
+  for (const u of UCLU) {
+    const t0 = bitir[u.hedef] - .25, p = P(...u.yol.at(-1));
+    rozet(p[0] + yer[u.hedef][0], p[1] + yer[u.hedef][1], `${ADI[u.hedef]} · ${km(u.km)} km`, { size: 42, bg: RENK[u.hedef], k: pop(t, t0), alpha: son, nokta: p });
+  }
+}
+
+// ── sahne 3: 81 il, 81 damla ──
+function seksenBir(t) {
+  if (t < T.l3 + .1 || t > T.l4 + .7) return;
+  const son = 1 - prog(t, T.l4 - .05, T.l4 + .55);
+  const say = {};
+  for (const i of ILY) {
+    const t0 = T.l3 + .25 + i.sira * .007, renk = RENK[i.hedef];
+    const inis = prog(t, t0, t0 + .42);
+    if (inis <= 0) continue;
+    const p0 = P(...i.merkez);
+    if (inis < 1) { damla(p0[0], p0[1] - (1 - ease.inCubic(inis)) * 520, 11, renk, clamp(inis * 3) * son); continue; }
+    const akit = T.akit + i.sira * .004, s = prog(t, akit, akit + Math.max(.02, i.y.top / T.hiz));
+    if (s >= 1 && t > akit) say[i.hedef] = (say[i.hedef] || 0) + 1;
+    if (t < akit) { damla(p0[0], p0[1], 9, renk, son); continue; }
+    const pts = kismi(i.y, s);
+    isik(pts, renk, { w: 3.4, alpha: son * .95, hale: s < 1 });
+    const b = pts.at(-1); if (b) { if (s < 1) damla(b[0], b[1], 8, renk, son); else { ctx.save(); ctx.globalAlpha = son; ctx.fillStyle = renk; ctx.beginPath(); ctx.arc(p0[0], p0[1], 5, 0, 7); ctx.fill(); ctx.restore(); } }
+  }
+  sayaclar(say, win(t, T.akit - .1, T.l4 + .2, .3));
+}
+function sayaclar(say, a) {
+  if (a <= .001) return;
+  const satir = [SIRALI.slice(0, 3), SIRALI.slice(3, 6), SIRALI.slice(6)];
+  satir.forEach((dizi, j) => {
+    const gen = 314, x0 = (SAFE.x0 + SAFE.x1) / 2 - dizi.length * gen / 2, y = 1150 + j * 90;
+    dizi.forEach((ad, i) => {
+      const x = x0 + i * gen;
+      ctx.save(); ctx.globalAlpha = a * .93; ctx.fillStyle = '#0B141B'; ctx.beginPath(); ctx.roundRect(x + 6, y - 52, gen - 12, 78, 18); ctx.fill();
+      ctx.fillStyle = RENK[ad]; ctx.beginPath(); ctx.arc(x + 34, y - 13, 12, 0, 7); ctx.fill(); ctx.restore();
+      text(ADI[ad], x + 56, y - 1, 37, { weight: 700, alpha: a, maxW: 162 });
+      textTab(String(say[ad] || 0), x + gen - 24, y + 1, 48, { weight: 700, alpha: a, color: RENK[ad], align: 'right' });
+    });
+  });
+}
+
+// ── sahne 4: Ağrı'nın yolu ──
+function agri(t) {
+  if (t < T.a0 - .4 || t > T.l5 + .35) return;
+  const son = 1 - prog(t, T.l5 - .15, T.l5 + .3), s = agriS(t), renk = RENK.Basra;
+  const pts = kismi(AGRI.y, s);
+  isik(AGRI.y.pts.length ? kismi(AGRI.y, 1) : [], renk, { w: 2, alpha: .22 * son * prog(t, T.a0 - .4, T.a0), hale: false });
+  isik(pts, renk, { w: 9, alpha: son });
+  const m = P(...AGRI.merkez);
+  rozet(m[0], m[1] - 100, 'Ağrı', { size: 46, bg: '#F4F1EA', k: pop(t, T.a0 - .35), alpha: son * (1 - prog(t, T.a0 + 1.0, T.a0 + 1.4)), nokta: m });
+  const b = pts.at(-1); if (b) damla(b[0], b[1], 24, renk, son);
+  const u = P(...AGRI.bitis);
+  if (s >= 1) { halka(u[0], u[1], prog(t, T.a1, T.a1 + .8), renk, 170); halka(u[0], u[1], prog(t, T.a1 + .2, T.a1 + 1), renk, 110); }
+  rozet(u[0] - 90, u[1] - 120, 'Basra Körfezi', { size: 42, bg: renk, k: pop(t, T.a1 - .1), alpha: son, nokta: u });
+  // sayaç
+  const a = win(t, T.a0, T.l5, .25);
+  if (a > 0) {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 24;
+    const gen = textTab(km(Math.round(AGRI.km * s)), SAFE.x0, SAFE.y0 + 270, 150, { weight: 700, alpha: a, color: RENK.Basra });
+    text('km', SAFE.x0 + gen + 22, SAFE.y0 + 270, 76, { weight: 800, alpha: a });
+    ctx.restore();
+  }
+}
+
+// ── sahne 5: toprağın payı ──
+const PAY_YER = { Karadeniz: [36.4, 40.9], Basra: [40.8, 37.8], Akdeniz: [32.4, 35.6], Kapali: [33.6, 38.8], Ege: [26.8, 38.2], Marmara: [27.4, 42.5], Hazar: [44.4, 41.4] };
+function paylar(t) {
+  const a = win(t, T.l5 + .1, T.l6 + .1, .3);
+  if (a <= 0) return;
+  const vurgu = prog(t, T.b5 - .15, T.b5 + .25);
+  ['Karadeniz', 'Akdeniz', 'Kapali', 'Ege', 'Marmara', 'Hazar', 'Basra'].forEach((ad, i) => {
+    const p = P(...PAY_YER[ad]), buyuk = ad === 'Basra';
+    const k = pop(t, T.l5 + .25 + i * .07) * (buyuk ? 1 + .55 * ease.outBackSoft(vurgu) : 1 - .1 * vurgu);
+    rozet(p[0], p[1], `${ADI[ad]} %${km(Y.turkiye[ad])}`, { size: 36, weight: 800, bg: RENK[ad], k, alpha: a * (buyuk ? 1 : lerp(1, .85, vurgu)) });
+  });
+}
+
+// ── sahne 6: Konya ──
+function konya(t) {
+  if (t < T.l6 || t > T.tab + .3) return;
+  const m = P(...KONYA.merkez), renk = RENK.Kapali;
+  const s = ease.inOutSine(prog(t, T.l6 + .55, T.yok + .25));
+  if (t < T.l6 + .6) { const inis = prog(t, T.l6 + .15, T.l6 + .55); damla(m[0], m[1] - (1 - ease.inCubic(inis)) * 560, 26, renk, clamp(inis * 4)); }
+  const pts = kismi(KONYA.y, s);
+  isik(pts, renk, { w: 8 });
+  const b = pts.at(-1);
+  const bitti = t - (T.yok + .25);
+  if (b && t >= T.l6 + .55) {
+    if (bitti < 0) damla(b[0], b[1], 26, renk);
+    else {
+      halka(b[0], b[1], bitti / .7, renk, 180); halka(b[0], b[1], (bitti - .25) / .7, renk, 130);
+      damla(b[0], b[1], 26 * (1 - prog(bitti, .15, 1.1)), renk);
+      for (let i = 0; i < 16; i++) {                  // buharlaşma
+        const k = (bitti - .1 - (i % 5) * .08) / 1.3; if (k <= 0 || k >= 1) continue;
+        const x = b[0] + Math.sin(i * 2.4 + k * 4) * (14 + i * 3), y = b[1] - k * (150 + (i * 37) % 120);
+        ctx.save(); ctx.globalAlpha = (1 - k) * .8; ctx.fillStyle = '#FFC9CB'; ctx.beginPath(); ctx.arc(x, y, 6 * (1 - k) + 2, 0, 7); ctx.fill(); ctx.restore();
+      }
+      rozet(b[0], b[1] + 120, 'yol burada bitiyor', { size: 42, bg: '#F4F1EA', k: pop(t, T.yok + .45), nokta: b });
+    }
+  }
+  rozet(m[0] - 30, m[1] - 105, 'Konya', { size: 46, bg: renk, color: '#fff', k: pop(t, T.l6 + .45), nokta: m });
+}
+
+// ── başlıklar ──
+function baslik(t, DUR) {
+  const acik = { baslik: '1 il, *3 deniz*', alt: "Erzurum'a düşen yağmur nereye gider?", boy: 118, vurgu: RENK.Basra };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }]); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.l2 - .05, baslik: 'Üç damla, *üç deniz*', alt: 'Erzurum · gerçek nehir yatakları', vurgu: RENK.Basra },
+    { a: T.l3 - .1, baslik: '81 ilden *81 damla*', alt: 'il merkezinden denize' },
+    { a: T.a0 - .2, baslik: 'En uzun yol: *Ağrı*', vurgu: RENK.Basra },
+    { a: T.l5 - .1, b: T.l6 - .05, baslik: `Toprağın *%${km(Y.turkiye.Basra)}'i* Basra'ya`, alt: 'yüzölçümüne göre, beşte birden fazla', vurgu: RENK.Basra },
+    { a: T.l6 - .05, b: T.tab + .2, baslik: 'Konya: *deniz yok*', alt: `Türkiye'nin %${km(Y.turkiye.Kapali)}'i kapalı havza`, vurgu: RENK.Kapali },
+  ]);
+}
+
+const satirlar = Y.iller.map(i => ({ ad: i.ad, deger: ADI[i.hedef], renk: RENK[i.hedef] }));
+
+function kare(t) {
+  const DUR = VO.duration;
+  kamKur(t, DUR); katmanlar(t); R.render(sahne, kamera);
+  ctx.drawImage(R.domElement, 0, 0, W, H);
+  HYS.vignette(.5);
+  const dongu = t > T.don - .4;
+  const tt = dongu ? t - DUR : t;
+  yagmur(t > T.don - .4 ? tt : t, t < T.l2 ? 1 : dongu ? prog(t, T.don - .4, T.don) : 1 - prog(t, T.l2, T.l2 + 1) + .7 * win(t, T.l3, T.akit + .4, .3));
+  if (tt < T.l2 + .2) { if (!dongu || t > T.tab + .5) { ctx.save(); ctx.globalAlpha = 1 - prog(tt, T.l2, T.l2 + .2); acilis(tt); ctx.restore(); } }
+  ucYol(t); seksenBir(t); agri(t); paylar(t); konya(t);
+}
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [6], drone: { gain: .02 },
+  async init() { zaman(VO.duration); await sahneKur(); },
+  times: () => T,
+  scenes: () => { const b = [['uc-damla', 0], ['uc-yol', T.l2], ['81-damla', T.l3], ['agri', T.l4], ['pay', T.l5], ['konya', T.l6], ['tablo', T.tab], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare(t); },
+  header(t) {
+    baslik(t, VO.duration);
+    tablo(t, T.tab, { baslik: 'Senin damlan *nereye?*', not: 'il merkezine düşen damlanın vardığı yer', satirlar, cagri: 'Durdur, bul, *yorumlara yaz*', bitis: T.don + .1, degerFont: SANS, punto: 29 });
+  },
+  sounds() {
+    const s = [], lib = [], f = (t, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad: 'damla', gain, hiz });
+    INIS.forEach((t, i) => { f(t, .9, [1, .86, .74][i]); s.push({ t, type: 'sub', gain: .25, f: 140, f1: 60, dur: .25 }); });
+    s.push({ t: T.l2 + .1, type: 'whoosh', dur: 1.4, gain: .1 }, { t: T.hz - .4, type: 'whoosh', dur: 1.2, gain: .1 }, { t: T.kd + .45, type: 'ping', f: 660, gain: .12 }, { t: T.hz + .7, type: 'ping', f: 784, gain: .12 }, { t: T.bs + 1.0, type: 'ping2', gain: .17 });
+    DOGUDAN.forEach((d, i) => { if (i % 4 === 0) f(T.l3 + .67 + i * .007, .28, 1 + (i % 12) * .05); });
+    for (let j = 0; j < 22; j++) s.push({ t: T.akit + .2 + j * .16, type: 'pop', f: 300 + j * 18, gain: .05 });
+    s.push({ t: T.a0 - .5, type: 'whoosh', dur: .8, gain: .12 }, { t: T.a0, type: 'rise', dur: T.a1 - T.a0, gain: .1 }, { t: T.a1, type: 'sub', gain: .55, dur: .5 }, { t: T.a1, type: 'ping2', gain: .18 });
+    s.push({ t: T.l5 - .1, type: 'whoosh', dur: .7, gain: .11 });
+    for (let i = 0; i < 7; i++) s.push({ t: T.l5 + .25 + i * .07, type: 'pop', f: 340 + i * 40, gain: .09 });
+    s.push({ t: T.b5 - .1, type: 'ping', f: 880, gain: .14 });
+    s.push({ t: T.l6, type: 'whoosh', dur: .9, gain: .13 }, { t: T.yok + .28, type: 'sub', gain: .55, f: 170, f1: 50, dur: .6 });
+    f(T.l6 + .55, .8, .7);
+    s.push({ t: T.tab + .05, type: 'chime', gain: .13 });
+    INIS.forEach((t, i) => f(VO.duration + t - 1.4, .25, [1, .86, .74][i]));
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>
