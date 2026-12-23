@@ -2,10 +2,19 @@
 
 Güncel hat `main`. Yeni iş `claude/…` dalında yapılır, bitince `main`'e alınır.
 
-## 23 Aralık 2026 temizliği
+## Silinebilecek eski dallar (23 Aralık 2026)
 
-Aşağıdaki dalların bütün commit'leri `main`'in içindeydi (`git rev-list main..dal` = 0). Geri getirmek için:
-`git push origin <sha>:refs/heads/<dal>`
+Aşağıdaki 18 dalın bütün commit'leri `main`'in içinde (`git rev-list main..dal` = 0); silmek iş kaybettirmez.
+Claude oturumundan silme ve varsayılan dal değişikliği proxy tarafından reddedildi, ikisi elle yapılmalı:
+
+1. GitHub → Settings → General → Default branch: `main` (şu an `claude/clever-newton-v18p72`).
+2. Sonra kendi bilgisayarında:
+
+```sh
+git push origin --delete claude/adoring-gauss-ysnvoe claude/blissful-ride-z4rpoj claude/charming-sagan-5orib9 claude/clever-galileo-l4m88f claude/clever-newton-v18p72 claude/exciting-bell-ij51xa claude/focused-bardeen-53pxbe claude/nice-einstein-n8zlwe claude/nice-galileo-xsindl claude/project-thread-09s9v0 claude/project-thread-cxuenw claude/project-thread-fhnjiu claude/project-thread-gnhna9 claude/project-thread-sxj8k3 claude/project-thread-xx6hfg claude/sharp-knuth-5ure3m claude/sharp-volta-6rjhcy claude/vigilant-wright-4nvgsk
+```
+
+Geri getirmek için: `git push origin <sha>:refs/heads/<dal>`
 
 | Dal | Son commit | Tarih |
 | --- | --- | --- |
