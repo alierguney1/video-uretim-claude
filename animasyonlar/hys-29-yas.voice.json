@@ -1,0 +1,67 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "1999'dan önce doğduysan, Düzce ilinden büyüksün.",
+   "caption": "1999'dan önce doğduysan, Düzce ilinden büyüksün.",
+   "holdAfter": 0.2
+  },
+  {
+   "id": "l2",
+   "text": "Haritayı geri saralım.",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l3",
+   "text": "Bin dokuz yüz doksan dokuz: Düzce daha Bolu.",
+   "caption": "1999: Düzce daha Bolu.",
+   "holdAfter": 0.25
+  },
+  {
+   "id": "l4",
+   "text": "Doksan altı: Osmaniye, Adana'nın ilçesi.",
+   "caption": "1996: Osmaniye, Adana'nın ilçesi.",
+   "holdAfter": 0.25
+  },
+  {
+   "id": "l5",
+   "text": "Doksan beş: Yalova İstanbul, Karabük Zonguldak, Kilis Antep.",
+   "caption": "1995: Yalova İstanbul, Karabük Zonguldak, Kilis Antep.",
+   "holdAfter": 0.2
+  },
+  {
+   "id": "l6",
+   "text": "Doksan iki: Ardahan ve Iğdır, Kars.",
+   "caption": "1992: Ardahan ve Iğdır, Kars.",
+   "holdAfter": 0.2
+  },
+  {
+   "id": "l7",
+   "text": "Doksan bir: Bartın, Zonguldak. Doksan: Batman ve Şırnak, Siirt.",
+   "caption": "1991: Bartın, Zonguldak. 1990: Batman ve Şırnak, Siirt.",
+   "holdAfter": 0.2
+  },
+  {
+   "id": "l8",
+   "text": "Seksen dokuz: Aksaray, Bayburt, Karaman, Kırıkkale de yok.",
+   "caption": "1989: Aksaray, Bayburt, Karaman, Kırıkkale de yok.",
+   "holdAfter": 0.4
+  },
+  {
+   "id": "l9",
+   "text": "Bin dokuz yüz seksen sekizde Türkiye sadece altmış yedi ildi.",
+   "caption": "1988'de Türkiye sadece 67 ildi.",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l10",
+   "text": "Sen doğduğunda kaç il vardı? Yorumlara yaz."
+  }
+ ]
+}

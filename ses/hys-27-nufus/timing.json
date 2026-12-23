@@ -1,0 +1,53 @@
+{
+  "duration": 30.38,
+  "lines": [
+    {
+      "id": "l1",
+      "start": 0.15,
+      "end": 1.759,
+      "text": "Bu harita sana yalan söylüyor."
+    },
+    {
+      "id": "l2",
+      "start": 2.139,
+      "end": 5.18,
+      "text": "Her nokta 10 bin kişi. Bak nasıl sıkışmışlar."
+    },
+    {
+      "id": "l3",
+      "start": 5.66,
+      "end": 8.987,
+      "text": "Şimdi her ile toprağı kadar değil, insanı kadar yer verelim."
+    },
+    {
+      "id": "l4",
+      "start": 11.367,
+      "end": 13.357,
+      "text": "İstanbul 26 kat şişiyor."
+    },
+    {
+      "id": "l5",
+      "start": 14.337,
+      "end": 17.881,
+      "text": "Kocaeli 6 kat. İzmir 3,4 kat."
+    },
+    {
+      "id": "l6",
+      "start": 18.661,
+      "end": 21.896,
+      "text": "Konya yarıya iniyor. Tunceli ise onda birine."
+    },
+    {
+      "id": "l7",
+      "start": 22.676,
+      "end": 24.575,
+      "text": "81 ilin 56'sı küçülüyor."
+    },
+    {
+      "id": "l8",
+      "start": 25.055,
+      "end": 29.177,
+      "text": "Senin ilin büyüdü mü, küçüldü mü? Durdur, bul ve yorumlara yaz."
+    }
+  ]
+}

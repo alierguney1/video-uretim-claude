@@ -1,0 +1,46 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.6,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Erzurum'a düşen yağmur, ÜÇ ayrı denize gidebilir.",
+   "caption": "Erzurum'a düşen yağmur, üç ayrı denize gidebilir."
+  },
+  {
+   "id": "l2",
+   "text": "Hangi yamaca düştüğüne bağlı: Karadeniz, Hazar ya da ta Basra Körfezi.",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l3",
+   "text": "Seksen bir ilin merkezine birer damla bıraktım ve gerçek nehirlerden akıttım.",
+   "caption": "81 ilin merkezine birer damla bıraktım, gerçek nehirlerden akıttım.",
+   "holdAfter": 1.4
+  },
+  {
+   "id": "l4",
+   "text": "En uzun yolu Ağrı'nın damlası yapıyor: iki bin dokuz yüz kilometre.",
+   "caption": "En uzun yolu Ağrı'nın damlası yapıyor: 2.900 kilometre.",
+   "holdAfter": 0.8
+  },
+  {
+   "id": "l5",
+   "text": "Türkiye'nin beşte birinden fazlasının suyu Basra Körfezi'ne akıyor.",
+   "holdAfter": 0.2
+  },
+  {
+   "id": "l6",
+   "text": "Konya'nın damlası ise hiçbir denize varamıyor.",
+   "holdAfter": 0.7
+  },
+  {
+   "id": "l7",
+   "text": "Peki senin ilinin damlası nereye gidiyor? Durdur, bul, yorumlara yaz."
+  }
+ ]
+}

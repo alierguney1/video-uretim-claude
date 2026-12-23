@@ -1,0 +1,53 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Bu harita sana yalan söylüyor.",
+   "holdAfter": 0.2
+  },
+  {
+   "id": "l2",
+   "text": "Her nokta on bin kişi. Bak nasıl sıkışmışlar.",
+   "caption": "Her nokta 10 bin kişi. Bak nasıl sıkışmışlar.",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l3",
+   "text": "Şimdi her ile toprağı kadar değil, insanı kadar yer verelim.",
+   "holdAfter": 2.2
+  },
+  {
+   "id": "l4",
+   "text": "İstanbul YİRMİ ALTI kat şişiyor.",
+   "caption": "İstanbul 26 kat şişiyor.",
+   "holdAfter": 0.8
+  },
+  {
+   "id": "l5",
+   "text": "Kocaeli altı kat. İzmir üç virgül dört kat.",
+   "caption": "Kocaeli 6 kat. İzmir 3,4 kat.",
+   "holdAfter": 0.6
+  },
+  {
+   "id": "l6",
+   "text": "Konya yarıya iniyor. Tunceli ise onda birine.",
+   "holdAfter": 0.6
+  },
+  {
+   "id": "l7",
+   "text": "Seksen bir ilin elli altısı küçülüyor.",
+   "caption": "81 ilin 56'sı küçülüyor.",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l8",
+   "text": "Senin ilin büyüdü mü, küçüldü mü? Durdur, bul ve yorumlara yaz."
+  }
+ ]
+}

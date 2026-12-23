@@ -1,0 +1,41 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.8,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "En yüksek dağa çıkarsan en çok ili görürsün, değil mi? DEĞİL.",
+   "caption": "En yüksek dağa çıkarsan en çok ili görürsün, değil mi? Değil."
+  },
+  {
+   "id": "l2",
+   "text": "Ağrı Dağı'nın tepesinden, hava tertemizse, on üç il görünüyor.",
+   "caption": "Ağrı Dağı'nın tepesinden, hava tertemizse, 13 il görünüyor.",
+   "holdAfter": 1.3
+  },
+  {
+   "id": "l3",
+   "text": "Çünkü gördüğü yerin yarısından fazlası komşu ülke.",
+   "holdAfter": 0.4
+  },
+  {
+   "id": "l4",
+   "text": "Erciyes'e çık. Bak ışık nereye kadar gidiyor.",
+   "holdAfter": 3.4
+  },
+  {
+   "id": "l5",
+   "text": "YİRMİ BİR İL. Çankırı bile. Gaziantep bile. Hatay bile.",
+   "caption": "21 il. Çankırı bile. Gaziantep bile. Hatay bile.",
+   "holdAfter": 0.8
+  },
+  {
+   "id": "l6",
+   "text": "Peki senin ilin hangi dağdan görünüyor? Durdur, bul, yorumlara yaz."
+  }
+ ]
+}

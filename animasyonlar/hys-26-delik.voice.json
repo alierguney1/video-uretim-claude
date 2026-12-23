@@ -1,0 +1,50 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Çocukken kazarsan Çin'e çıkacağını sanıyordun. ÇIKMAZSIN.",
+   "caption": "Çocukken kazarsan Çin'e çıkacağını sanıyordun. Çıkmazsın."
+  },
+  {
+   "id": "l2",
+   "text": "Ankara'dan dümdüz kaz. Dünya'nın öbür ucunda okyanusun ortasından çıkarsın.",
+   "holdAfter": 0.25
+  },
+  {
+   "id": "l3",
+   "text": "Hangi ilden kazarsan kaz, seksen birinin de karşısı su.",
+   "caption": "Hangi ilden kazarsan kaz, 81'inin de karşısı su."
+  },
+  {
+   "id": "l4",
+   "text": "Ve hepsine en yakın kara aynı küçücük ada: Rapa.",
+   "holdAfter": 0.45
+  },
+  {
+   "id": "l5",
+   "text": "Bu tünele atlarsan, sürtünme olmasa, otuz sekiz dakikada karşıdasın.",
+   "caption": "Bu tünele atlarsan, sürtünme olmasa, 38 dakikada karşıdasın."
+  },
+  {
+   "id": "l6",
+   "text": "Merkezden saatte otuz beş bin kilometreyle geçersin.",
+   "caption": "Merkezden saatte 35 bin kilometreyle geçersin.",
+   "holdAfter": 0.2
+  },
+  {
+   "id": "l7",
+   "text": "Çin'e çıkmak mı istiyorsun? Arjantin'den kazman lazım.",
+   "holdAfter": 0.35
+  },
+  {
+   "id": "l8",
+   "text": "Senin ilinden kazsak, karaya kaç kilometre kalır? Durdur ve bul. Sen olsan atlar mıydın? Yorumlara yaz."
+  }
+ ]
+}
