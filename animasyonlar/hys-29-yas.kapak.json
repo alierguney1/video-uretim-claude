@@ -1,8 +1,8 @@
 {
   "kaynak": "hys-29-yas.html",
   "varyantlar": [
-    { "ad": "duzce", "tur": "meydan okuma", "t": 0.5, "zoom": { "x": 540, "y": 900, "olcek": 1.15, "dy": 110 }, "baslik": ["DÜZCE'DEN", "*BÜYÜK MÜSÜN?*"], "baslikY": 290, "boyut": 160, "alt": "Sen doğduğunda *kaç il* vardı?", "altY": 1520 },
-    { "ad": "altmis", "tur": "sayı şoku", "t": 31.5, "zoom": { "x": 540, "y": 960, "olcek": 1.25, "dy": 60 }, "baslik": ["TÜRKİYE", "*67 İLDİ*"], "baslikY": 290, "boyut": 200, "alt": "Haritayı *geri saralım*", "altY": 1500 },
-    { "ad": "kac", "tur": "kendi ilin", "t": 27.9, "zoom": { "x": 540, "y": 960, "olcek": 1.2, "dy": 80 }, "baslik": ["SEN DOĞUNCA", "*KAÇ İLDİ?*"], "baslikY": 290, "boyut": 170, "alt": "14 il *sonradan* geldi", "altY": 1500 }
+    { "ad": "duzce", "tur": "meydan okuma", "t": 0.5, "zoom": { "x": 540, "y": 900, "olcek": 1.15, "dy": 280 }, "baslik": ["DÜZCE'DEN", "*BÜYÜK MÜSÜN?*"], "baslikY": 290, "boyut": 160, "alt": "Sen doğduğunda *kaç il* vardı?", "altY": 1520 },
+    { "ad": "altmis", "tur": "sayı şoku", "t": 31.5, "zoom": { "x": 540, "y": 960, "olcek": 1.25, "dy": 190 }, "baslik": ["TÜRKİYE", "*67 İLDİ*"], "baslikY": 290, "boyut": 200 },
+    { "ad": "kac", "tur": "kendi ilin", "t": 28.4, "zoom": { "x": 540, "y": 960, "olcek": 1.2, "dy": 190 }, "baslik": ["SEN DOĞUNCA", "*KAÇ İLDİ?*"], "baslikY": 290, "boyut": 170 }
   ]
 }
