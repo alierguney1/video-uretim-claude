@@ -80,7 +80,10 @@ farklı bir şey yayınlama. Metni değiştirme, uydurma.
       tags: youtube.etiketler, privacyStatus: youtube.gizlilik, categoryId: youtube.kategori}]`.
       `ready: true` ise `vidiq_social_post_publish {postId, revision}`. Sonra `vidiq_social_post_status` ile
       video adresi çıkana kadar izle (YouTube doğrulama isterse dur, raporla).
-   5. **Instagram:** `vidiq_instagram_publish_reel {platformAccountId, videoUrl, caption: instagram.aciklama,
+   5. **Instagram (23 Ara 2026'dan beri):** `vidiq_instagram_publish_reel` kaldırıldı. Reels, YouTube ile aynı taslağa
+      `{platform:"INSTAGRAM", platformAccountId, text: instagram.aciklama, isAiGenerated: instagram.aiEtiketi}` hedefi
+      eklenerek gider (TikTok da aynı taslakta); `vidiq_social_post_status` ile permalink beklenir. Eski yol (artık yok):
+      `vidiq_instagram_publish_reel {platformAccountId, videoUrl, caption: instagram.aciklama,
       isAiGenerated: instagram.aiEtiketi}` → `mcpJobId` dönerse `vidiq_job_poll` ile bekle, sonra aynı araçla
       `mcpJobId`; `containerId` dönerse `IN_PROGRESS` bitene dek `containerId` ile tekrar çağır →
       `PUBLISHED` + permalink.
