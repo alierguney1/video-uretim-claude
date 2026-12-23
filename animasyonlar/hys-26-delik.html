@@ -79,7 +79,7 @@ async function sahneKur() {
   const alfa = document.createElement('canvas'); alfa.width = alfa.height = 256;
   const ax = alfa.getContext('2d'); ax.fillStyle = '#000'; ax.fillRect(0, 0, 256, 256); ax.filter = 'blur(10px)'; ax.fillStyle = '#fff'; ax.fillRect(22, 22, 212, 212);
   PAS = new THREE.Mesh(kureGeo(pb[0], pb[1], pb[2], pb[3], 100, 100, 1.0004), new THREE.MeshBasicMaterial({ map: doku(pas), alphaMap: new THREE.CanvasTexture(alfa), transparent: true, depthWrite: false }));
-  PAS.renderOrder = 2;
+  PAS.renderOrder = 2; PAS.material.color.setScalar(1.9);
   sahne.add(ARKA, ON, PAS);
 }
 
@@ -110,9 +110,9 @@ function zaman(DUR) {
 
 // ── kamera: [boylam, enlem, ölçek] ──
 function kamAt(t) {
-  if (t > T.tab + .3) return [34, 30, 1.0];
+  if (t > T.tab + .3) return [78, 22, 1.22];
   const yol = [
-    [0, [31, 30, 1.0]], [T.cin - .2, [40, 32, 1.02]], [T.cin + .75, [104, 30, 1.06]], [T.l2 - .1, [106, 30, 1.08]],
+    [0, [78, 22, 1.22]], [T.cin - .2, [84, 24, 1.2]], [T.cin + .75, [104, 30, 1.08]], [T.l2 - .1, [106, 30, 1.1]],
     [T.l2 + .75, [38, 30, 1.25]], [T.kaz + .35, [118, 6, 1.02]], [T.obur + .35, [122, 4, 1.02]], [T.ocean + .5, [-147, -36, 1.9]],
     [T.l3 + .7, [-145.5, -39.5, 3.7]], [T.l4 - .1, [-145.5, -39.5, 3.8]], [T.rapa + .2, [-145, -34, 3.3]], [T.l5 - .1, [-145, -33.5, 3.45]],
     [T.l6 + 1.0, [-145, -33.5, 3.45]], [T.l7 - .15, [80, 30, 1.05]], [T.l7 + .9, [108, 34, 1.3]], [T.cin2 + .15, [-64, -30, 1.3]],
@@ -131,7 +131,7 @@ function kamKur(t) {
   return { lon, lat, k, D, Rpx: 3582 / Math.sqrt(D * D - 1) };
 }
 /** küre ne kadar saydam (röntgen) */
-const rontgen = t => Math.max(win(t, T.kaz - .15, T.ocean + .1, .45), win(t, T.cin2 + .7, T.tab + .5, .6), .55 * win(t, -1, T.cin - .2, .3) * 0);
+const rontgen = t => Math.max(win(t, T.kaz - .15, T.ocean + .1, .45), win(t, T.cin2 + .7, T.tab + .5, .6), .5 * win(t, -2, T.cin + .5, .5));
 
 // ── arka plan: yıldızlar + hale ──
 const YILDIZ = (() => { let s = 11; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); return Array.from({ length: 260 }, () => [r() * W, r() * H, r() * 1.8 + .4, r()]); })();
@@ -288,17 +288,17 @@ function kesit(t) {
   const la = a * (1 - yak);
   rozet(CX + 150, CY - RK - 20, 'Ankara', { size: 42, bg: ORANGE, color: '#fff', alpha: la, nokta: [CX, CY - RK] });
   rozet(CX - 170, CY + RK + 25, 'Pasifik', { size: 42, bg: '#3E9BC4', color: '#fff', alpha: la, nokta: [CX, CY + RK] });
-  text('mağma değil, taş: manto', CX + 40, CY - RK * .66, 30, { weight: 700, alpha: la * prog(t, T.l5 + .6, T.l5 + .9), maxW: 300 });
-  text('dış çekirdek', CX + 40, CY - RK * .34, 30, { weight: 700, alpha: la * prog(t, T.l5 + .75, T.l5 + 1.05), color: '#22130a' });
+  rozet(CX + 200, CY - RK * .66, 'manto: katı kaya', { size: 36, bg: '#0B141B', color: '#F4F1EA', alpha: la * prog(t, T.l5 + .6, T.l5 + .9) });
+  rozet(CX - 190, CY - RK * .3, 'sıvı demir', { size: 36, bg: '#0B141B', color: '#F4F1EA', alpha: la * prog(t, T.l5 + .75, T.l5 + 1.05) });
   // saat
   if (t < T.l6 - .1) {
     const sn = Math.round(tf), mm = String(Math.floor(sn / 60)).padStart(2, '0'), ss = String(sn % 60).padStart(2, '0');
     ctx.save(); ctx.globalAlpha = a * .95; ctx.fillStyle = '#0B141B'; ctx.beginPath(); ctx.roundRect(SAFE.x0, 520, 330, 122, 24); ctx.fill(); ctx.restore();
     textTab(`${mm}:${ss}`, SAFE.x0 + 165, 607, 82, { weight: 700, alpha: a, align: 'center', color: t >= T.varis ? ORANGE : C.text });
   } else {
-    ctx.save(); ctx.globalAlpha = a * yak * .95; ctx.fillStyle = '#0B141B'; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 30, 1205, 800, 160, 30); ctx.fill(); ctx.restore();
-    const gen = textTab(km(Math.round(v)), SAFE.x0 + 70, 1322, 116, { weight: 700, alpha: a * yak, color: '#FFD25E' });
-    text('km/sa', SAFE.x0 + 90 + gen, 1322, 54, { weight: 800, alpha: a * yak });
+    ctx.save(); ctx.globalAlpha = a * yak * .95; ctx.fillStyle = '#0B141B'; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 30, 1150, 800, 160, 30); ctx.fill(); ctx.restore();
+    const gen = textTab(km(Math.round(v)), SAFE.x0 + 70, 1267, 116, { weight: 700, alpha: a * yak, color: '#FFD25E' });
+    text('km/sa', SAFE.x0 + 90 + gen, 1267, 54, { weight: 800, alpha: a * yak });
     rozet(CX + 250, CY - 60, 'Dünya’nın merkezi', { size: 36, bg: '#F4F1EA', alpha: a * yak, nokta: sc([CX + 14, CY]) });
   }
   if (t >= T.varis && t < T.l6 - .1) halka(CX, CY + RK, prog(t, T.varis, T.varis + .8), '#7FD8F2', 150);
@@ -330,6 +330,12 @@ function arjantin(t) {
   const pa = pinle(...PEKA, ORANGE, 15, son * prog(t, T.cin2, T.cin2 + .25), t);
   if (pa) { rozet(pa[0], pa[1] + 110, 'buradan kaz', { size: 48, bg: ORANGE, color: '#fff', k: pop(t, T.cin2 + .1), alpha: son, nokta: pa }); toprak(t, pa[0], pa[1], son * win(t, T.cin2 + .2, T.cin2 + 2.1, .3)); }
   if (p >= 1) { const q = Pl(...PEKIN); halka(q[0], q[1], prog(t, T.cin2 + 2.0, T.cin2 + 2.8), ORANGE, 170); }
+  const yan = son * prog(t, T.cin2 + 1.3, T.cin2 + 1.6);
+  if (yan > 0) {
+    const a = Pl(...PEKA), b = Pl(...PEKIN);
+    rozet(a[0] + 40, a[1] + 90, 'Arjantin', { size: 46, bg: ORANGE, color: '#fff', alpha: yan, nokta: a });
+    rozet(b[0] - 40, b[1] - 90, 'Pekin', { size: 46, bg: '#F4F1EA', alpha: yan, nokta: b });
+  }
 }
 
 // ── açılış ──
@@ -362,19 +368,33 @@ function kare(t) {
   const DUR = VO.duration;
   const kam = kamKur(t > T.don ? t - DUR : t);
   uzay(t, kam);
-  const x = rontgen(t);
+  const x = rontgen(t > T.don - .4 ? t - DUR : t);
   ON.material.opacity = lerp(1, .42, x); ON.material.depthWrite = x < .02;
   ARKA.visible = x > .02; ARKA.material.opacity = .55 * x;
   PAS.visible = kam.k > 1.7 && x < .3; PAS.material.opacity = clamp((kam.k - 1.7) / 1);
   R.render(sahne, kamera); ctx.drawImage(R.domElement, 0, 0, W, H);
+  if (kam.k > 1.6 && x < .2 && t < T.l5 + .3) {
+    const a = .16 * clamp((kam.k - 1.6) / .8) * (1 - prog(t, T.l5 - .1, T.l5 + .3));
+    for (let lo = -185; lo <= -105; lo += 10) isik(yuzey(Array.from({ length: 41 }, (_, i) => [lo, -70 + i * 2])), '#8FC1D8', { w: 1.5, alpha: a, hale: false });
+    for (let la = -60; la <= -10; la += 10) isik(yuzey(Array.from({ length: 41 }, (_, i) => [-185 + i * 2, la])), '#8FC1D8', { w: 1.5, alpha: a, hale: false });
+  }
   const tt = t > T.don - .4 ? t - DUR : t;
   if (t < T.l3) {
     trCiz(t);
     tunel(ANK, ease.inOutCubic(prog(t, T.kaz - .1, T.obur + .3)), x, ORANGE, 10);
     if (x > .05) { const c = ekran(new THREE.Vector3()); hale(c[0], c[1], kam.Rpx * .24, '#FF9A3C', x * .85); hale(c[0], c[1], kam.Rpx * .5, '#B2461F', x * .5); }
   }
+  // açılış kazısı: Türkiye'den içeri, ucunda soru işareti
+  if (tt < T.cin + .5) {
+    const a = 1 - prog(tt, T.cin - .1, T.cin + .35), p = lerp(.2, .62, ease.inOutSine(prog(tt, 0, T.cin)));
+    tunel(ANK, p, a, ORANGE, 12);
+    const u = ekran(vec(...ANK).lerp(vec(...ANKA), p));
+    if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#F4F1EA'; ctx.beginPath(); ctx.arc(u[0], u[1], 46 + 3 * Math.sin(tt * 8), 0, 7); ctx.fill(); ctx.restore(); text('?', u[0], u[1] + 23, 68, { align: 'center', color: '#0B141B', alpha: a }); }
+  }
   if (tt < T.l2 + .2) { ctx.save(); ctx.globalAlpha = 1 - prog(tt, T.l2 - .1, T.l2 + .2); if (t <= T.don - .4 || t > T.don) acilis(tt); ctx.restore(); }
   if (t < T.ocean && t >= T.l2) { const p = pinle(...ANK, ORANGE, 14, 1, t); if (p) rozet(p[0] - 130, p[1] - 70, 'Ankara', { size: 44, bg: ORANGE, color: '#fff', k: pop(t, T.l2 + .2), alpha: 1 - prog(t, T.ocean - .3, T.ocean), nokta: p }); }
+  const yan = win(t, T.kaz + .4, T.ocean - .25, .25);
+  if (yan > 0) { const b = Pl(...ANKA); rozet(b[0] - 90, b[1] + 80, 'öbür uç', { size: 40, bg: '#7FD8F2', alpha: yan * prog(t, T.obur, T.obur + .3), nokta: b }); }
   if (t > T.obur && t < T.l3) { const p = pinle(...ANKA, '#7FD8F2', 15, win(t, T.obur + .2, T.l3 + .2, .2), t); if (p) { halka(p[0], p[1], prog(t, T.ocean, T.ocean + .8), '#7FD8F2', 190); halka(p[0], p[1], prog(t, T.ocean + .3, T.ocean + 1.1), '#7FD8F2', 130); } }
   cinCiz(t); antiCiz(t); seksenBir(t); rapaCiz(t); kesit(t); arjantin(t);
   HYS.vignette(.42);
