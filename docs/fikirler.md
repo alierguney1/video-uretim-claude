@@ -33,3 +33,14 @@ Ekrandaki her sayı kodda gerçek veriden hesaplanır ([STYLE.md](../STYLE.md)).
 
 İşe yarayanlar: durdur-bul listesi ve gizli detay (`70 Karaman === #70`), `headerSeq` + kinetik altyazı + `statPill` + `meter`,
 en az 3 farklı formülden kapak.
+
+## Yön arayışı: haritada hikâyeler (2026-12-24, henüz karar değil)
+
+Kanalı "Harita Yalan Söyler"den, geo data ile haritanın üstünde hikâye anlatan daha geniş bir şeye çevirme isteği.
+Daha yüksek render kalitesi için Blender ya da başka araç denenebilir. İlham:
+[Jakarta, rebuilt in code](ilham/jakarta-rebuilt-in-code.md).
+
+Denenecekler (araştırılmadı):
+
+- 8–10 sn'lik tek sahne testi: aynı yer three.js ve Blender ile; görünüş ve render süresi karşılaştırılır.
+- Veri: OpenStreetMap (bina, yol; atıf zorunlu), Copernicus / SRTM (arazi). `galata-1682` bu verilerle Godot'ta sokak kuruyor.
