@@ -1,7 +1,7 @@
 {
   "ad": "hys-33-sinir",
-  "onay": false,
-  "zaman": null,
+  "onay": true,
+  "zaman": "2027-01-01T00:00:00+03:00",
   "kapak": "kac",
   "not": "Ali izlemeden onay verilmeyecek.",
   "youtube": {

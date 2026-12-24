@@ -1,7 +1,7 @@
 {
   "ad": "hys-28-zirve",
-  "onay": false,
-  "zaman": null,
+  "onay": true,
+  "zaman": "2026-12-27T00:00:00+03:00",
   "kapak": "erciyes",
   "not": "Ali izlemeden onay verilmeyecek.",
   "youtube": {

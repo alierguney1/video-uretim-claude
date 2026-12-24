@@ -1,7 +1,7 @@
 {
   "ad": "hys-34-koy",
-  "onay": false,
-  "zaman": null,
+  "onay": true,
+  "zaman": "2027-01-02T00:00:00+03:00",
   "kapak": "kac",
   "not": "Ali izlemeden onay verilmeyecek.",
   "youtube": {

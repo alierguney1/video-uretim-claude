@@ -1,7 +1,7 @@
 {
   "ad": "hys-26-delik",
-  "onay": false,
-  "zaman": null,
+  "onay": true,
+  "zaman": "2026-12-25T00:00:00+03:00",
   "kapak": "cin",
   "not": "Ali izlemeden onay verilmeyecek.",
   "youtube": {

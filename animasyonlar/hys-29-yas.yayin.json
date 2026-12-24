@@ -1,7 +1,7 @@
 {
   "ad": "hys-29-yas",
-  "onay": false,
-  "zaman": null,
+  "onay": true,
+  "zaman": "2026-12-28T00:00:00+03:00",
   "kapak": "duzce",
   "not": "Ali izlemeden onay verilmeyecek.",
   "youtube": {

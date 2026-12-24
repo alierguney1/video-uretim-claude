@@ -17,7 +17,7 @@ Ortak fikir havuzu. Yeni fikir ve karar buraya tek satır olarak eklenir. Uzun p
 `10` Anamur · `11` Kuzey · `12` Batı · `13` Vergi · `14` Konya (Voronoi) · `16` Plaka nüfus · `18` Uzun gece · `19` İl merkezi ·
 `20` Yokuş yarışı · `21` Masa · `22` En sıradan il · `23` Yılbaşı (kuyrukta, 30 Aralık) · `24` Katlanan harita
 
-Hazır, Ali'nin onayını bekliyor (`onay: false`): `25` Yağmur damlası hangi denize · `26` Delik kazsak nereden çıkarız ·
+Onaylandı, kuyrukta (Ali, 24 Ara: günde bir; 24 Ara – 2 Oca): `25` Yağmur damlası hangi denize · `26` Delik kazsak nereden çıkarız ·
 `27` Nüfusa göre harita · `28` Hangi dağdan ilin görünür · `29` Sen doğduğunda kaç il vardı ·
 `30` Atatürk Barajı İstanbul'a · `31` Eyfel'den yüksektesin · `32` Kıyı kaç km · `33` Edirne'den Hakkâri'ye kaç sınır ·
 `34` Kaç tane Yeniköy var

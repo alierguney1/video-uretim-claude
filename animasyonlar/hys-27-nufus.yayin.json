@@ -1,7 +1,7 @@
 {
   "ad": "hys-27-nufus",
-  "onay": false,
-  "zaman": null,
+  "onay": true,
+  "zaman": "2026-12-26T00:00:00+03:00",
   "kapak": "ist",
   "not": "Ali izlemeden onay verilmeyecek.",
   "youtube": {
