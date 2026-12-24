@@ -1,8 +1,57 @@
 {
-  "kaynak": "hys-33-sinir.html",
-  "varyantlar": [
-    { "ad": "kac", "tur": "meydan okuma", "t": 8.9, "zoom": { "x": 540, "y": 860, "olcek": 1.0, "dy": 230 }, "baslik": ["EDİRNE → HAKKÂRİ", "*KAÇ İL?*"], "baslikY": 290, "boyut": 150 },
-    { "ad": "yozgat", "tur": "sürpriz", "t": 19.2, "zoom": { "x": 540, "y": 860, "olcek": 1.08, "dy": 200 }, "baslik": ["HERKESE", "*EN YAKIN İL*"], "baslikY": 290, "boyut": 180 },
-    { "ad": "senin", "tur": "kendi ilin", "t": 7.0, "zoom": { "x": 540, "y": 860, "olcek": 1.05, "dy": 220 }, "baslik": ["İLİNDEN", "*KAÇ SINIR?*"], "baslikY": 290, "boyut": 190 }
-  ]
+ "kaynak": "hys-33-sinir.html",
+ "varyantlar": [
+  {
+   "ad": "kac",
+   "tur": "meydan okuma",
+   "t": 0.5,
+   "zoom": {
+    "x": 540,
+    "y": 860,
+    "olcek": 1.0,
+    "dy": 330
+   },
+   "baslik": [
+    "EDİRNE'DEN",
+    "HAKKÂRİ'YE",
+    "*KAÇ SINIR?*"
+   ],
+   "baslikY": 270,
+   "boyut": 165
+  },
+  {
+   "ad": "yozgat",
+   "tur": "sürpriz",
+   "t": 19.2,
+   "zoom": {
+    "x": 540,
+    "y": 860,
+    "olcek": 1.08,
+    "dy": 200
+   },
+   "baslik": [
+    "HERKESE",
+    "*EN YAKIN İL*"
+   ],
+   "baslikY": 290,
+   "boyut": 180
+  },
+  {
+   "ad": "senin",
+   "tur": "kendi ilin",
+   "t": 7.0,
+   "zoom": {
+    "x": 540,
+    "y": 860,
+    "olcek": 1.05,
+    "dy": 220
+   },
+   "baslik": [
+    "İLİNDEN",
+    "*KAÇ SINIR?*"
+   ],
+   "baslikY": 290,
+   "boyut": 190
+  }
+ ]
 }
