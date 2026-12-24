@@ -43,6 +43,7 @@ const SU = '#3FB8FF', TURUNCU = '#FF7A3D';
 const KUPY = 1.35;
 const EXAG = { 'İstanbul': 16, 'Yalova': 4.5, 'Sivas': 7 };
 const KUP = Math.cbrt(BARAJ.hacim) / 1000; // km
+const KAPAK = /nohead/.test(location.search); // kapakta ekran yazıları çizilmez
 
 let R, sahne, kamera;
 const MODEL = {};
@@ -259,6 +260,7 @@ function kare(t) {
   R.render(sahne, kamera); ctx.drawImage(R.domElement, 0, 0, W, H);
   HYS.vignette(.4);
 
+  if (KAPAK) return;
   // küp etiketi: kenar ölçüsü
   const ka = tt < T.l3 ? 1 - prog(tt, T.l3 - .25, T.l3) : 0;
   if (ka > 0) {
