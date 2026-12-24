@@ -72,11 +72,11 @@ ham = sum(map(uzunluk, parcalar)); print('ham nokta zinciri', round(ham))
 from shapely.geometry import LineString
 def sade(c, t): return [[round(x, 4), round(y, 4)] for x, y in LineString(c).simplify(t).coords]
 # çizim için kara: Türkiye (il sınırı ∩ GSHHG) ve çevre ülkeler
-BOLGE = box(18, 24, 54, 52)
+BOLGE = box(10, 8, 62, 60)
 kara = []
 for s in shapefile.Reader(os.path.join(SHP, 'GSHHS_shp', 'f', 'GSHHS_f_L1.shp')).iterShapes():
     x0, y0, x1, y1 = s.bbox
-    if x1 < 18 or x0 > 54 or y1 < 24 or y0 > 52 or (x1 - x0) * (y1 - y0) < .004: continue
+    if x1 < 10 or x0 > 62 or y1 < 8 or y0 > 60 or (x1 - x0) * (y1 - y0) < .004: continue
     g = shape(s.__geo_interface__).intersection(BOLGE)
     kara += [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon']
 KARA = unary_union([q.buffer(0) for q in kara])
