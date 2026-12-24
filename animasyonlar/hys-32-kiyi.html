@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkiye'nin kıyısı kaç km?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0F1C26; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-32-kiyi/voice.wav" preload="auto"></audio>
+<script src="../veri/hys-32/kiyi.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 32 — "Türkiye'nin kıyısı kaç kilometre? Cetveline bağlı."
+// Kıyı: GSHHG tam çözünürlük (anakara, ada yok); pergel (Richardson) yöntemi. hys-32-kiyi.brief.md.
+
+/*VO:BEGIN*/ const VO = {"duration":32.01,"lines":[{"id":"l1","start":0.15,"end":3.645,"text":"Türkiye'nin kıyısı kaç kilometre? Cevap, cetveline bağlı."},{"id":"l2","start":4.125,"end":7.024,"text":"200 km'lik cetvelle: 2.796 km."},{"id":"l3","start":7.604,"end":10.979,"text":"50 km'lik cetvelle: 3.595 km."},{"id":"l4","start":11.559,"end":15.327,"text":"10 km: 4.610 km. Her koy yeni yol ekliyor."},{"id":"l5","start":15.907,"end":18.363,"text":"1 km: 5.893 km!"},{"id":"l6","start":19.143,"end":23.288,"text":"Cetvel küçüldükçe kıyı uzuyor. Buna kıyı paradoksu deniyor."},{"id":"l7","start":23.868,"end":27.055,"text":"Sık duyduğun 8.333 km, adalarla birlikte."},{"id":"l8","start":27.635,"end":30.514,"text":"Sence bu kıyının gerçek uzunluğu var mı? Yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, basliklar, rozet, isik, hale } = SAHNE;
+const CS = Math.cos(39 * Math.PI / 180), KMD = 111.195;
+const M = (lon, lat) => [(lon - 35.3) * CS * 100, -(lat - 39) * 100];
+const nok = v => Math.round(v).toLocaleString('tr-TR');
+const RENK = { 200: '#FF5A5F', 50: '#FF9F43', 10: '#FFD25E', 1: '#7FF0C8' };
+const CETVEL = Object.fromEntries(KIYI.cetvel.map(c => [c.r, c]));
+
+const yol = (halkalar, p = new Path2D(), kapat = true) => { for (const r of halkalar) { r.forEach((c, i) => { const [x, y] = M(c[0], c[1]); i ? p.lineTo(x, y) : p.moveTo(x, y); }); if (kapat) p.closePath(); } return p; };
+const TR_KARA = yol(KIYI.kara), DIGER = yol(KIYI.diger);
+const KIYI_YOL = yol(KIYI.kiyi, new Path2D(), false);
+const KIYI_PTS = KIYI.kiyi.map(l => l.map(c => M(c[0], c[1])));
+// cetvel yolları: her parça ayrı; uzunluk (adım) toplam
+const YOL = {};
+for (const r of [200, 50, 10]) {
+  const parca = CETVEL[r].yol.map(l => l.map(c => M(c[0], c[1])));
+  YOL[r] = { parca, adim: parca.reduce((a, l) => a + l.length - 1, 0), km: CETVEL[r].km };
+}
+const HAM_KM = (() => { let u = []; for (const l of KIYI_PTS) { let t = [0]; for (let i = 1; i < l.length; i++) t.push(t[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1])); u.push(t); } return u; })();
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+function zaman(DUR) {
+  T = { l2: L[1].start, l3: L[2].start, l4: L[3].start, koy: wt(VO, 3, 'Her koy'), l5: L[4].start, l6: L[5].start, l7: L[6].start, l8: L[7].start, don: DUR - .55 };
+  T.yur = { 200: [-1.1, L[1].end - .5], 50: [T.l3 + .1, T.l3 + 2.9], 10: [T.l4 + .1, T.l4 + 3.4], 1: [T.l5 + .1, T.l5 + 1.9] };
+}
+const ilerleme = (r, t) => ease.inOutSine(prog(t, T.yur[r][0], T.yur[r][1]));
+
+// ── kamera [boylam, enlem, ekrandaki boylam genişliği, harita merkezi y] ──
+const TAM = [35.35, 39.1, 20.2, 870], EGE = [28.0, 36.85, 2.5, 870];
+function kamAt(t) {
+  if (t > T.don - .05) return TAM;
+  const k = [[0, TAM], [T.l4 - .2, TAM], [T.l4 + .5, [28.6, 36.9, 5.5, 870]], [T.koy, EGE], [T.l5 - .35, [27.9, 36.85, 2.2, 870]], [T.l5 + .2, TAM], [T.l6 - .1, TAM], [T.l6 + .5, [35.35, 39.1, 20.2, 700]],
+    [T.l8 - .2, [35.35, 39.1, 20.2, 700]], [T.l8 + .8, [28.3, 36.75, 1.6, 850]], [T.don - .05, [28.34, 36.75, 1.45, 850]]];
+  let i = 0; while (i < k.length - 2 && t >= k[i + 1][0]) i++;
+  const [ta, a] = k[i], [tb, b] = k[i + 1], q = ease.inOutCubic(prog(t, ta, tb));
+  return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), q)), lerp(a[3], b[3], q)];
+}
+let K = { s: 1, ox: 0, oy: 0 };
+function kamKur(t) {
+  const [lon, lat, gen, my] = kamAt(t), s = W / (gen * CS * 100), [cx, cy] = M(lon, lat);
+  K = { s, ox: W / 2 - cx * s, oy: my - cy * s, gen };
+}
+const E = ([x, y]) => [x * K.s + K.ox, y * K.s + K.oy];
+const haritaTr = () => ctx.setTransform(K.s, 0, 0, K.s, K.ox, K.oy);
+const km2px = km => km / KMD * 100 * K.s;
+
+function zemin(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = ctx.createRadialGradient(540, 870, 100, 540, 870, 1300);
+  g.addColorStop(0, '#173447'); g.addColorStop(1, '#0A151D'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(150,200,230,.08)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let lon = 20; lon <= 50; lon += 1) { const x = E(M(lon, 39))[0]; if (x > -10 && x < W + 10) { ctx.moveTo(x, 0); ctx.lineTo(x, H); } }
+  for (let lat = 30; lat <= 48; lat += 1) { const y = E(M(35, lat))[1]; if (y > -10 && y < H + 10) { ctx.moveTo(0, y); ctx.lineTo(W, y); } }
+  ctx.stroke();
+}
+function harita(t, parlak) {
+  haritaTr();
+  ctx.fillStyle = '#2A3D49'; ctx.fill(DIGER);
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 16; ctx.fillStyle = '#E8E2D4'; ctx.fill(TR_KARA); ctx.restore();
+  // gerçek kıyı: ince turkuaz hale
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(70,190,220,.22)'; ctx.lineWidth = 16 / K.s; ctx.stroke(KIYI_YOL); ctx.restore();
+  ctx.strokeStyle = parlak; ctx.lineWidth = clamp(K.s * .5, 2.2, 4) / K.s; ctx.stroke(KIYI_YOL);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/** r km'lik pergel yürüyüşü: k = 0..1 */
+function yuru(t, r, a) {
+  if (a <= .001) return;
+  const Y = YOL[r], k = ilerleme(r, t), renk = RENK[r];
+  let kalan = k * Y.adim, uc = null;
+  ctx.save(); ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const w = r === 200 ? 11 : r === 50 ? 8 : 6;
+  for (const l of Y.parca) {
+    // iki parça aynı anda yürür
+    const n = k * (l.length - 1);
+    if (n <= 0) continue;
+    const pts = [E(l[0])];
+    for (let i = 1; i <= Math.floor(n); i++) pts.push(E(l[i]));
+    const i = Math.floor(n);
+    if (i < l.length - 1) { const p = E(l[i]), q = E(l[i + 1]), f = n - i; pts.push([lerp(p[0], q[0], f), lerp(p[1], q[1], f)]); if (l === Y.parca[0]) uc = { p, ucu: pts[pts.length - 1], q }; }
+    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = w + 6; ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke();
+    ctx.strokeStyle = renk; ctx.lineWidth = w; ctx.stroke();
+    if (r >= 10 || K.gen < 8) { ctx.fillStyle = '#fff'; for (let j = 0; j <= i; j++) { const p = E(l[j]); ctx.beginPath(); ctx.arc(p[0], p[1], w * .62, 0, 7); ctx.fill(); } }
+  }
+  // pergel dairesi ve açıklığı
+  if (uc && k < .999) {
+    const rp = km2px(r);
+    ctx.strokeStyle = renk; ctx.globalAlpha = a * .7; ctx.lineWidth = 3; ctx.setLineDash([10, 9]); ctx.beginPath(); ctx.arc(uc.p[0], uc.p[1], rp, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = a; ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.beginPath();
+    const mx = (uc.p[0] + uc.q[0]) / 2, my = (uc.p[1] + uc.q[1]) / 2 - Math.max(46, rp * .8);
+    ctx.moveTo(...uc.p); ctx.lineTo(mx, my); ctx.lineTo(...uc.q); ctx.stroke();
+    ctx.fillStyle = renk; ctx.beginPath(); ctx.arc(mx, my, 15, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function hamCizgi(t, a) {
+  if (a <= .001) return;
+  const k = ilerleme(1, t);
+  ctx.save(); ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  KIYI_PTS.forEach((l, n) => {
+    const tk = HAM_KM[n], son = tk[tk.length - 1] * k;
+    ctx.beginPath(); for (let i = 0; i < l.length && tk[i] <= son; i++) { const p = E(l[i]); i ? ctx.lineTo(...p) : ctx.moveTo(...p); }
+    ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = RENK[1]; ctx.lineWidth = 5; ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function sayac(t, r, a) {
+  if (a <= .001) return;
+  const k = ilerleme(r, t), km = r === 1 ? CETVEL[1].km * k : (k >= 1 ? CETVEL[r].km : k * CETVEL[r].km);
+  ctx.save(); ctx.globalAlpha = a * .95; ctx.fillStyle = '#08131C'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 50, 1150, 764, 232, 36); ctx.fill(); ctx.restore();
+  rozet(W / 2 - 22, 1152, `cetvel: ${r} km`, { size: 42, bg: RENK[r], color: '#0B141B', alpha: a, k: pop(t, T.yur[r][0] < 0 ? -1 : T.yur[r][0]) });
+  text(nok(km) + ' km', W / 2 - 22, 1328, 138, { font: MONO, weight: 700, align: 'center', alpha: a, color: RENK[r], maxW: 700 });
+}
+
+// ── sonuç çubukları ──
+const CUBUK = [200, 100, 50, 20, 10, 5, 2, 1].map(r => ({ ad: `${r} km`, km: CETVEL[r].km, renk: r >= 100 ? RENK[200] : r >= 20 ? RENK[50] : r >= 5 ? RENK[10] : RENK[1] }));
+function cubuklar(t, a) {
+  if (a <= .001) return;
+  const x0 = 116, x1 = 900, taban = 1330, boy = 330, maks = 8333;
+  ctx.save(); ctx.globalAlpha = a * .92; ctx.fillStyle = '#08131C'; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 6, 896, 858, 500, 36); ctx.fill(); ctx.restore();
+  text('cetvel boyu → ölçülen kıyı', W / 2 - 22, 944, 34, { weight: 700, align: 'center', alpha: a, color: '#AFC4D2' });
+  const resmi = prog(t, T.l7, T.l7 + .6), liste = [...CUBUK, { ad: 'adalarla', km: maks, renk: '#B9A8FF', resmi: true }];
+  const gen = (x1 - x0) / liste.length;
+  liste.forEach((c, i) => {
+    const k = c.resmi ? ease.outCubic(resmi) : ease.outCubic(prog(t, T.l6 + .15 + i * .14, T.l6 + .55 + i * .14));
+    if (k <= 0) return;
+    const h = boy * c.km / maks * k, x = x0 + i * gen;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = c.renk; ctx.beginPath(); ctx.roundRect(x + 7, taban - h, gen - 14, h, 8); ctx.fill(); ctx.restore();
+    text(nok(c.km), x + gen / 2, taban - h - 14, 26, { font: MONO, weight: 700, align: 'center', alpha: a * k, color: c.resmi ? c.renk : '#fff', maxW: gen + 6 });
+    text(c.ad, x + gen / 2, taban + 40, 26, { weight: 700, align: 'center', alpha: a * k, color: '#C9D8E2', maxW: gen - 2 });
+  });
+}
+
+function kare(t) {
+  const DUR = VO.duration, tt = t > T.don ? t - DUR : t;
+  kamKur(tt); zemin(tt);
+  const bit = tt < T.l5 - .1 ? 0 : 1;
+  harita(tt, '#5BC7E0');
+  // yürüyüşler
+  const a200 = tt < T.l3 + .5 ? 1 - prog(tt, T.l3, T.l3 + .45) : 0;
+  const a50 = win(tt, T.l3 + .05, T.l4 + .5, .25);
+  const a10 = win(tt, T.l4 + .1, T.l5 + .25, .25);
+  yuru(tt, 200, a200); yuru(tt, 50, a50 * (tt > T.l4 ? .45 : 1)); yuru(tt, 10, a10);
+  hamCizgi(tt, win(tt, T.l5 + .1, T.l6 + .25, .25));
+  HYS.vignette(.3);
+  sayac(tt, 200, tt < T.l3 ? 1 : 0);
+  sayac(tt, 50, tt >= T.l3 && tt < T.l4 ? 1 : 0);
+  sayac(tt, 10, tt >= T.l4 && tt < T.l5 ? 1 : 0);
+  sayac(tt, 1, tt >= T.l5 && tt < T.l6 ? 1 : 0);
+  cubuklar(tt, win(tt, T.l6, T.l8 + .2, .3));
+  // son soru
+  const sa = win(tt, T.l8 + .4, T.don - .05, .25);
+  if (sa > 0) {
+    ctx.save(); ctx.globalAlpha = sa * .93; ctx.fillStyle = '#08131C'; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 80, 1170, 704, 190, 36); ctx.fill(); ctx.restore();
+    text('Gerçek uzunluk', W / 2 - 22, 1252, 62, { weight: 800, align: 'center', alpha: sa });
+    text('= ?', W / 2 - 22, 1328, 66, { weight: 800, align: 'center', alpha: sa, color: RENK[1] });
+  }
+}
+
+function baslik(t) {
+  const acik = { baslik: 'Kıyımız *kaç km?*', alt: 'cevap: cetveline bağlı', boy: 108, vurgu: '#5BC7E0' };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }]); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.l2 - .05, baslik: '*200 km*’lik cetvel', alt: 'pergelle adım adım ölç', boy: 96, vurgu: RENK[200] },
+    { a: T.l3 - .05, baslik: '*50 km*’lik cetvel', alt: 'kıyı uzadı', boy: 96, vurgu: RENK[50] },
+    { a: T.l4 - .05, baslik: '*10 km*: koylar', alt: 'her girinti yola ekleniyor', boy: 100, vurgu: RENK[10] },
+    { a: T.l5 - .05, baslik: '*1 km*’lik cetvel', alt: 'anakara, adalar hariç', boy: 100, vurgu: RENK[1] },
+    { a: T.l6 - .05, baslik: '*Kıyı paradoksu*', alt: 'cetvel kısaldıkça kıyı uzar', boy: 104, vurgu: '#5BC7E0' },
+    { a: T.l7 - .05, baslik: 'Peki *8.333 km?*', alt: 'o rakama adalar da dahil', boy: 100, vurgu: '#B9A8FF' },
+    { a: T.l8 - .05, b: T.don - .05, baslik: 'Gerçeği *var mı?*', alt: 'sence? yorumlara yaz', boy: 104, vurgu: RENK[1] },
+  ]);
+}
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, drone: { gain: .022, f: 110 },
+  init() { zaman(VO.duration); },
+  times: () => T,
+  scenes: () => { const b = [['200', 0], ['50', T.l3], ['10', T.l4], ['1', T.l5], ['paradoks', T.l6], ['resmi', T.l7], ['soru', T.l8], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare(t); },
+  header(t) { baslik(t); },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    // her adımda tık
+    for (const r of [200, 50, 10]) {
+      let once = 0; const n = Math.max(...YOL[r].parca.map(l => l.length - 1)), her = Math.max(1, Math.round(n / 26));
+      for (let t = Math.max(0, T.yur[r][0]); t < T.yur[r][1]; t += 1 / 60) { const k = Math.floor(ilerleme(r, t) * n / her); if (k > once) { once = k; s.push({ t, type: 'tick', gain: r === 200 ? .14 : .08, f: r === 200 ? 700 : r === 50 ? 1000 : 1400 }); } }
+      s.push({ t: T.yur[r][1], type: 'ping', f: r === 200 ? 520 : r === 50 ? 660 : 880, gain: .15 });
+    }
+    s.push({ t: T.l4, type: 'whoosh', dur: 1.2, gain: .18 }, { t: T.l5, type: 'rise', dur: 1.9, gain: .14 }, { t: T.l5 + 1.9, type: 'sub', gain: .6, f: 160, f1: 45, dur: .55 });
+    f(T.l5 + 1.9, 'kitap-kapa', .3, .9);
+    CUBUK.forEach((c, i) => s.push({ t: T.l6 + .15 + i * .14, type: 'pop', f: 360 + i * 55, gain: .11 }));
+    s.push({ t: T.l7, type: 'ping2', gain: .13 }, { t: T.l8, type: 'whoosh', dur: 1.3, gain: .17 }, { t: T.l8 + .5, type: 'chime', gain: .13 });
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>

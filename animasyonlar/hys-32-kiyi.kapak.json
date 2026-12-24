@@ -1,0 +1,8 @@
+{
+  "kaynak": "hys-32-kiyi.html",
+  "varyantlar": [
+    { "ad": "kac", "tur": "meydan okuma", "t": 3.2, "zoom": { "x": 540, "y": 870, "olcek": 1.08, "dy": 190 }, "baslik": ["KIYIMIZ", "*KAÇ KM?*"], "baslikY": 270, "boyut": 210 },
+    { "ad": "yanlis", "tur": "yanlış bilinen", "t": 26.6, "zoom": { "x": 540, "y": 1100, "olcek": 1.1, "dy": 120 }, "baslik": ["8.333 KM", "*DEĞİL Mİ?*"], "baslikY": 270, "boyut": 200 },
+    { "ad": "koy", "tur": "gizem", "t": 14.5, "zoom": { "x": 540, "y": 870, "olcek": 1.0, "dy": 200 }, "baslik": ["KIYI", "*UZUYOR*"], "baslikY": 270, "boyut": 230 }
+  ]
+}

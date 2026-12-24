@@ -71,5 +71,26 @@ for r in [200, 100, 50, 20, 10, 5, 2, 1]:
 ham = sum(map(uzunluk, parcalar)); print('ham nokta zinciri', round(ham))
 from shapely.geometry import LineString
 def sade(c, t): return [[round(x, 4), round(y, 4)] for x, y in LineString(c).simplify(t).coords]
+# çizim için kara: Türkiye (il sınırı ∩ GSHHG) ve çevre ülkeler
+BOLGE = box(22, 33, 49, 45.5)
+kara = []
+for s in shapefile.Reader(os.path.join(SHP, 'GSHHS_shp', 'f', 'GSHHS_f_L1.shp')).iterShapes():
+    x0, y0, x1, y1 = s.bbox
+    if x1 < 22 or x0 > 49 or y1 < 33 or y0 > 45.5 or (x1 - x0) * (y1 - y0) < .004: continue
+    g = shape(s.__geo_interface__).intersection(BOLGE)
+    kara += [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon']
+KARA = unary_union([q.buffer(0) for q in kara])
+genis = TR.buffer(.04)
+def halkalar(g, tol, mina=2e-5):
+    out = []
+    for q in getattr(g, 'geoms', [g]):
+        if q.geom_type != 'Polygon' or q.area < mina: continue
+        q = q.simplify(tol)
+        if q.is_empty: continue
+        for r in [q.exterior, *q.interiors]: out.append([[round(x, 4), round(y, 4)] for x, y in r.coords])
+    return out
+tr_kara = halkalar(KARA.intersection(genis), .0015)
+diger = halkalar(KARA.difference(genis), .008, 4e-4)
+print('kara köşe', sum(map(len, tr_kara)), sum(map(len, diger)))
 ortak.yaz('hys-32', 'kiyi', 'KIYI', dict(cetvel=sonuc, ham=round(ham), resmi=8333, kiyi=[sade(c, .0012) for c in parcalar],
-    iller=[[[round(x, 3), round(y, 3)] for x, y in p.exterior.coords] for p in getattr(TR, 'geoms', [TR])]))
+    kara=tr_kara, diger=diger))
