@@ -65,7 +65,7 @@ function zaman(DUR) {
   T = { l2: L[1].start, l3: L[2].start, l4: L[3].start, l5: L[4].start, l6: L[5].start, l7: L[6].start, l8: L[7].start, l9: L[8].start, don: DUR - .55 };
   T.sayi = wt(VO, 1, '221', .0);
   T.ad = [T.l2 + .05, T.l5 + .1, wt(VO, 6, 'Ortaköy'), wt(VO, 6, 'Yenice'), wt(VO, 6, 'Yeşilköy')];
-  T.sure = [Math.max(1.2, T.sayi - T.l2 + .7), 1.3, .5, .5, .5];
+  T.sure = [Math.max(1.1, T.sayi - T.l2 + .05), 1.3, .5, .5, .5];
   T.tab = T.l9 - .15;
 }
 /** i. adın noktası j ne zaman düşer */
@@ -159,6 +159,7 @@ function gosterge(t) {
   direkler(x, y, 1);
   const salla = i === 0 && t < T.l2 ? Math.sin(t * 2.6) * .035 : 0;
   tabela(x, y, UP(d.ad), cevir, 1, salla);
+  if (/nohead/.test(location.search)) return; // kapakta yarım sayı görünmesin
   // sayaç
   const n = Math.round(sayiAt(i, t)), bitti = t > T.ad[i] + T.sure[i];
   const adana = t > T.l4 + .1 && t < T.l5, kas = t > T.l6 + .1 && t < T.l7;
