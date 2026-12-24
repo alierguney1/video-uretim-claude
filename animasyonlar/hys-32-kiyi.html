@@ -146,7 +146,7 @@ function hamCizgi(t, a) {
 }
 
 function sayac(t, r, a) {
-  if (a <= .001) return;
+  if (a <= .001 || /nohead/.test(location.search)) return; // kapakta yarım sayı görünmesin
   const k = ilerleme(r, t), km = r === 1 ? CETVEL[1].km * k : (k >= 1 ? CETVEL[r].km : k * CETVEL[r].km);
   ctx.save(); ctx.globalAlpha = a * .95; ctx.fillStyle = '#08131C'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 50, 1150, 764, 232, 36); ctx.fill(); ctx.restore();
   rozet(W / 2 - 22, 1152, `cetvel: ${r} km`, { size: 42, bg: RENK[r], color: '#0B141B', alpha: a, k: pop(t, T.yur[r][0] < 0 ? -1 : T.yur[r][0]) });
