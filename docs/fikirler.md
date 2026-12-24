@@ -18,7 +18,9 @@ Ortak fikir havuzu. Yeni fikir ve karar buraya tek satır olarak eklenir. Uzun p
 `20` Yokuş yarışı · `21` Masa · `22` En sıradan il · `23` Yılbaşı (kuyrukta, 30 Aralık) · `24` Katlanan harita
 
 Hazır, Ali'nin onayını bekliyor (`onay: false`): `25` Yağmur damlası hangi denize · `26` Delik kazsak nereden çıkarız ·
-`27` Nüfusa göre harita · `28` Hangi dağdan ilin görünür · `29` Sen doğduğunda kaç il vardı
+`27` Nüfusa göre harita · `28` Hangi dağdan ilin görünür · `29` Sen doğduğunda kaç il vardı ·
+`30` Atatürk Barajı İstanbul'a · `31` Eyfel'den yüksektesin · `32` Kıyı kaç km · `33` Edirne'den Hakkâri'ye kaç sınır ·
+`34` Kaç tane Yeniköy var
 
 ## Sıradaki adaylar
 
@@ -28,7 +30,6 @@ Hazır, Ali'nin onayını bekliyor (`onay: false`): `25` Yağmur damlası hangi 
 | Türkiye'nin gerçek boyutu, Avrupa'ya karşı | "Almanya'nın 2 katından büyük. Haritada neden değil?" | Yorumda söz verildi; rakip çok |
 | İlini yaz serisi | "En çok yorum Sivas'tan geldi. Haritan yalan söylüyor." | Tek ilin tüm gerçekleri |
 | 81 İl Ligi | Her bölüm yeni fizik testi, puan tablosu | hys-20 / 21 altyapısı hazır |
-| Barajı iline boşaltsak | "Bu barajın suyu Yalova'yı 61 m yapar." | Hacim DSİ'den doğrulanacak |
 | Neredeyse komşu iller | "Ankara ile Karabük arasındaki 9 km kimin?" | Yüksek çözünürlüklü sınırla doğrula |
 | Yan yana ama uzak iller | "Haritada komşu, yolda kaç saat?" | OSRM yol verisi |
 | Türkiye'nin en uzun ili | "En büyük il belli. Peki en uzunu?" | Kodda hesaplanır |
