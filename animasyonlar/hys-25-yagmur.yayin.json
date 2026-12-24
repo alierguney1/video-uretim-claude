@@ -32,5 +32,19 @@
     "yorum": true,
     "aiEtiketi": true,
     "muzikOnay": true
+  },
+  "yayinlandi": {
+    "youtube": {
+      "url": "https://youtube.com/shorts/otxKOX5w0yw",
+      "tarih": "2026-12-24"
+    },
+    "instagram": {
+      "url": "https://www.instagram.com/reel/DhVfJoJA2wj/",
+      "tarih": "2026-12-24"
+    },
+    "tiktok": {
+      "url": "https://www.tiktok.com/@haritayalansoyler/video/7722887299159035137",
+      "tarih": "2026-12-24"
+    }
   }
 }
