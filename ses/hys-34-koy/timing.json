@@ -1,5 +1,5 @@
 {
-  "duration": 22.33,
+  "duration": 32.55,
   "lines": [
     {
       "id": "l1",
@@ -9,32 +9,50 @@
     },
     {
       "id": "l2",
-      "start": 3.584,
-      "end": 5.588,
+      "start": 3.984,
+      "end": 5.988,
       "text": "Haritada saydık: 221!"
     },
     {
       "id": "l3",
-      "start": 6.568,
-      "end": 8.907,
+      "start": 7.068,
+      "end": 9.407,
       "text": "69 ilde en az bir Yeniköy var."
     },
     {
       "id": "l4",
-      "start": 9.587,
-      "end": 11.895,
-      "text": "İkinci sırada Dereköy: 130."
+      "start": 10.087,
+      "end": 11.983,
+      "text": "Sadece Adana'da 10 tane."
     },
     {
       "id": "l5",
-      "start": 12.675,
-      "end": 15.442,
-      "text": "Sonra Ortaköy, Yenice, Yeşilköy."
+      "start": 12.763,
+      "end": 14.755,
+      "text": "İkinci sırada Dereköy: 130."
     },
     {
       "id": "l6",
-      "start": 16.822,
-      "end": 20.526,
+      "start": 15.435,
+      "end": 17.563,
+      "text": "Kastamonu'da 12 Dereköy var!"
+    },
+    {
+      "id": "l7",
+      "start": 18.243,
+      "end": 21.202,
+      "text": "Sonra Ortaköy, Yenice, Yeşilköy."
+    },
+    {
+      "id": "l8",
+      "start": 22.282,
+      "end": 26.042,
+      "text": "Aynı ad, başka köy. Adresi söylerken ili de söylemek şart."
+    },
+    {
+      "id": "l9",
+      "start": 26.722,
+      "end": 30.848,
       "text": "Peki senin köyünün adı listede mi? Durdur, bak, köyünü yorumlara yaz."
     }
   ]

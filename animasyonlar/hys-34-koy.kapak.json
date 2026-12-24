@@ -1,0 +1,8 @@
+{
+  "kaynak": "hys-34-koy.html",
+  "varyantlar": [
+    { "ad": "kac", "tur": "meydan okuma", "t": 5.9, "zoom": { "x": 540, "y": 900, "olcek": 1.0, "dy": 220 }, "baslik": ["KAÇ TANE", "*YENİKÖY?*"], "baslikY": 280, "boyut": 200 },
+    { "ad": "sayi", "tur": "sayı şoku", "t": 7.6, "zoom": { "x": 540, "y": 900, "olcek": 1.0, "dy": 220 }, "baslik": ["221 TANE", "*AYNI KÖY*"], "baslikY": 280, "boyut": 200 },
+    { "ad": "koy", "tur": "kendi ilin", "t": 24.4, "zoom": { "x": 540, "y": 900, "olcek": 1.05, "dy": 200 }, "baslik": ["KÖYÜN", "*LİSTEDE Mİ?*"], "baslikY": 280, "boyut": 190 }
+  ]
+}

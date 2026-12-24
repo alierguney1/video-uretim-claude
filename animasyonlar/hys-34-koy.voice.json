@@ -9,12 +9,12 @@
   {
    "id": "l1",
    "text": "Türkiye'de kaç tane Yeniköy var? Tahmin et.",
-   "holdAfter": 0.7
+   "holdAfter": 1.1
   },
   {
    "id": "l2",
    "text": "Haritada saydık: iki yüz yirmi bir!",
-   "holdAfter": 0.8,
+   "holdAfter": 0.9,
    "caption": "Haritada saydık: 221!"
   },
   {
@@ -25,19 +25,36 @@
   },
   {
    "id": "l4",
-   "text": "İkinci sırada Dereköy: yüz otuz.",
+   "text": "Sadece Adana'da on tane.",
    "holdAfter": 0.6,
-   "caption": "İkinci sırada Dereköy: 130."
+   "caption": "Sadece Adana'da 10 tane."
   },
   {
    "id": "l5",
-   "text": "Sonra Ortaköy, Yenice, Yeşilköy.",
-   "holdAfter": 1.2
+   "text": "İkinci sırada Dereköy: yüz otuz.",
+   "holdAfter": 0.5,
+   "caption": "İkinci sırada Dereköy: 130."
   },
   {
    "id": "l6",
+   "text": "Kastamonu'da on iki Dereköy var!",
+   "holdAfter": 0.5,
+   "caption": "Kastamonu'da 12 Dereköy var!"
+  },
+  {
+   "id": "l7",
+   "text": "Sonra Ortaköy, Yenice, Yeşilköy.",
+   "holdAfter": 0.9
+  },
+  {
+   "id": "l8",
+   "text": "Aynı ad, başka köy. Adresi söylerken ili de söylemek şart.",
+   "holdAfter": 0.5
+  },
+  {
+   "id": "l9",
    "text": "Peki senin köyünün adı listede mi? Durdur, bak, köyünü yorumlara yaz.",
-   "holdAfter": 0.6
+   "holdAfter": 0.5
   }
  ]
 }

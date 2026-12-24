@@ -36,5 +36,5 @@ sira = sorted(sayi, key=lambda a: (-len(sayi[a]), a))
 print('yerleşim adı', len(ham), 'kayıt', sum(map(len, ham.values())))
 for a in sira[:20]: print(a, len(sayi[a]), 'il', len({x[2] for x in sayi[a]}), collections.Counter(x[2] for x in sayi[a]).most_common(2))
 ortak.yaz('hys-34', 'koy', 'KOY', dict(
-    ilk=[dict(ad=a, n=len(sayi[a]), il=len({x[2] for x in sayi[a]}), nokta=[[x[0], x[1]] for x in sayi[a]]) for a in sira[:12]],
+    ilk=[dict(ad=a, n=len(sayi[a]), il=len({x[2] for x in sayi[a]}), nokta=[[x[0], x[1], x[2]] for x in sayi[a]]) for a in sira[:8]],
     liste=[[a, len(sayi[a])] for a in sira[:60]]))

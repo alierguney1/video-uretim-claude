@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkiye'de kaç tane Yeniköy var?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0F1C26; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-34-koy/voice.wav" preload="auto"></audio>
+<script src="../lib/iller.js"></script>
+<script src="../veri/hys-34/koy.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 34 — "Türkiye'de kaç tane Yeniköy var?"
+// Yerleşim adları: GeoNames TR (CC BY 4.0). Sayım ve ayıklama: tools/hys-34-koy.py, hys-34-koy.brief.md.
+
+/*VO:BEGIN*/ const VO = {"duration":32.55,"lines":[{"id":"l1","start":0.15,"end":2.704,"text":"Türkiye'de kaç tane Yeniköy var? Tahmin et."},{"id":"l2","start":3.984,"end":5.988,"text":"Haritada saydık: 221!"},{"id":"l3","start":7.068,"end":9.407,"text":"69 ilde en az bir Yeniköy var."},{"id":"l4","start":10.087,"end":11.983,"text":"Sadece Adana'da 10 tane."},{"id":"l5","start":12.763,"end":14.755,"text":"İkinci sırada Dereköy: 130."},{"id":"l6","start":15.435,"end":17.563,"text":"Kastamonu'da 12 Dereköy var!"},{"id":"l7","start":18.243,"end":21.202,"text":"Sonra Ortaköy, Yenice, Yeşilköy."},{"id":"l8","start":22.282,"end":26.042,"text":"Aynı ad, başka köy. Adresi söylerken ili de söylemek şart."},{"id":"l9","start":26.722,"end":30.848,"text":"Peki senin köyünün adı listede mi? Durdur, bak, köyünü yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, basliklar, rozet, isik, hale, tablo } = SAHNE;
+const UP = s => s.toLocaleUpperCase('tr');
+const CS = Math.cos(39 * Math.PI / 180);
+const M = (lon, lat) => [(lon - 35.4) * CS * 100, -(lat - 39) * 100];
+const TOPO = window.ILLER.topo;
+const IL = {};
+for (const f of topojson.feature(TOPO, TOPO.objects.iller).features) {
+  const p = new Path2D();
+  (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(q => q.forEach(r => { r.forEach((c, i) => { const [x, y] = M(...c); i ? p.lineTo(x, y) : p.moveTo(x, y); }); p.closePath(); }));
+  IL[f.properties.ad] = { yol: p, orta: M(...f.properties.merkez) };
+}
+const SINIRLAR = new Path2D();
+topojson.mesh(TOPO, TOPO.objects.iller).coordinates.forEach(r => r.forEach((c, i) => { const [x, y] = M(...c); i ? SINIRLAR.lineTo(x, y) : SINIRLAR.moveTo(x, y); }));
+
+const RENK = ['#FFD25E', '#5BD1F0', '#FF7A8A', '#9CF08A', '#C6A4FF'];
+// her adın noktaları (tohumlu sırayla)
+const karistir = (a, s) => { const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const AD = KOY.ilk.slice(0, 5).map((d, i) => ({ ...d, renk: RENK[i], p: karistir(d.nokta.map(([lo, la, il]) => ({ il, x: M(lo, la)[0], y: M(lo, la)[1] })), 31 + i * 7) }));
+const ilSayi = d => d.p.reduce((a, q) => (a[q.il] = (a[q.il] || 0) + 1, a), {});
+const YENI_IL = ilSayi(AD[0]), DERE_IL = ilSayi(AD[1]);
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+function zaman(DUR) {
+  T = { l2: L[1].start, l3: L[2].start, l4: L[3].start, l5: L[4].start, l6: L[5].start, l7: L[6].start, l8: L[7].start, l9: L[8].start, don: DUR - .55 };
+  T.sayi = wt(VO, 1, '221', .0);
+  T.ad = [T.l2 + .05, T.l5 + .1, wt(VO, 6, 'Ortaköy'), wt(VO, 6, 'Yenice'), wt(VO, 6, 'Yeşilköy')];
+  T.sure = [Math.max(1.2, T.sayi - T.l2 + .7), 1.3, .5, .5, .5];
+  T.tab = T.l9 - .15;
+}
+/** i. adın noktası j ne zaman düşer */
+const dus = (i, j) => T.ad[i] + j / AD[i].p.length * T.sure[i];
+const sayiAt = (i, t) => clamp((t - T.ad[i]) / T.sure[i]) * AD[i].n;
+
+// ── kamera [boylam, enlem, genişlik°, merkez y] ──
+const TAM = [35.4, 39.0, 19.9, 900];
+function kamAt(t) {
+  if (t < 0 || t > T.tab + .3) return TAM;
+  const k = [[0, TAM], [T.l4 - .15, TAM], [T.l4 + .45, [35.4, 37.4, 6.5, 900]], [T.l5 - .3, [35.4, 37.4, 6.2, 900]], [T.l5 + .25, TAM], [T.l6 - .1, TAM], [T.l6 + .5, [33.7, 41.4, 6.5, 900]], [T.l7 - .25, [33.7, 41.4, 6.2, 900]], [T.l7 + .3, TAM], [T.tab + .3, TAM]];
+  let i = 0; while (i < k.length - 2 && t >= k[i + 1][0]) i++;
+  const [ta, a] = k[i], [tb, b] = k[i + 1], q = ease.inOutCubic(prog(t, ta, tb));
+  return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), q)), lerp(a[3], b[3], q)];
+}
+let K = { s: 1, ox: 0, oy: 0 };
+function kamKur(t) {
+  const [lon, lat, gen, my] = kamAt(t), s = W / (gen * CS * 100), [cx, cy] = M(lon, lat);
+  K = { s, ox: W / 2 - cx * s, oy: my - cy * s, gen };
+}
+const E = (x, y) => [x * K.s + K.ox, y * K.s + K.oy];
+const haritaTr = () => ctx.setTransform(K.s, 0, 0, K.s, K.ox, K.oy);
+
+function zemin(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = ctx.createRadialGradient(540, 900, 100, 540, 900, 1250);
+  g.addColorStop(0, '#1C3142'); g.addColorStop(1, '#0B151D'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function harita(t) {
+  const s = K.s;
+  haritaTr();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 22; ctx.translate(0, 10 / s); ctx.fillStyle = '#0E1E2A';
+  for (const a in IL) ctx.fill(IL[a].yol); ctx.restore();
+  // 69 il yanar / Adana / Kastamonu
+  const y69 = win(t, T.l3, T.l4 + .1, .3), adana = win(t, T.l4 + .1, T.l5, .25), kas = win(t, T.l6 + .1, T.l7, .25);
+  for (const a in IL) {
+    ctx.fillStyle = '#2C4556'; ctx.fill(IL[a].yol);
+    if (y69 > 0 && YENI_IL[a]) { ctx.globalAlpha = y69 * prog(t, T.l3 + (IL[a].orta[0] + 700) / 1400 * .8, T.l3 + .2 + (IL[a].orta[0] + 700) / 1400 * .8) * .28; ctx.fillStyle = RENK[0]; ctx.fill(IL[a].yol); ctx.globalAlpha = 1; }
+    const v = a === 'Adana' ? adana : a === 'Kastamonu' ? kas : 0;
+    if (v > 0) { ctx.globalAlpha = v * .5; ctx.fillStyle = a === 'Adana' ? RENK[0] : RENK[1]; ctx.fill(IL[a].yol); ctx.globalAlpha = 1; }
+  }
+  ctx.strokeStyle = 'rgba(190,215,230,.28)'; ctx.lineWidth = 1.8 / s; ctx.stroke(SINIRLAR);
+  for (const [a, v] of [['Adana', adana], ['Kastamonu', kas]]) if (v > 0) { ctx.globalAlpha = v; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 / s; ctx.stroke(IL[a].yol); ctx.globalAlpha = 1; }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+function noktalar(t) {
+  const buyu = clamp(20 / K.gen, 1, 2.6);
+  AD.forEach((d, i) => {
+    let a = 1;
+    if (i === 0) a = 1 - .85 * prog(t, T.l5 - .1, T.l5 + .2) + .85 * prog(t, T.l8, T.l8 + .4);
+    if (i === 1) a = 1 - .8 * prog(t, T.ad[2] - .1, T.ad[2] + .2) + .8 * prog(t, T.l8, T.l8 + .4);
+    d.p.forEach((q, j) => {
+      const t0 = dus(i, j), k = t - t0;
+      if (k < 0) return;
+      const [x, y] = E(q.x, q.y);
+      if (x < -20 || x > W + 20 || y < 420 || y > 1500) return;
+      const in_ = ease.outBackSoft(clamp(k / .28)), dusme = (1 - ease.outCubic(clamp(k / .25))) * 60;
+      const vurgu = (i === 0 && q.il === 'Adana' && t > T.l4 && t < T.l5) || (i === 1 && q.il === 'Kastamonu' && t > T.l6 && t < T.l7);
+      const r = Math.max(0, (vurgu ? 11 : 6.2) * buyu * .8 * in_);
+      ctx.save(); ctx.globalAlpha = vurgu ? 1 : a;
+      ctx.fillStyle = d.renk; ctx.strokeStyle = 'rgba(8,16,24,.85)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y - dusme, r, 0, 7); ctx.fill(); ctx.stroke();
+      if (k < .5) { ctx.globalAlpha = (1 - k / .5) * .7 * a; ctx.strokeStyle = d.renk; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + k * 46, 0, 7); ctx.stroke(); }
+      ctx.restore();
+    });
+  });
+}
+
+/** mavi yerleşim tabelası */
+function tabela(x, y, ad, k, a, aci = 0) {
+  if (a <= .001 || k <= .001) return;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.translate(x, y); ctx.rotate(aci); ctx.scale(1, k);
+  ctx.font = `800 84px ${SANS}`;
+  const w = Math.max(430, ctx.measureText(ad).width + 100), h = 144;
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#1259A8'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 18); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(-w / 2 + 11, -h / 2 + 11, w - 22, h - 22, 10); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ad, 0, 4);
+  ctx.restore();
+}
+function direkler(x, y, a) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#8796A3'; for (const dx of [-140, 130]) ctx.fillRect(x + dx, y + 60, 14, 92); ctx.restore(); }
+
+/** hangi ad gösteriliyor */
+const siraAt = t => t < T.l5 ? 0 : t < T.ad[2] ? 1 : t < T.ad[3] ? 2 : t < T.ad[4] ? 3 : 4;
+function gosterge(t) {
+  if (t >= T.l8) return;
+  const i = siraAt(t), d = AD[i], t0 = i === 0 ? -9 : i === 1 ? T.l5 : T.ad[i];
+  const cevir = ease.outBackSoft(prog(t, t0 - .02, t0 + .24));
+  const x = W / 2 - 22, y = 590;
+  direkler(x, y, 1);
+  const salla = i === 0 && t < T.l2 ? Math.sin(t * 2.6) * .035 : 0;
+  tabela(x, y, UP(d.ad), cevir, 1, salla);
+  // sayaç
+  const n = Math.round(sayiAt(i, t)), bitti = t > T.ad[i] + T.sure[i];
+  const adana = t > T.l4 + .1 && t < T.l5, kas = t > T.l6 + .1 && t < T.l7;
+  ctx.save(); ctx.globalAlpha = .95; ctx.fillStyle = '#08131C'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 80, 1120, 704, 232, 36); ctx.fill(); ctx.restore();
+  const yazi = t < T.ad[0] ? '?' : adana ? String(YENI_IL.Adana) : kas ? String(DERE_IL.Kastamonu) : String(n);
+  const alt = t < T.ad[0] ? 'tahmin et' : adana ? 'sadece Adana’da' : kas ? 'sadece Kastamonu’da' : bitti ? `${d.il} ilde` : 'yerleşim';
+  text(yazi, W / 2 - 22, 1262, 150, { font: MONO, weight: 700, align: 'center', color: d.renk });
+  text(alt, W / 2 - 22, 1326, 44, { weight: 700, align: 'center', color: '#C9D8E2' });
+}
+/** beş ad birlikte */
+function hepsi(t) {
+  const a = win(t, T.l8, T.tab + .1, .25);
+  if (a <= 0) return;
+  tabela(W / 2 - 22, 590, 'HANGİSİ?', ease.outBackSoft(prog(t, T.l8, T.l8 + .3)), a, Math.sin(t * 2.2) * .03);
+  ctx.save(); ctx.globalAlpha = a * .95; ctx.fillStyle = '#08131C'; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 80, 1042, 704, 300, 36); ctx.fill(); ctx.restore();
+  AD.forEach((d, i) => {
+    const y = 1090 + i * 54, k = prog(t, T.l8 + .1 + i * .12, T.l8 + .35 + i * .12) * a;
+    ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = d.renk; ctx.beginPath(); ctx.arc(SAFE.x0 + 140, y - 2, 16, 0, 7); ctx.fill(); ctx.restore();
+    text(d.ad, SAFE.x0 + 180, y + 14, 46, { weight: 800, alpha: k });
+    text(String(d.n), SAFE.x0 + 730, y + 14, 46, { font: MONO, weight: 700, alpha: k, align: 'right', color: d.renk });
+  });
+}
+
+function kare(t) {
+  const DUR = VO.duration, tt = t > T.don ? t - DUR : t;
+  kamKur(tt); zemin(tt); harita(tt); noktalar(tt);
+  // açılışta bekleyen soru işaretleri
+  if (tt < T.l2 + .1) {
+    const a = 1 - prog(tt, T.l2 - .25, T.l2 + .05);
+    AD[0].p.slice(0, 14).forEach((q, j) => {
+      const [x, y] = E(q.x, q.y), k = (t * 1.3 + j * .29) % 1.6;
+      if (k < 1) { const s = Math.sin(Math.PI * k); rozet(x, y - 18 - 26 * s, '?', { size: 34, bg: RENK[0], color: '#0B141B', k: Math.max(0, s), alpha: a, sinirla: false }); }
+    });
+  }
+  HYS.vignette(.3);
+  gosterge(tt); hepsi(tt);
+  if (tt > T.l4 + .4 && tt < T.l5 - .2) { const p = E(...IL.Adana.orta); rozet(p[0], 790, 'ADANA', { size: 52, bg: '#fff', alpha: win(tt, T.l4 + .4, T.l5 - .2, .2), k: pop(tt, T.l4 + .4) }); }
+  if (tt > T.l6 + .4 && tt < T.l7 - .2) { const p = E(...IL.Kastamonu.orta); rozet(p[0], 790, 'KASTAMONU', { size: 52, bg: '#fff', alpha: win(tt, T.l6 + .4, T.l7 - .2, .2), k: pop(tt, T.l6 + .4) }); }
+}
+
+function baslik(t) {
+  const acik = { baslik: 'Kaç tane *Yeniköy?*', boy: 100, vurgu: RENK[0] };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }], { y: SAFE.y0 + 100 }); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.sayi - .1, baslik: '*221* Yeniköy', boy: 110, vurgu: RENK[0] },
+    { a: T.l5 - .05, baslik: 'İkinci: *Dereköy*', boy: 100, vurgu: RENK[1] },
+    { a: T.l7 - .05, baslik: 'Sonra *üçü*', boy: 100, vurgu: RENK[2] },
+    { a: T.l8 - .05, b: T.tab + .2, baslik: 'Aynı ad, *başka köy*', boy: 90, vurgu: RENK[4] },
+  ]);
+}
+
+const satirlar = KOY.liste.slice(0, 42).map(([ad, n], i) => ({ ad, deger: String(n), renk: i < 5 ? RENK[i] : '#E8E2D4', vurgu: i < 5 }));
+function liste(t) {
+  const a = win(t, T.tab, T.don + .1, .22);
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0A121A'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  text('Köyünün adı *listede mi?*'.replace(/\*/g, ''), W / 2 - 22, SAFE.y0 + 62, 66, { weight: 800, align: 'center', alpha: a, maxW: 920 });
+  text('en çok tekrar eden 42 yerleşim adı ve sayısı', W / 2 - 22, SAFE.y0 + 112, 32, { weight: 600, align: 'center', alpha: a, color: '#8FA1AD' });
+  satirlar.forEach((s, i) => {
+    const col = Math.floor(i / 14), row = i % 14, x = 66 + col * 312, y = SAFE.y0 + 190 + row * 58;
+    const k = prog(t, T.tab + .02 + row * .012, T.tab + .22 + row * .012) * a;
+    ctx.save(); ctx.globalAlpha = k * (s.vurgu ? .2 : row % 2 ? 0 : .07); ctx.fillStyle = s.vurgu ? s.renk : '#fff'; ctx.fillRect(x - 10, y - 38, 298, 52); ctx.restore();
+    text(s.ad, x, y, 34, { weight: 700, alpha: k, maxW: 205 });
+    text(s.deger, x + 278, y, 34, { font: MONO, weight: 700, color: s.renk, align: 'right', alpha: k });
+  });
+  text('Durdur, bak, köyünü yaz', W / 2 - 22, SAFE.y1 - 36, 52, { weight: 800, align: 'center', alpha: a * prog(t, T.tab + .3, T.tab + .55), color: RENK[0] });
+}
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [8], drone: { gain: .022, f: 92 },
+  init() { zaman(VO.duration); },
+  times: () => T,
+  scenes: () => { const b = [['soru', 0], ['221', T.l2], ['69-il', T.l3], ['adana', T.l4], ['derekoy', T.l5], ['ucu', T.l7], ['hepsi', T.l8], ['tablo', T.tab], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare(t); },
+  header(t) { baslik(t); liste(t); },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    f(.05, 'damla', .55, 1.1); s.push({ t: .8, type: 'pop', f: 520, gain: .1 }, { t: T.l2 - .6, type: 'rise', dur: .6, gain: .12 });
+    AD.forEach((d, i) => {
+      const n = Math.min(24, d.p.length);
+      for (let j = 0; j < n; j++) s.push({ t: T.ad[i] + j / n * T.sure[i], type: 'tick', gain: .11, f: 800 + i * 160 + j * 14 });
+      s.push({ t: T.ad[i] + T.sure[i], type: 'ping', f: [660, 740, 830, 932, 1046][i], gain: .14 });
+    });
+    s.push({ t: T.sayi + .5, type: 'sub', gain: .55, f: 150, f1: 45, dur: .55 }, { t: T.l3, type: 'whoosh', dur: .9, gain: .15 }, { t: T.l4, type: 'whoosh', dur: .6, gain: .14 });
+    f(T.l5, 'kitap-kapa', .35, 1.2); s.push({ t: T.l6, type: 'whoosh', dur: .5, gain: .13 }, { t: T.l8, type: 'chime', gain: .13 }, { t: T.tab + .05, type: 'ping2', gain: .12 });
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>
