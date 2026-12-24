@@ -1,0 +1,35 @@
+{
+  "ad": "hys-30-baraj",
+  "onay": false,
+  "zaman": null,
+  "kapak": "sular",
+  "not": "Ali izlemeden onay verilmeyecek.",
+  "youtube": {
+    "baslik": "Atatürk Barajı'nı İstanbul'a boşaltsak ne olur? #harita",
+    "aciklama": "Atatürk Barajı'nın tamamı: kenarı 3,65 km'yi bulan dev bir küp su.\n\nİl sınırına duvar örüp bıraksak:\n• İstanbul'un %31'i sular altında, su 72 metreye çıkıyor\n• Yalova'nın neredeyse yarısı gidiyor\n• Sivas'ta sadece %1,5\n\nSenin ilinin yüzde kaçı su altında kalır? Sondaki tablodan bul, yorumlara yaz 👇\n\nHesap: hacim 48,7 milyar m³ (Atatürk Barajı toplam göl hacmi, DSİ değeri). Arazi AWS Terrain Tiles (~250 m), il sınırı Natural Earth, kıyı GSHHG. Model: il sınırı ve kıyı boyunca duvar, su her çukurda aynı seviyeye gelir; sızma ve buharlaşma yok. Yükseklik görselde abartılı.\n\n#harita #istanbul #türkiye #81il #shorts",
+    "etiketler": [
+      "harita",
+      "istanbul",
+      "atatürk barajı",
+      "sel",
+      "su",
+      "coğrafya",
+      "81 il",
+      "harita yalan söyler"
+    ],
+    "gizlilik": "public",
+    "kategori": 27,
+    "sabitYorum": "Senin ilin yüzde kaç? İlini ve yüzdeni yaz 👇"
+  },
+  "instagram": {
+    "aciklama": "Atatürk Barajı'nı İstanbul'a boşaltsak? 🌊\nİlin %31'i sular altında kalıyor, su 72 metreye çıkıyor.\nSenin ilin ne kadar batar? Sondaki tablodan bul, yorumlara yaz 👇\n.\nHesap: hacim 48,7 milyar m³ (Atatürk Barajı toplam göl hacmi, DSİ değeri). Arazi AWS Terrain Tiles (~250 m), il sınırı Natural Earth, kıyı GSHHG. Model: il sınırı ve kıyı boyunca duvar, su her çukurda aynı seviyeye gelir; sızma ve buharlaşma yok. Yükseklik görselde abartılı.\n.\n#harita #istanbul #türkiye #81il #haritayalansoyler",
+    "aiEtiketi": true
+  },
+  "tiktok": {
+    "aciklama": "Atatürk Barajı'nı İstanbul'a boşaltsak? 🌊 Senin ilin ne kadar batar? Tablodan bul, yorumlara yaz 👇\n.\n#harita #istanbul #türkiye #81il #haritayalansoyler",
+    "gizlilik": "PUBLIC_TO_EVERYONE",
+    "yorum": true,
+    "aiEtiketi": true,
+    "muzikOnay": true
+  }
+}

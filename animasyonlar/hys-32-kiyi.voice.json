@@ -1,0 +1,55 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Türkiye'nin kıyısı kaç kilometre? Cevap, cetveline bağlı.",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l2",
+   "text": "İki yüz kilometrelik cetvelle ölç: iki bin sekiz yüz.",
+   "holdAfter": 0.4,
+   "caption": "200 km'lik cetvelle: 2.796 km."
+  },
+  {
+   "id": "l3",
+   "text": "Cetveli elli kilometreye indir: üç bin altı yüz.",
+   "holdAfter": 0.4,
+   "caption": "50 km'lik cetvelle: 3.595 km."
+  },
+  {
+   "id": "l4",
+   "text": "On kilometre: dört bin altı yüz. Her koy yola yeni yol ekliyor.",
+   "holdAfter": 0.4,
+   "caption": "10 km: 4.610 km. Her koy yeni yol ekliyor."
+  },
+  {
+   "id": "l5",
+   "text": "Bir kilometre: neredeyse altı bin!",
+   "holdAfter": 0.6,
+   "caption": "1 km: 5.893 km!"
+  },
+  {
+   "id": "l6",
+   "text": "Cetvel küçüldükçe kıyı uzuyor. Buna kıyı paradoksu deniyor.",
+   "holdAfter": 0.4
+  },
+  {
+   "id": "l7",
+   "text": "Sık duyduğun sekiz bin üç yüz otuz üç, adalarla birlikte.",
+   "holdAfter": 0.4,
+   "caption": "Sık duyduğun 8.333 km, adalarla birlikte."
+  },
+  {
+   "id": "l8",
+   "text": "Sence bu kıyının gerçek uzunluğu var mı? Yorumlara yaz.",
+   "holdAfter": 0.3
+  }
+ ]
+}

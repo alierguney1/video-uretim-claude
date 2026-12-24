@@ -1,0 +1,53 @@
+{
+  "duration": 32.01,
+  "lines": [
+    {
+      "id": "l1",
+      "start": 0.15,
+      "end": 3.645,
+      "text": "Türkiye'nin kıyısı kaç kilometre? Cevap, cetveline bağlı."
+    },
+    {
+      "id": "l2",
+      "start": 4.125,
+      "end": 7.024,
+      "text": "200 km'lik cetvelle: 2.796 km."
+    },
+    {
+      "id": "l3",
+      "start": 7.604,
+      "end": 10.979,
+      "text": "50 km'lik cetvelle: 3.595 km."
+    },
+    {
+      "id": "l4",
+      "start": 11.559,
+      "end": 15.327,
+      "text": "10 km: 4.610 km. Her koy yeni yol ekliyor."
+    },
+    {
+      "id": "l5",
+      "start": 15.907,
+      "end": 18.363,
+      "text": "1 km: 5.893 km!"
+    },
+    {
+      "id": "l6",
+      "start": 19.143,
+      "end": 23.288,
+      "text": "Cetvel küçüldükçe kıyı uzuyor. Buna kıyı paradoksu deniyor."
+    },
+    {
+      "id": "l7",
+      "start": 23.868,
+      "end": 27.055,
+      "text": "Sık duyduğun 8.333 km, adalarla birlikte."
+    },
+    {
+      "id": "l8",
+      "start": 27.635,
+      "end": 30.514,
+      "text": "Sence bu kıyının gerçek uzunluğu var mı? Yorumlara yaz."
+    }
+  ]
+}

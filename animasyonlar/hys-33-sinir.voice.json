@@ -1,0 +1,48 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Edirne'den Hakkari'ye en az kaç il sınırı geçersin?",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l2",
+   "text": "Dalgayı Edirne'den bırakalım.",
+   "holdAfter": 1.4
+  },
+  {
+   "id": "l3",
+   "text": "On üç! Türkiye'de hiçbir iki il birbirinden bundan uzak değil.",
+   "holdAfter": 0.5,
+   "caption": "13! Hiçbir iki il birbirinden bundan uzak değil."
+  },
+  {
+   "id": "l4",
+   "text": "Peki herkese en yakın il hangisi? Yozgat.",
+   "holdAfter": 0.6
+  },
+  {
+   "id": "l5",
+   "text": "Yozgat'tan her ile, en fazla yedi sınırla ulaşırsın.",
+   "holdAfter": 1.0,
+   "caption": "Yozgat'tan her ile en fazla 7 sınırla ulaşırsın."
+  },
+  {
+   "id": "l6",
+   "text": "Konya, Erzurum ve Erzincan'ın ise dokuzar komşusu var.",
+   "holdAfter": 0.5,
+   "caption": "Konya, Erzurum, Erzincan: 9'ar komşu."
+  },
+  {
+   "id": "l7",
+   "text": "Senin ilinden en uzak ile kaç sınır? Durdur, bul, yorumlara yaz.",
+   "holdAfter": 0.3
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+  "duration": 29.66,
+  "lines": [
+    {
+      "id": "l1",
+      "start": 0.15,
+      "end": 3.372,
+      "text": "Edirne'den Hakkari'ye en az kaç il sınırı geçersin?"
+    },
+    {
+      "id": "l2",
+      "start": 3.852,
+      "end": 5.279,
+      "text": "Dalgayı Edirne'den bırakalım."
+    },
+    {
+      "id": "l3",
+      "start": 6.859,
+      "end": 10.912,
+      "text": "13! Hiçbir iki il birbirinden bundan uzak değil."
+    },
+    {
+      "id": "l4",
+      "start": 11.592,
+      "end": 15.251,
+      "text": "Peki herkese en yakın il hangisi? Yozgat."
+    },
+    {
+      "id": "l5",
+      "start": 16.031,
+      "end": 19.44,
+      "text": "Yozgat'tan her ile en fazla 7 sınırla ulaşırsın."
+    },
+    {
+      "id": "l6",
+      "start": 20.62,
+      "end": 23.599,
+      "text": "Konya, Erzurum, Erzincan: 9'ar komşu."
+    },
+    {
+      "id": "l7",
+      "start": 24.279,
+      "end": 28.16,
+      "text": "Senin ilinden en uzak ile kaç sınır? Durdur, bul, yorumlara yaz."
+    }
+  ]
+}

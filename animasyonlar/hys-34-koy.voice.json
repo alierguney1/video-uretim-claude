@@ -1,0 +1,43 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Türkiye'de kaç tane Yeniköy var? Tahmin et.",
+   "holdAfter": 0.7
+  },
+  {
+   "id": "l2",
+   "text": "Haritada saydık: iki yüz yirmi bir!",
+   "holdAfter": 0.8,
+   "caption": "Haritada saydık: 221!"
+  },
+  {
+   "id": "l3",
+   "text": "Altmış dokuz ilde en az bir Yeniköy var.",
+   "holdAfter": 0.5,
+   "caption": "69 ilde en az bir Yeniköy var."
+  },
+  {
+   "id": "l4",
+   "text": "İkinci sırada Dereköy: yüz otuz.",
+   "holdAfter": 0.6,
+   "caption": "İkinci sırada Dereköy: 130."
+  },
+  {
+   "id": "l5",
+   "text": "Sonra Ortaköy, Yenice, Yeşilköy.",
+   "holdAfter": 1.2
+  },
+  {
+   "id": "l6",
+   "text": "Peki senin köyünün adı listede mi? Durdur, bak, köyünü yorumlara yaz.",
+   "holdAfter": 0.6
+  }
+ ]
+}

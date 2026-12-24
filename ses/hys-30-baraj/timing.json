@@ -1,0 +1,47 @@
+{
+  "duration": 29.51,
+  "lines": [
+    {
+      "id": "l1",
+      "start": 0.15,
+      "end": 2.505,
+      "text": "Atatürk Barajı'nı İstanbul'a boşaltsak ne olur?"
+    },
+    {
+      "id": "l2",
+      "start": 2.935,
+      "end": 7.41,
+      "text": "Barajın tamamı: kenarı 3,5 km'yi geçen dev bir küp su."
+    },
+    {
+      "id": "l3",
+      "start": 7.89,
+      "end": 10.043,
+      "text": "İl sınırına duvar örelim. Ve bırakalım."
+    },
+    {
+      "id": "l4",
+      "start": 11.123,
+      "end": 15.187,
+      "text": "İstanbul'un %31'i sular altında! Su 72 metreye çıkıyor."
+    },
+    {
+      "id": "l5",
+      "start": 15.967,
+      "end": 18.913,
+      "text": "Aynı su Yalova'ya dökülse, ilin neredeyse yarısı gidiyor."
+    },
+    {
+      "id": "l6",
+      "start": 19.893,
+      "end": 23.284,
+      "text": "Sivas'a dökülse? %1,5. Sivas fark etmez bile."
+    },
+    {
+      "id": "l7",
+      "start": 24.064,
+      "end": 27.915,
+      "text": "Senin ilinin yüzde kaçı su altında kalır? Durdur, bul, yorumlara yaz."
+    }
+  ]
+}

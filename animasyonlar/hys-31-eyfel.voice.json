@@ -1,0 +1,48 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Ankara'da sokakta yürürken, Eyfel Kulesi'nin tepesinden yüksektesin.",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l2",
+   "text": "Deniz seviyesinden başlayıp yukarı çıkalım.",
+   "holdAfter": 0.3
+  },
+  {
+   "id": "l3",
+   "text": "Ordu, İstanbul, Antalya... Eyfel hepsinden yüksek.",
+   "holdAfter": 0.4
+  },
+  {
+   "id": "l4",
+   "text": "Üç yüz otuz metre: Eyfel'in tepesi. Daha elli üç il merkezi yukarıda.",
+   "holdAfter": 0.3,
+   "caption": "330 metre: Eyfel'in tepesi. Daha 53 il merkezi yukarıda."
+  },
+  {
+   "id": "l5",
+   "text": "Ankara, sekiz yüz yetmiş beş metre. Dünyanın en yüksek binasını bile geçtik.",
+   "holdAfter": 0.4,
+   "caption": "Ankara: 875 m. Dünyanın en yüksek binasını bile geçtik."
+  },
+  {
+   "id": "l6",
+   "text": "Ve zirvede Erzurum: bin dokuz yüz beş metre. İki Burç Halife'den yüksek!",
+   "holdAfter": 0.6,
+   "caption": "Zirvede Erzurum: 1.905 m. İki Burç Halife'den yüksek!"
+  },
+  {
+   "id": "l7",
+   "text": "Senin ilin kaç metrede? Durdur, bul, yorumlara yaz.",
+   "holdAfter": 0.4
+  }
+ ]
+}

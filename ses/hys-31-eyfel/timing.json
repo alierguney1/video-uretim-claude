@@ -1,0 +1,47 @@
+{
+  "duration": 30.69,
+  "lines": [
+    {
+      "id": "l1",
+      "start": 0.15,
+      "end": 3.71,
+      "text": "Ankara'da sokakta yürürken, Eyfel Kulesi'nin tepesinden yüksektesin."
+    },
+    {
+      "id": "l2",
+      "start": 4.19,
+      "end": 6.066,
+      "text": "Deniz seviyesinden başlayıp yukarı çıkalım."
+    },
+    {
+      "id": "l3",
+      "start": 6.546,
+      "end": 10.061,
+      "text": "Ordu, İstanbul, Antalya... Eyfel hepsinden yüksek."
+    },
+    {
+      "id": "l4",
+      "start": 10.641,
+      "end": 14.793,
+      "text": "330 metre: Eyfel'in tepesi. Daha 53 il merkezi yukarıda."
+    },
+    {
+      "id": "l5",
+      "start": 15.273,
+      "end": 19.96,
+      "text": "Ankara: 875 m. Dünyanın en yüksek binasını bile geçtik."
+    },
+    {
+      "id": "l6",
+      "start": 20.54,
+      "end": 25.349,
+      "text": "Zirvede Erzurum: 1.905 m. İki Burç Halife'den yüksek!"
+    },
+    {
+      "id": "l7",
+      "start": 26.129,
+      "end": 29.088,
+      "text": "Senin ilin kaç metrede? Durdur, bul, yorumlara yaz."
+    }
+  ]
+}

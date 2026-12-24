@@ -1,0 +1,8 @@
+{
+  "kaynak": "hys-30-baraj.html",
+  "varyantlar": [
+    { "ad": "kup", "tur": "gizem", "t": 3.6, "zoom": { "x": 540, "y": 1000, "olcek": 1.05, "dy": 80 }, "baslik": ["BARAJI", "*İSTANBUL'A*", "DÖK"], "baslikY": 260, "boyut": 170 },
+    { "ad": "sular", "tur": "sayı şoku", "t": 14.6, "zoom": { "x": 540, "y": 880, "olcek": 1.25, "dy": 190 }, "baslik": ["İSTANBUL", "*SULAR ALTINDA*"], "baslikY": 270, "boyut": 170, "alt": "Atatürk Barajı kadar *su*", "altY": 1480 },
+    { "ad": "senin", "tur": "kendi ilin", "t": 18.4, "zoom": { "x": 540, "y": 900, "olcek": 1.25, "dy": 200 }, "baslik": ["SENİN İLİN", "*BATAR MI?*"], "baslikY": 270, "boyut": 180 }
+  ]
+}

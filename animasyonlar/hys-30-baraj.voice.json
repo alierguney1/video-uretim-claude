@@ -1,0 +1,48 @@
+{
+ "voice": "Charon",
+ "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+ "tempo": 1.12,
+ "lead": 0.15,
+ "gap": 0.18,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "l1",
+   "text": "Atatürk Barajı'nı İstanbul'a boşaltsak ne olur?",
+   "holdAfter": 0.25
+  },
+  {
+   "id": "l2",
+   "text": "Barajın tamamı, kenarı üç buçuk kilometreyi geçen dev bir küp su.",
+   "holdAfter": 0.3,
+   "caption": "Barajın tamamı: kenarı 3,5 km'yi geçen dev bir küp su."
+  },
+  {
+   "id": "l3",
+   "text": "İl sınırına duvar örelim. Ve bırakalım.",
+   "holdAfter": 0.9
+  },
+  {
+   "id": "l4",
+   "text": "İstanbul'un yüzde otuz biri sular altında! Su, yetmiş iki metreye çıkıyor.",
+   "holdAfter": 0.6,
+   "caption": "İstanbul'un %31'i sular altında! Su 72 metreye çıkıyor."
+  },
+  {
+   "id": "l5",
+   "text": "Aynı su Yalova'ya dökülse, ilin neredeyse yarısı gidiyor.",
+   "holdAfter": 0.8
+  },
+  {
+   "id": "l6",
+   "text": "Sivas'a dökülse? Yüzde bir buçuk. Sivas fark etmez bile.",
+   "holdAfter": 0.6,
+   "caption": "Sivas'a dökülse? %1,5. Sivas fark etmez bile."
+  },
+  {
+   "id": "l7",
+   "text": "Senin ilinin yüzde kaçı su altında kalır? Durdur, bul, yorumlara yaz.",
+   "holdAfter": 0.4
+  }
+ ]
+}

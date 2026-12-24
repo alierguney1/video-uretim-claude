@@ -1,0 +1,41 @@
+{
+  "duration": 22.33,
+  "lines": [
+    {
+      "id": "l1",
+      "start": 0.15,
+      "end": 2.704,
+      "text": "Türkiye'de kaç tane Yeniköy var? Tahmin et."
+    },
+    {
+      "id": "l2",
+      "start": 3.584,
+      "end": 5.588,
+      "text": "Haritada saydık: 221!"
+    },
+    {
+      "id": "l3",
+      "start": 6.568,
+      "end": 8.907,
+      "text": "69 ilde en az bir Yeniköy var."
+    },
+    {
+      "id": "l4",
+      "start": 9.587,
+      "end": 11.895,
+      "text": "İkinci sırada Dereköy: 130."
+    },
+    {
+      "id": "l5",
+      "start": 12.675,
+      "end": 15.442,
+      "text": "Sonra Ortaköy, Yenice, Yeşilköy."
+    },
+    {
+      "id": "l6",
+      "start": 16.822,
+      "end": 20.526,
+      "text": "Peki senin köyünün adı listede mi? Durdur, bak, köyünü yorumlara yaz."
+    }
+  ]
+}

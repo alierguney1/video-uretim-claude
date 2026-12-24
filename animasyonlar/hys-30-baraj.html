@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atatürk Barajı'nı İstanbul'a boşaltsak?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0F1C26; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-30-baraj/voice.wav" preload="auto"></audio>
+<script src="../lib/iller.js"></script>
+<script src="../veri/hys-30/baraj.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 30 — "Atatürk Barajı'nı İstanbul'a boşaltsak ne olur?"
+// Hacim 48,7 milyar m³; arazi AWS Terrain Tiles; model ve varsayımlar hys-30-baraj.brief.md.
+
+/*VO:BEGIN*/ const VO = {"duration":29.51,"lines":[{"id":"l1","start":0.15,"end":2.505,"text":"Atatürk Barajı'nı İstanbul'a boşaltsak ne olur?"},{"id":"l2","start":2.935,"end":7.41,"text":"Barajın tamamı: kenarı 3,5 km'yi geçen dev bir küp su."},{"id":"l3","start":7.89,"end":10.043,"text":"İl sınırına duvar örelim. Ve bırakalım."},{"id":"l4","start":11.123,"end":15.187,"text":"İstanbul'un %31'i sular altında! Su 72 metreye çıkıyor."},{"id":"l5","start":15.967,"end":18.913,"text":"Aynı su Yalova'ya dökülse, ilin neredeyse yarısı gidiyor."},{"id":"l6","start":19.893,"end":23.284,"text":"Sivas'a dökülse? %1,5. Sivas fark etmez bile."},{"id":"l7","start":24.064,"end":27.915,"text":"Senin ilinin yüzde kaçı su altında kalır? Durdur, bul, yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, basliklar, rozet, isik, hale, tablo } = SAHNE;
+const SU = '#3FB8FF', TURUNCU = '#FF7A3D';
+const KUPY = 1.35;
+const EXAG = { 'İstanbul': 16, 'Yalova': 4.5, 'Sivas': 7 };
+const KUP = Math.cbrt(BARAJ.hacim) / 1000; // km
+
+let R, sahne, kamera;
+const MODEL = {};
+const yukle = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+function piksel(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height);
+  for (let i = 0; i < a.length; i++) a[i] = d[i * 4] > 127 ? 1 : 0;
+  return a;
+}
+const RAMPA = [[0, [104, 150, 108]], [.12, [142, 170, 112]], [.3, [206, 188, 128]], [.55, [170, 126, 86]], [.8, [132, 100, 86]], [1, [240, 238, 232]]];
+function renkAl(k) {
+  let i = 0; while (i < RAMPA.length - 2 && k > RAMPA[i + 1][0]) i++;
+  const [a, p] = RAMPA[i], [b, q] = RAMPA[i + 1], f = clamp((k - a) / (b - a));
+  return p.map((v, j) => lerp(v, q[j], f) / 255);
+}
+
+async function modelKur(ad) {
+  const D = BARAJ.iller[ad], nx = D.nx, ny = D.ny;
+  const bin = atob(D.h), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const h = new Int16Array(u8.buffer);
+  const [mi, ki] = await Promise.all([D.m, D.kara].map(yukle));
+  const M = piksel(mi), KARA = piksel(ki);
+  const [kw, kh] = D.km, S = 10 / Math.max(kw, kh * .9), ex = EXAG[ad];
+  const Y = m => m / 1000 * S * ex;                          // metre → birim
+  const X = i => (i / (nx - 1) - .5) * kw * S, Z = j => (j / (ny - 1) - .5) * kh * S;
+  const g = new THREE.Group();
+
+  // arazi: ilin içi (dört köşesi de içerideki hücreler)
+  const pos = new Float32Array(nx * ny * 3), col = new Float32Array(nx * ny * 3), aH = new Float32Array(nx * ny);
+  const dx = kw * 1000 / nx, dz = kh * 1000 / ny, tepe = Math.max(400, D.zirve * .85);
+  for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) {
+    const v = h[k], gx = (h[k + (i < nx - 1 ? 1 : 0)] - h[k - (i > 0 ? 1 : 0)]) / (2 * dx) * ex * .8, gz = (h[k + (j < ny - 1 ? nx : 0)] - h[k - (j > 0 ? nx : 0)]) / (2 * dz) * ex * .8;
+    const nl = Math.hypot(gx, 1, gz), isik = clamp((gx * .62 + .62 + gz * .48) / nl, 0, 1.25);
+    const c = renkAl(v / tepe), golge = .42 + .66 * isik;
+    pos.set([X(i), Y(v), Z(j)], k * 3); col.set(c.map(q => q * golge), k * 3); aH[k] = v;
+  }
+  const ic = [], dis = [], kenar = [];
+  const icte = (i, j) => i >= 0 && j >= 0 && i < nx - 1 && j < ny - 1 && M[j * nx + i] && M[j * nx + i + 1] && M[(j + 1) * nx + i] && M[(j + 1) * nx + i + 1];
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+    if (icte(i, j)) {
+      ic.push(a, c, b, b, c, d);
+      if (!icte(i, j - 1)) kenar.push([a, b]); if (!icte(i, j + 1)) kenar.push([d, c]);
+      if (!icte(i - 1, j)) kenar.push([c, a]); if (!icte(i + 1, j)) kenar.push([b, d]);
+    } else if (KARA[a] && KARA[b] && KARA[c] && KARA[d]) dis.push(a, c, b, b, c, d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aH', new THREE.BufferAttribute(aH, 1)); geo.setIndex(ic);
+  g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+
+  // komşu kara: düz, koyu
+  const dp = new Float32Array(nx * ny * 3);
+  for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) dp.set([X(i), -.02, Z(j)], k * 3);
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setIndex(dis);
+  g.add(new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ color: 0x22394a, side: THREE.DoubleSide })));
+
+  // su yüzeyi
+  const suMat = new THREE.ShaderMaterial({
+    transparent: true, side: THREE.DoubleSide, depthWrite: false,
+    uniforms: { uL: { value: -50 }, uY: { value: 0 }, uT: { value: 0 }, uD: { value: Math.max(60, D.seviye * .5) } },
+    vertexShader: `attribute float aH; uniform float uY; varying float vH; varying vec3 vP;
+      void main(){ vH = aH; vP = vec3(position.x, uY, position.z); gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 1.0); }`,
+    fragmentShader: `uniform float uL, uT, uD; varying float vH; varying vec3 vP;
+      void main(){ float d = uL - vH; if (d <= 0.0) discard;
+        float k = clamp(d / uD, 0.0, 1.0);
+        float dalga = sin(vP.x * 11.0 + uT * 3.1) * sin(vP.z * 9.0 - uT * 2.3) + sin((vP.x + vP.z) * 23.0 + uT * 4.0) * 0.5;
+        vec3 c = mix(vec3(0.36, 0.83, 1.0), vec3(0.04, 0.34, 0.80), k);
+        c += pow(max(dalga, 0.0), 3.0) * 0.16;
+        c = mix(vec3(0.85, 0.97, 1.0), c, smoothstep(0.0, uD * 0.035, d));
+        gl_FragColor = vec4(c, 0.93); }`,
+  });
+  const su = new THREE.Mesh(geo, suMat); su.renderOrder = 2; su.frustumCulled = false; g.add(su);
+
+  // maket kalınlığı + cam duvar (kenar boyunca)
+  const duvarUst = Y(D.seviye) + .28;
+  const tab = [], ct = [], ch = [], cust = [];
+  for (const [a, b] of kenar) {
+    const A = [pos[a * 3], pos[a * 3 + 1], pos[a * 3 + 2]], B = [pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]];
+    const alt = [A[0], -.16, A[2]], alt2 = [B[0], -.16, B[2]];
+    tab.push(...alt, ...A, ...B, ...alt, ...B, ...alt2);
+    const uA = [A[0], Math.max(duvarUst, A[1]), A[2]], uB = [B[0], Math.max(duvarUst, B[1]), B[2]];
+    for (const [p, taban, tepeY] of [[A, A[1], uA[1]], [uA, A[1], uA[1]], [uB, B[1], uB[1]], [A, A[1], uA[1]], [uB, B[1], uB[1]], [B, B[1], uB[1]]]) { ct.push(...p); ch.push(taban); cust.push(tepeY); }
+  }
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tab, 3));
+  g.add(new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: 0x5b4632, side: THREE.DoubleSide })));
+  const cg = new THREE.BufferGeometry();
+  cg.setAttribute('position', new THREE.Float32BufferAttribute(ct, 3)); cg.setAttribute('aTaban', new THREE.Float32BufferAttribute(ch, 1)); cg.setAttribute('aUst', new THREE.Float32BufferAttribute(cust, 1));
+  const camMat = new THREE.ShaderMaterial({
+    transparent: true, side: THREE.DoubleSide, depthWrite: false,
+    uniforms: { uK: { value: 0 }, uY: { value: -1 } },
+    vertexShader: `attribute float aTaban, aUst; uniform float uK; varying float vY, vUst, vT;
+      void main(){ vec3 p = position; p.y = aTaban + (p.y - aTaban) * uK; vY = p.y; vT = aTaban; vUst = aTaban + (aUst - aTaban) * uK;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: `uniform float uY, uK; varying float vY, vUst, vT;
+      void main(){ if (uK < 0.01 || vUst - vT < 0.005) discard;
+        float su = step(vY, uY);
+        vec4 c = mix(vec4(0.80, 0.93, 1.0, 0.13), vec4(0.10, 0.55, 0.95, 0.62), su);
+        float cizgi = 1.0 - smoothstep(0.004, 0.016, vUst - vY);
+        c = mix(c, vec4(1.0, 0.62, 0.35, 0.95), cizgi);
+        gl_FragColor = c; }`,
+  });
+  const cam = new THREE.Mesh(cg, camMat); cam.renderOrder = 3; cam.frustumCulled = false; g.add(cam);
+
+  g.visible = false; sahne.add(g);
+  let sx = 0, sz = 0, sn = 0;
+  for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) if (M[k] && h[k] < D.seviye) { sx += X(i); sz += Z(j); sn++; }
+  MODEL[ad] = { ad, g, D, S, Y, suMat, camMat, kup: KUP * S, merkezSu: [sx / sn, sz / sn] };
+}
+
+// küp ve dökülen su
+let KUPM, KUPK, AKIS, DAMLA;
+function kupKur() {
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  KUPM = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uT: { value: 0 } },
+    vertexShader: `varying vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uT; varying vec3 vP, vN;
+      void main(){ float yuz = abs(vN.y) > 0.5 ? 1.18 : abs(vN.x) > 0.5 ? 0.78 : 1.0;
+        float d = sin((vP.x + vP.z) * 14.0 + uT * 2.6) * sin(vP.y * 17.0 - uT * 3.3);
+        vec3 c = mix(vec3(0.05, 0.38, 0.85), vec3(0.34, 0.80, 1.0), vP.y + 0.5) * yuz + pow(max(d, 0.0), 4.0) * 0.28;
+        gl_FragColor = vec4(c, 0.9); }`,
+  }));
+  KUPK = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xeaf8ff }));
+  AKIS = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.7, 1, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x55c4ff, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide }));
+  const n = 260, p = new Float32Array(n * 3);
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  DAMLA = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xd4f1ff, size: .07, transparent: true, opacity: .9 }));
+  DAMLA.frustumCulled = false;
+  for (const o of [KUPM, KUPK, AKIS, DAMLA]) { o.renderOrder = 4; sahne.add(o); }
+}
+const TOHUM = (() => { let s = 91; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); return Array.from({ length: 260 }, () => [r(), r() * 6.283, Math.sqrt(r()), r()]); })();
+/** dokulen: 0..1 küpten akan oran */
+function kupCiz(t, m, dokulen, akiyor, yukseklik) {
+  const a = m.kup, kalan = 1 - dokulen, y0 = yukseklik + Math.sin(t * 1.7) * .03;
+  const hh = a * kalan;
+  KUPM.visible = KUPK.visible = hh > a * .004;
+  KUPM.scale.set(a, hh, a); KUPM.position.set(0, y0 + hh / 2, 0); KUPM.material.uniforms.uT.value = t;
+  KUPK.scale.copy(KUPM.scale); KUPK.position.copy(KUPM.position);
+  const yer = m.Y(20), boy = y0 - yer, r = a * .12 * akiyor;
+  AKIS.visible = DAMLA.visible = akiyor > .01;
+  AKIS.scale.set(r, boy, r); AKIS.position.set(0, yer + boy / 2, 0);
+  const p = DAMLA.geometry.attributes.position;
+  TOHUM.forEach(([f, aci, rr, hz], i) => {
+    const k = (t * (1.1 + hz * .9) + f) % 1, sic = i % 3 === 0;
+    const y = sic ? yer + Math.abs(Math.sin(k * Math.PI)) * a * .5 * hz : y0 - boy * k * k;
+    const yc = sic ? a * (.2 + k * 1.3) * akiyor : r * (.8 + rr * 1.2 + k);
+    p.setXYZ(i, Math.cos(aci) * yc * (sic ? rr : 1), y, Math.sin(aci) * yc * (sic ? rr : 1));
+  });
+  p.needsUpdate = true;
+}
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+function zaman(DUR) {
+  T = { l2: L[1].start, l3: L[2].start, birak: wt(VO, 2, 'Ve bırakalım', .1), l4: L[3].start, l5: L[4].start, l6: L[5].start, l7: L[6].start, don: DUR - .55 };
+  T.yal = T.l5 - .25; T.siv = T.l6 - .25; T.tab = T.l7 - .15;
+  T.d = { 'İstanbul': [T.birak, T.birak + 3.1], 'Yalova': [T.l5 + .35, T.l5 + 2.0], 'Sivas': [T.l6 + .3, T.l6 + 1.7] };
+}
+const ilAt = t => t < T.yal ? 'İstanbul' : t < T.siv ? 'Yalova' : 'Sivas';
+const dokAt = (ad, t) => ease.inOutSine(prog(t, T.d[ad][0], T.d[ad][1]));
+const egriAl = (dizi, k) => { const f = clamp(k) * 60, i = Math.min(59, Math.floor(f)); return lerp(dizi[i], dizi[i + 1], f - i); };
+
+// ── kamera [hedefY, uzaklık, kutup°, sapma°, içeriği kaydır px] ──
+function kamAt(t) {
+  const giris = [[0, [1.05, 6.2, 66, -30, -30]], [T.l2, [1.2, 4.9, 68, -20, -30]], [T.l3 - .5, [1.15, 5.6, 66, -12, -30]], [T.l3 + .7, [.3, 27, 36, -46, 125]], [T.birak + 3.2, [.2, 24, 34, -34, 125]], [T.yal, [.2, 23.5, 34, -30, 125]]];
+  if (t < T.yal) return seg(t, giris);
+  const t0 = t < T.siv ? T.yal : T.siv, t1 = t < T.siv ? T.siv : T.tab + .3;
+  const k = ease.outCubic(prog(t, t0, t0 + .5));
+  return [.2, lerp(36, 27, k) - 2.5 * prog(t, t0, t1), 40, lerp(-70, -20, k) + 10 * prog(t, t0, t1), 100];
+}
+function kamKur(t) {
+  const [hy, d, kutup, sapma, oy] = kamAt(t), p = kutup * Math.PI / 180, s = sapma * Math.PI / 180;
+  kamera.position.set(d * Math.sin(p) * Math.sin(s), hy + d * Math.cos(p), d * Math.sin(p) * Math.cos(s));
+  kamera.lookAt(0, hy, 0);
+  kamera.setViewOffset(W, H, 0, oy, W, H); kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+}
+const vp = new THREE.Vector3();
+const P = (x, y, z) => { vp.set(x, y, z).project(kamera); return [(vp.x + 1) / 2 * W, (1 - vp.y) / 2 * H]; };
+
+function zemin(t) {
+  const g = ctx.createRadialGradient(540, 930, 80, 540, 930, 1200);
+  g.addColorStop(0, '#1B3548'); g.addColorStop(1, '#0A141C');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+const virgul = (v, n = 1) => v.toFixed(n).replace('.', ',');
+function sayac(t, m, dok, a) {
+  if (a <= .001) return;
+  const y = egriAl(m.D.egri_yuzde, dok), son = dok >= 1, sev = son ? m.D.seviye : Math.max(0, egriAl(m.D.egri, dok));
+  const yazi = '%' + (y < 10 ? virgul(son ? m.D.yuzde : y) : Math.round(son ? m.D.yuzde : y));
+  ctx.save(); ctx.globalAlpha = a * .93; ctx.fillStyle = '#08131C'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(SAFE.x0 + 30, 1100, 804, 244, 34); ctx.fill(); ctx.restore();
+  text(yazi, SAFE.x0 + 70, 1244, 128, { font: MONO, weight: 700, alpha: a, color: SU, maxW: 390 });
+  text('sular altında', SAFE.x0 + 472, 1198, 52, { weight: 800, alpha: a, maxW: 350 });
+  text(`su: ${Math.round(sev)} m`, SAFE.x0 + 474, 1262, 40, { weight: 600, alpha: a, color: '#AFC4D2', font: MONO });
+}
+
+function kare(t) {
+  const DUR = VO.duration, tt = t > T.don ? t - DUR : t;
+  const ad = ilAt(tt), m = MODEL[ad];
+  for (const k in MODEL) MODEL[k].g.visible = k === ad;
+  kamKur(tt);
+  const dok = dokAt(ad, tt);
+  const sev = dok <= 0 ? -50 : egriAl(m.D.egri, dok);
+  m.suMat.uniforms.uL.value = sev; m.suMat.uniforms.uY.value = m.Y(Math.max(0, sev)) + .004; m.suMat.uniforms.uT.value = t;
+  const duvar = ad === 'İstanbul' ? ease.outCubic(prog(tt, T.l3 + .1, T.birak - .1)) : 1;
+  m.camMat.uniforms.uK.value = duvar; m.camMat.uniforms.uY.value = dok <= 0 ? -1 : m.Y(Math.max(0, sev));
+  const akiyor = Math.min(prog(tt, T.d[ad][0] - .05, T.d[ad][0] + .15), 1 - prog(tt, T.d[ad][1] - .25, T.d[ad][1]));
+  kupCiz(t, m, dok, akiyor, ad === 'İstanbul' ? KUPY : 2.4);
+  zemin(t);
+  R.render(sahne, kamera); ctx.drawImage(R.domElement, 0, 0, W, H);
+  HYS.vignette(.4);
+
+  // küp etiketi: kenar ölçüsü
+  const ka = tt < T.l3 ? 1 - prog(tt, T.l3 - .25, T.l3) : 0;
+  if (ka > 0) {
+    const a = m.kup, y0 = KUPY + Math.sin(t * 1.7) * .03;
+    const u = P(0, y0 + a, 0), v = P(0, y0, 0);
+    rozet(u[0], u[1] - (tt < T.l2 ? 80 : 108), tt < T.l2 ? 'barajın tüm suyu' : `kenarı ${virgul(KUP, 2)} km`, { size: 54, bg: '#fff', alpha: ka, k: tt < T.l2 ? 1 : pop(tt, T.l2) });
+    if (tt > T.l2) rozet(v[0], v[1] + 96, '48,7 milyar m³', { size: 46, bg: '#0E2233', color: '#CDEBFF', alpha: ka, k: pop(tt, T.l2 + .5), font: MONO, weight: 700 });
+  }
+  // Sivas'ta su nerede
+  if (ad === 'Sivas') { const sa = win(tt, T.d.Sivas[1], T.tab, .2); if (sa > 0) { const q = m.merkezSu, p = P(q[0], m.Y(m.D.seviye), q[1]); hale(p[0], p[1], 120 + 14 * Math.sin(t * 6), '#2E9BE8', sa * .7); rozet(p[0] - 250, p[1] + 150, 'bütün su burada', { size: 42, bg: '#fff', alpha: sa, k: pop(tt, T.d.Sivas[1]), nokta: p }); } }
+  // il adı
+  const ilA = tt < T.yal ? win(tt, T.l3 + .5, T.yal, .2) : 1 - prog(tt, T.tab - .1, T.tab + .2);
+  rozet(W / 2 - 22, 540, ad.toLocaleUpperCase('tr'), { size: 56, bg: TURUNCU, color: '#fff', alpha: ilA, k: tt < T.yal ? pop(tt, T.l3 + .5) : pop(tt, tt < T.siv ? T.yal : T.siv) });
+  const sA = tt < T.yal ? win(tt, T.birak, T.yal, .2) : Math.min(1, 1 - prog(tt, T.tab - .1, T.tab + .2));
+  sayac(t, m, dok, sA);
+  if (tt > T.birak && tt < T.tab) text('il sınırına duvar · yükseklik abartılı', W / 2 - 22, 1316, 28, { weight: 600, align: 'center', color: '#9FB4C2', alpha: sA });
+}
+
+function baslik(t) {
+  const acik = { baslik: 'Barajı *İstanbul’a* döksek?', alt: 'Atatürk Barajı’nın tamamı', boy: 90, vurgu: SU };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }]); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.l2 - .05, baslik: 'Dev bir *su küpü*', alt: 'barajın toplam hacmi', boy: 96, vurgu: SU },
+    { a: T.l3 - .05, baslik: 'Duvar ör, *bırak*', boy: 100, alt: 'su önce en alçak yeri doldurur', vurgu: TURUNCU },
+    { a: T.l4 - .1, baslik: 'İstanbul’un *%31’i*', alt: 'su seviyesi 72 metre', boy: 100, vurgu: SU },
+    { a: T.yal, baslik: 'Yalova’nın *yarıya yakını*', alt: 'küçük il, derin su', boy: 90, vurgu: SU },
+    { a: T.siv, b: T.tab + .2, baslik: 'Sivas’ın *%1,5’i*', alt: 'yüksek ve kocaman', boy: 100, vurgu: SU },
+  ]);
+}
+
+const satirlar = Object.entries(BARAJ.tablo).map(([ad, v]) => ({ ad, deger: '%' + (v.yuzde < 10 ? v.yuzde.toFixed(1).replace('.', ',') : Math.round(v.yuzde)),
+  renk: v.yuzde >= 15 ? SU : v.yuzde >= 7 ? '#BEE6FF' : '#E8E2D4', vurgu: ['İstanbul', 'Yalova', 'Sivas'].includes(ad) }));
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [6], drone: { gain: .025, f: 65 },
+  async init() {
+    zaman(VO.duration);
+    R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+    R.setPixelRatio(1); R.setSize(W, H, false); R.setClearColor(0x000000, 0);
+    sahne = new THREE.Scene(); kamera = new THREE.PerspectiveCamera(38, W / H, .1, 300);
+    for (const ad of ['İstanbul', 'Yalova', 'Sivas']) await modelKur(ad);
+    kupKur();
+  },
+  times: () => T,
+  scenes: () => { const b = [['kup', 0], ['duvar', T.l3], ['istanbul', T.l4], ['yalova', T.yal], ['sivas', T.siv], ['tablo', T.tab], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare(t); },
+  header(t) {
+    baslik(t);
+    tablo(t, T.tab, { baslik: 'İlinin *yüzde kaçı?*', not: 'Atatürk Barajı’nın tüm suyu (48,7 milyar m³) ilin içine dökülse', satirlar, cagri: 'Durdur, bul, *yorumlara yaz*', bitis: T.don + .1, punto: 29 });
+  },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    f(.03, 'damla', .6, .7); s.push({ t: T.l2, type: 'pop', f: 420, gain: .14 }, { t: T.l2 + .5, type: 'pop', f: 560, gain: .12 });
+    s.push({ t: T.l3 + .1, type: 'rise', dur: 1.2, gain: .12 }, { t: T.birak, type: 'sub', gain: .7, f: 160, f1: 40, dur: .7 });
+    f(T.birak, 'sicrama', .65, .75); f(T.birak + .9, 'sicrama', .35, .6);
+    s.push({ t: T.birak, type: 'whoosh', dur: 2.6, gain: .22 }, { t: T.birak + 3.1, type: 'ping2', gain: .14 });
+    for (const [t, ad] of [[T.yal, 'Yalova'], [T.siv, 'Sivas']]) {
+      s.push({ t, type: 'whoosh', dur: .45, gain: .18 }); f(T.d[ad][0], 'sicrama', .55, ad === 'Sivas' ? 1.3 : .9);
+      s.push({ t: T.d[ad][1], type: 'ping', f: ad === 'Sivas' ? 500 : 880, gain: .15 });
+    }
+    s.push({ t: T.tab + .05, type: 'chime', gain: .13 });
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>
