@@ -1,0 +1,8 @@
+{
+  "kaynak": "hys-31-eyfel.html",
+  "varyantlar": [
+    { "ad": "eyfel", "tur": "meydan okuma", "t": 2.2, "zoom": { "x": 540, "y": 1000, "olcek": 1.1, "dy": 90 }, "baslik": ["EYFEL'DEN", "*YÜKSEKTESİN*"], "baslikY": 270, "boyut": 170, "alt": "Ankara'da *sokakta*", "altY": 1500 },
+    { "ad": "senin", "tur": "kendi ilin", "t": 25.4, "zoom": { "x": 540, "y": 960, "olcek": 1.1, "dy": 150 }, "baslik": ["İLİN KAÇ", "*METREDE?*"], "baslikY": 270, "boyut": 200 },
+    { "ad": "sayi", "tur": "sayı şoku", "t": 18.4, "zoom": { "x": 540, "y": 960, "olcek": 1.15, "dy": 180 }, "baslik": ["BURJ'DAN", "*YÜKSEK İL*"], "baslikY": 270, "boyut": 180 }
+  ]
+}

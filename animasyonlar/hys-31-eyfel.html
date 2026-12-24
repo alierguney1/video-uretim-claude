@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ankara'da Eyfel'den yüksektesin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0F1C26; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-31-eyfel/voice.wav" preload="auto"></audio>
+<script src="../veri/hys-31/rakim.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 31 — "Ankara'da sokakta yürürken Eyfel'in tepesinden yüksektesin."
+// İl merkezi rakımı: AWS Terrain Tiles; merkez koordinatı GeoNames. Eyfel 330 m, Burj Khalifa 828 m.
+
+/*VO:BEGIN*/ const VO = {"duration":30.69,"lines":[{"id":"l1","start":0.15,"end":3.71,"text":"Ankara'da sokakta yürürken, Eyfel Kulesi'nin tepesinden yüksektesin."},{"id":"l2","start":4.19,"end":6.066,"text":"Deniz seviyesinden başlayıp yukarı çıkalım."},{"id":"l3","start":6.546,"end":10.061,"text":"Ordu, İstanbul, Antalya... Eyfel hepsinden yüksek."},{"id":"l4","start":10.641,"end":14.793,"text":"330 metre: Eyfel'in tepesi. Daha 53 il merkezi yukarıda."},{"id":"l5","start":15.273,"end":19.96,"text":"Ankara: 875 m. Dünyanın en yüksek binasını bile geçtik."},{"id":"l6","start":20.54,"end":25.349,"text":"Zirvede Erzurum: 1.905 m. İki Burç Halife'den yüksek!"},{"id":"l7","start":26.129,"end":29.088,"text":"Senin ilin kaç metrede? Durdur, bul, yorumlara yaz."}]}; /*VO:END*/
+
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, basliklar, rozet, isik, hale, tablo } = SAHNE;
+const TURUNCU = '#FF7A3D', ALTIN = '#FFD25E', MAVI = '#7FD0FF';
+const IL = RAKIM.iller, AD = Object.fromEntries(IL.map(r => [r.ad, r]));
+const EKSEN = 392;
+const nok = v => Math.round(v).toLocaleString('tr-TR');
+
+// ── etiket yerleşimi (metre uzayında, 2.2 px/m için) ──
+const PPM = 2.2, KOL = [498, 696, 894], AD_KISA = { Afyonkarahisar: 'Afyon', Kahramanmaraş: 'K.Maraş' };
+const ETIKET = (() => {
+  const son = [-1e9, -1e9, -1e9];
+  return IL.map(r => {
+    const h = r.m * PPM;
+    let en = 0, enY = 1e9;
+    for (let k = 0; k < 3; k++) { const y = Math.max(h, son[k] + 52); if (y < enY - .5) { enY = y; en = k; } }
+    son[en] = enY;
+    return { ...r, k: en, y: enY / PPM };
+  });
+})();
+
+// ── zaman ──
+const L = VO.lines;
+let T;
+function zaman(DUR) {
+  T = { l2: L[1].start, l3: L[2].start, ordu: wt(VO, 2, 'Ordu'), ist: wt(VO, 2, 'İstanbul'), ant: wt(VO, 2, 'Antalya'),
+    l4: L[3].start, ust: wt(VO, 3, 'Daha'), l5: L[4].start, burc: wt(VO, 4, 'Dünyanın', .2), l6: L[5].start, iki: wt(VO, 5, 'İki'), l7: L[6].start, don: DUR - .55 };
+  T.tab = T.l7 - .15;
+}
+/** [ortadaki rakım, px/m] */
+function kamAt(t) {
+  if (t > T.tab + .3) return [690, 1.0];
+  return seg(t, [
+    [0, [690, 1.0]], [T.l2 - .25, [705, 1.05]], [T.l2 + 1.0, [125, 2.2]], [T.l3 + 1.0, [135, 2.2]], [T.l4 - .35, [170, 2.2]],
+    [T.l4 + .5, [345, 2.2]], [T.ust + .3, [390, 2.2]], [T.l5 - .15, [640, 2.2]], [T.burc + .1, [800, 2.2]], [T.burc + 1.6, [885, 2.2]],
+    [T.l6 - .2, [900, 2.2]], [T.l6 + 2.0, [1870, 2.2]], [T.iki - .1, [1885, 2.2]], [T.iki + .8, [1350, .62]], [T.tab + .3, [1360, .62]],
+  ], ease.inOutCubic);
+}
+let K = [520, 1];
+const Y = h => 960 - (h - K[0]) * K[1];
+
+const YILDIZ = (() => { let s = 5; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); return Array.from({ length: 160 }, () => [r() * W, r() * 3000, r() * 2.4 + .8]); })();
+const DAGLAR = (() => { let s = 17; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647); return [.25, .5].map((p, i) => ({ p, taban: i ? 40 : 90, pts: Array.from({ length: 14 }, (_, k) => [k * 90 - 40, (i ? 80 : 170) + r() * (i ? 190 : 330)]) })); })();
+function gok(t) {
+  const u = clamp((K[0] - 100) / 1900);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  const kar = (a, b) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], u))).join(',')})`;
+  g.addColorStop(0, kar([28, 62, 92], [6, 10, 26])); g.addColorStop(1, kar([104, 150, 172], [32, 58, 92]));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff';
+  for (const [x, y, r] of YILDIZ) { const yy = (y + K[0] * .9) % 3000 - 500; if (yy < 0 || yy > H) continue; ctx.globalAlpha = .45 * u * (1 + .3 * Math.sin(t * 3 + x)); ctx.fillRect(x, yy, r, r); }
+  ctx.globalAlpha = 1;
+  DAGLAR.forEach((d, i) => {
+    const y0 = 960 + K[0] * K[1] * d.p + d.taban * K[1];
+    ctx.fillStyle = i ? 'rgba(12,30,42,.6)' : 'rgba(30,58,76,.45)';
+    ctx.beginPath(); ctx.moveTo(-60, y0 + 900);
+    for (const [x, h] of d.pts) ctx.lineTo(x, y0 - h * K[1] * .8);
+    ctx.lineTo(W + 60, y0 + 900); ctx.fill();
+  });
+}
+function deniz(t) {
+  const y0 = Y(0);
+  if (y0 > H + 20) return;
+  const g = ctx.createLinearGradient(0, y0, 0, y0 + 500); g.addColorStop(0, '#1F6E99'); g.addColorStop(1, '#0A2438');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, y0 + Math.sin(x * .025 + t * 2.4) * 6 + Math.sin(x * .061 - t * 1.7) * 3);
+  ctx.lineTo(W, H); ctx.fill();
+  text('deniz seviyesi · 0 m', 540, y0 + 58, 34, { weight: 700, align: 'center', color: '#CDEBFF' });
+}
+
+// ── yapılar (gerçek ölçekte) ──
+function eyfel(x, a = 1) {
+  const s = K[1], y = h => Y(h), w = m => m * s;
+  if (Y(0) < -20 || Y(330) > H) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#F2C98A'; ctx.fillStyle = 'rgba(242,201,138,.16)'; ctx.lineWidth = Math.max(2.5, 2.6 * s); ctx.lineJoin = 'round';
+  // bacaklar (taban 125 m), 57 m ve 115 m katları, 276 m tepe platformu, 330 m anten ucu
+  const yan = [[62.5, 0], [37, 57], [20, 115], [9, 200], [4.5, 276], [2, 300], [.6, 330]];
+  ctx.beginPath();
+  yan.forEach(([g, h], i) => i ? ctx.lineTo(x - w(g), y(h)) : ctx.moveTo(x - w(g), y(h)));
+  [...yan].reverse().forEach(([g, h]) => ctx.lineTo(x + w(g), y(h)));
+  ctx.lineTo(x + w(36), y(0));
+  ctx.quadraticCurveTo(x + w(24), y(40), x, y(40)); ctx.quadraticCurveTo(x - w(24), y(40), x - w(36), y(0)); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.lineWidth = Math.max(1.5, 1.4 * s);
+  ctx.beginPath();
+  for (const [g, h] of [[38, 57], [22, 115], [6, 276]]) { ctx.moveTo(x - w(g), y(h)); ctx.lineTo(x + w(g), y(h)); }
+  for (let h = 57; h < 270; h += 24) { const gen = q => { for (let i = 1; i < yan.length; i++) if (q <= yan[i][1]) return lerp(yan[i - 1][0], yan[i][0], (q - yan[i - 1][1]) / (yan[i][1] - yan[i - 1][1])); return 1; };
+    ctx.moveTo(x - w(gen(h)), y(h)); ctx.lineTo(x + w(gen(h + 24)), y(h + 24)); ctx.moveTo(x + w(gen(h)), y(h)); ctx.lineTo(x - w(gen(h + 24)), y(h + 24)); }
+  ctx.stroke(); ctx.restore();
+}
+function burc(x, taban, a = 1, renk = '#AFD8F0') {
+  if (a <= 0) return;
+  const s = K[1], y = h => Y(taban + h);
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = renk; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
+  const kat = [[-34, 34, 0, 130], [-30, 26, 130, 250], [-22, 24, 250, 370], [-20, 16, 370, 480], [-13, 14, 480, 570], [-11, 8, 570, 640], [-6, 6, 640, 700], [-3, 3, 700, 760], [-1, 1, 760, 828]];
+  ctx.globalAlpha = a * .8;
+  for (const [l, r, h0, h1] of kat) { ctx.fillRect(x + l * s, y(h1), (r - l) * s, (h1 - h0) * s); ctx.strokeRect(x + l * s, y(h1), (r - l) * s, (h1 - h0) * s); }
+  ctx.restore();
+}
+function cizgi(h, yazi, renk, a) {
+  if (a <= .001) return;
+  const y = Y(h);
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = renk; ctx.lineWidth = 5; ctx.setLineDash([22, 14]); ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(1000, y); ctx.stroke(); ctx.restore();
+  rozet(230, y - 40, yazi, { size: 36, bg: renk, color: '#0B141B', alpha: a });
+}
+
+function eksen(a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(EKSEN, Math.max(0, Y(2100))); ctx.lineTo(EKSEN, Math.min(H, Y(0))); ctx.stroke(); ctx.restore();
+  for (let h = 0; h <= 2000; h += 100) { const y = Y(h); if (y < 500 || y > 1500) continue;
+    ctx.save(); ctx.globalAlpha = a * .5; ctx.fillStyle = '#fff'; ctx.fillRect(EKSEN - 14, y - 1.5, 14, 3); ctx.restore();
+    if (K[1] > 1.5) text(String(h), EKSEN - 20, y + 9, 24, { font: MONO, weight: 500, align: 'right', alpha: a * .55 });
+  }
+}
+function etiketler(t, a) {
+  if (a <= .001) return;
+  const uzak = clamp((K[1] - .9) / .8);
+  for (const e of ETIKET) {
+    const y0 = Y(e.m), y1 = Y(e.y);
+    if (y1 < 470 || y1 > 1560) continue;
+    const vurgu = ((e.ad === 'Ordu' && t > T.ordu) || (e.ad === 'İstanbul' && t > T.ist) || (e.ad === 'Antalya' && t > T.ant)) && t < T.l4 + .4 || (e.ad === 'Ankara' && t > T.l5 && t < T.l6 + .3) || (e.ad === 'Erzurum' && t > T.l6 + .8);
+    const renk = e.m >= RAKIM.burc ? TURUNCU : e.m >= RAKIM.eyfel ? ALTIN : MAVI;
+    ctx.save(); ctx.globalAlpha = a * uzak; ctx.strokeStyle = renk; ctx.lineWidth = vurgu ? 4 : 2;
+    ctx.beginPath(); ctx.moveTo(EKSEN, y0); ctx.lineTo(KOL[e.k] - 98, y1); ctx.stroke(); ctx.fillStyle = renk; ctx.beginPath(); ctx.arc(EKSEN, y0, 6, 0, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = a * uzak * (vurgu ? 1 : .9); ctx.fillStyle = vurgu ? renk : 'rgba(8,18,28,.82)';
+    ctx.beginPath(); ctx.roundRect(KOL[e.k] - 98, y1 - 23, 192, 46, 10); ctx.fill(); ctx.restore();
+    text(AD_KISA[e.ad] || e.ad, KOL[e.k] - 90, y1 + 9, 25, { weight: 700, alpha: a * uzak, color: vurgu ? '#0B141B' : '#F4F1EA', maxW: 100 });
+    text(nok(e.m), KOL[e.k] + 88, y1 + 9, 23, { font: MONO, weight: 700, alpha: a * uzak, color: vurgu ? '#0B141B' : renk, align: 'right' });
+  }
+}
+
+/** açılış: Ankara'da bir sokak, 875 m'de */
+function sokak(t, a) {
+  if (a <= .001) return;
+  const h = AD['Ankara'].m, y = Y(h);
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createLinearGradient(0, y, 0, y + 120); g.addColorStop(0, '#6B5A45'); g.addColorStop(1, 'rgba(60,50,40,0)');
+  ctx.fillStyle = g; ctx.fillRect(420, y, 600, 120);
+  ctx.fillStyle = '#E8E2D4'; ctx.fillRect(420, y - 5, 600, 10);
+  let s = 3; const r = () => ((s = (s * 48271) % 2147483647) / 2147483647);
+  for (let x = 450; x < 980; x += 66) { if (x > 600 && x < 760) continue; const bh = 46 + r() * 80; ctx.fillStyle = r() > .5 ? '#D9CBB0' : '#C58E6A'; ctx.fillRect(x, y - 5 - bh, 50, bh);
+    ctx.fillStyle = 'rgba(20,35,50,.55)'; for (let wy = y - bh + 8; wy < y - 24; wy += 26) for (let wx = x + 8; wx < x + 40; wx += 20) ctx.fillRect(wx, wy, 10, 14); }
+  // yürüyen kişi
+  const px = 620 + (t * 38) % 120, adim = Math.sin(t * 9);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(px, y - 42); ctx.lineTo(px - 13 * adim, y - 8); ctx.moveTo(px, y - 42); ctx.lineTo(px + 13 * adim, y - 8); ctx.moveTo(px, y - 42); ctx.lineTo(px, y - 82); ctx.moveTo(px, y - 74); ctx.lineTo(px + 16 * adim, y - 52); ctx.moveTo(px, y - 74); ctx.lineTo(px - 16 * adim, y - 52); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, y - 98, 13, 0, 7); ctx.fill();
+  ctx.restore();
+  rozet(px + 40, y - 178, `SEN · Ankara · ${h} m`, { size: 40, bg: TURUNCU, color: '#fff', alpha: a, nokta: [px, y - 114] });
+  // Eyfel tepesinden farkın
+  const oy = Y(RAKIM.eyfel), k = ease.outCubic(prog(t, -.15, .8));
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = ALTIN; ctx.lineWidth = 6;
+  const x = 560, u = lerp(oy, y + 8, k);
+  ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, u); ctx.moveTo(x - 16, u + 20); ctx.lineTo(x, u); ctx.lineTo(x + 16, u + 20); ctx.stroke(); ctx.restore();
+  rozet(x + 190, (oy + y) / 2 + 20, `+${h - RAKIM.eyfel} m`, { size: 56, bg: ALTIN, color: '#0B141B', alpha: a * prog(t, .35, .65), font: MONO, weight: 700 });
+}
+
+function sayac(t, a) {
+  if (a <= .001) return;
+  const x = 500, y = 478, w = 450;
+  ctx.save(); ctx.globalAlpha = a * .95; ctx.fillStyle = '#08131C'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(x, y, w, 188, 34); ctx.fill(); ctx.restore();
+  const h = t > T.l6 + 2.0 ? AD['Erzurum'].m : t > T.burc + 1.6 && t < T.l6 ? AD['Ankara'].m : Math.max(0, K[0]);
+  text(nok(h) + ' m', x + w / 2, y + 106, 100, { font: MONO, weight: 700, color: h >= RAKIM.burc ? TURUNCU : h >= RAKIM.eyfel ? ALTIN : MAVI, align: 'center', alpha: a, maxW: w - 40 });
+  text(IL.filter(r => r.m > h).length + ' il daha yukarıda', x + w / 2, y + 160, 38, { weight: 700, align: 'center', alpha: a, color: '#C9D8E2' });
+}
+
+function kare(t) {
+  const DUR = VO.duration, tt = t > T.don ? t - DUR : t;
+  K = kamAt(tt);
+  gok(t);
+  const giris = 1 - prog(tt, T.l2, T.l2 + .5), uzakK = ease.inOutCubic(prog(tt, T.iki - .1, T.iki + .8));
+  deniz(t);
+  burc(196, 0, win(tt, T.l5 - 1.2, T.iki + .2, .5) * .9);
+  eyfel(196, 1 - uzakK * .6);
+  burc(196, 0, uzakK); burc(196, RAKIM.burc, uzakK * prog(tt, T.iki + .35, T.iki + .75), '#FFC9A8');
+  eksen(1 - giris);
+  etiketler(tt, prog(tt, T.l2 + .2, T.l2 + .9) * (1 - uzakK));
+  sokak(t, tt < T.l2 ? (tt < 0 ? prog(tt, -.5, -.05) : giris) : 0);
+  if (tt < T.l2) cizgi(RAKIM.eyfel, 'Eyfel’in tepesi · 330 m', ALTIN, tt < 0 ? prog(tt, -.5, -.05) : giris);
+  else cizgi(RAKIM.eyfel, 'Eyfel · 330 m', ALTIN, win(tt, T.l3, T.l5 + .5, .3));
+  cizgi(RAKIM.burc, 'Burj Khalifa · 828 m', MAVI, win(tt, T.l5 + .2, T.l6 + .4, .3));
+  if (uzakK > 0) {
+    cizgi(2 * RAKIM.burc, '2 × 828 = 1.656 m', MAVI, uzakK * prog(tt, T.iki + .8, T.iki + 1.1) * (1 - prog(tt, T.tab, T.tab + .2)));
+    const y = Y(AD['Erzurum'].m), a = uzakK * (1 - prog(tt, T.tab, T.tab + .2));
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = TURUNCU; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(1000, y); ctx.stroke(); ctx.restore();
+    rozet(640, y - 62, 'ERZURUM · 1.905 m', { size: 56, bg: TURUNCU, color: '#fff', alpha: a });
+  }
+  HYS.vignette(.35);
+  sayac(tt, win(tt, T.l2 + .6, T.tab + .1, .3) * (1 - uzakK));
+}
+
+function baslik(t) {
+  const acik = { baslik: '*Eyfel’den* yüksektesin', alt: 'Ankara’da, sokakta yürürken', boy: 92, vurgu: ALTIN };
+  if (t > T.don - .05) { basliklar(t, [{ a: T.don - .05, ...acik, ani: false }]); return; }
+  basliklar(t, [
+    { a: 0, ...acik, ani: false },
+    { a: T.l2 - .05, baslik: '*Sıfırdan* çıkalım', alt: 'il merkezlerinin rakımı', boy: 96, vurgu: MAVI },
+    { a: T.l4 - .05, baslik: 'Eyfel’in *tepesi*', alt: 'daha 53 il merkezi yukarıda', boy: 96, vurgu: ALTIN },
+    { a: T.l5 - .05, baslik: 'En yüksek *bina* bile', alt: 'Ankara, Burj Khalifa’nın üstünde', boy: 90, vurgu: MAVI },
+    { a: T.l6 - .05, b: T.tab + .2, baslik: 'Zirve: *Erzurum*', alt: 'üst üste iki Burj Khalifa’dan yüksek', boy: 100, vurgu: TURUNCU },
+  ]);
+}
+
+const satirlar = [...IL].sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(r => ({ ad: r.ad, deger: nok(r.m) + ' m', renk: r.m >= RAKIM.burc ? TURUNCU : r.m >= RAKIM.eyfel ? ALTIN : MAVI, vurgu: r.ad === 'Ankara' || r.ad === 'Erzurum' }));
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [6], drone: { gain: .022, f: 82 },
+  init() { zaman(VO.duration); },
+  times: () => T,
+  scenes: () => { const b = [['ankara', 0], ['deniz', T.l2], ['eyfel', T.l4], ['ankara-875', T.l5], ['erzurum', T.l6], ['tablo', T.tab], ['dongu', T.don]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) { kare(t); },
+  header(t) {
+    baslik(t);
+    tablo(t, T.tab, { baslik: 'Senin ilin *kaç metrede?*', not: 'il merkezinin deniz seviyesinden yüksekliği', satirlar, cagri: 'Durdur, bul, *yorumlara yaz*', bitis: T.don + .1, punto: 29,
+      anahtar: [{ ad: 'Eyfel’den alçak', renk: MAVI }, { ad: 'Eyfel’den yüksek', renk: ALTIN }, { ad: 'Burj’dan yüksek', renk: TURUNCU }] });
+  },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    s.push({ t: .5, type: 'rise', dur: .8, gain: .1 }, { t: 1.0, type: 'ping', f: 880, gain: .15 });
+    s.push({ t: T.l2, type: 'whoosh', dur: 1.0, gain: .2 }); f(T.l2 + 1.0, 'damla', .55, .8);
+    [T.ordu, T.ist, T.ant].forEach((t, i) => s.push({ t, type: 'pop', f: 420 + i * 80, gain: .14 }));
+    s.push({ t: T.l4, type: 'rise', dur: .8, gain: .12 }, { t: T.l4 + .5, type: 'ping2', gain: .15 });
+    s.push({ t: T.l5 - .2, type: 'rise', dur: T.burc + 1.6 - T.l5, gain: .13 }, { t: T.burc + 1.0, type: 'chime', gain: .1 });
+    // asansör tıkırtısı: her 100 m
+    let once = 0;
+    for (let t = T.l2 + 1.0; t < T.tab; t += 1 / 60) { const k = Math.floor(kamAt(t)[0] / 100); if (k > once && kamAt(t)[1] > 1.5) s.push({ t, type: 'tick', gain: .08, f: 600 + k * 40 }); once = Math.max(once, k); }
+    s.push({ t: T.l6, type: 'rise', dur: 2.0, gain: .16 }, { t: T.l6 + 2.0, type: 'sub', gain: .55, f: 150, f1: 45, dur: .55 }, { t: T.iki, type: 'whoosh', dur: .7, gain: .18 });
+    f(T.iki + .45, 'kitap-kapa', .35, .8);
+    s.push({ t: T.tab + .05, type: 'chime', gain: .13 });
+    window.__sfx = SES.dosyalar(lib.filter(x => x.t < VO.duration - .1)); return s;
+  },
+});
+</script>
+</body>
+</html>
