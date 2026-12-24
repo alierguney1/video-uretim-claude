@@ -33,6 +33,9 @@ Kanal: **Harita Yalan Söyler** (`hys-`), kimliği [STYLE.md](STYLE.md). Fikirle
    Ali videoyu görmeden `true` yapma.
 
 Her adımda dalına commit + push et; sadece konteynerde kalan iş olmasın. Başlamadan `git fetch origin`, güncel hat `main`.
+
+**MP4'ler de saklanır (Ali, 24 Ara 2026).** Bu repo herkese açık, `*.mp4` burada git'e girmez. Teslim edilen her videonun
+`<ad>-kapakli.mp4` dosyası private medya reposuna (`alierguney1/video-uretim-medya`) `<ad>/` klasörüyle push edilir.
 Kullanıcı kare ile konuşabilir (60 kare = 1 sn); düzeltilen anı `npm run contact -- … --times 4.2,4.4` ile göster.
 
 ## Teknik sözleşme (araçlar buna dayanır)
