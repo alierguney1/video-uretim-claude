@@ -1,69 +1,60 @@
 # Senaryo: merak motoru
 
-Her senaryo izleyicide **merak** uyandırmak için yazılır. Bilgi vermek yetmez: izleyici her an
-"bunun sonu ne?" diye sormalı. Yöntem Hollywood fragmanlarının ve dizi bölümlerinin tekniği:
-cevabı vermeden önce soruyu büyütmek, bir soruyu kapatmadan yenisini açmak, son saniyede yön değiştirmek.
+Brif adım 1'in parçası (`CLAUDE.md`). İzleyici her an "sonu ne?" demeli. `MOTION_RULES.md` doğruluk kuralı üstündür: merak gerçeği büyütür, uydurmaz (sahte sır/cevapsız soru yok).
 
-Bu dosya brif adım 1'in parçasıdır (CLAUDE.md). MOTION_RULES.md'deki doğruluk kuralı her şeyin
-üstündedir: merak gerçeği büyütür, uydurmaz. "Gizemli" ses tonu, sahte sır, cevabı olmayan soru yok.
+## 1) Yedi araç (en az 5'i)
 
-## 1) Yedi araç (her senaryoda en az 5'i)
+| Araç | Kısa video karşılığı |
+| --- | --- |
+| **Cold open** | 0. kare en tuhaf an; konunun adı ilk cümlede değil. |
+| **Merak boşluğu** | İlk cümle eksik bilgi bırakır ("Türkiye'de öyle bir yer var ki…"). |
+| **Açık döngü katmanı** | Döngü A kapanmadan ≥1 sn önce B açılır; "bırakabilirim" anı olmaz. |
+| **Gizem (kimliği sakla)** | "?" nokta / isimsiz siluet; ad 4–8. sn'de açılır. |
+| **Gerilim / engel** | "Ama…" engeli ("Dünya yuvarlak, dağ ufkun arkasında kalmalı"); cevap öncesi 400–600 ms durgunluk. |
+| **Ters köşe** | Ortada izleyicinin tahminini kır ("Ama dur: en güney noktası burası değil"). |
+| **Cliffhanger / döngü** | Sonda yeni soru ("Peki en kuzey ucu?") veya ilk kareye dönüş. Hesapsız soru kurma. |
 
-| Araç | Ne yapar | Kısa video karşılığı |
-| --- | --- | --- |
-| **Cold open** | Hikâyenin ortasından, en tuhaf görüntüyle başlar. Bağlam sonra gelir. | 0. kare en garip an. Konunun adı ilk cümlede değil; önce tuhaflık. |
-| **Merak boşluğu** | İzleyici bir şeyi bildiğini fark eder ama cevabı bilmez. | İlk cümle bir **eksik bilgi** bırakır: "Türkiye'de öyle bir yer var ki…" (hangi yer?). |
-| **Açık döngü katmanı** | Bir soru kapanmadan ikincisi açılır; izleyici hep bir cevap borcu taşır. | Döngü A kapanmadan en az 1 sn önce döngü B açılır. Ekranda hiçbir an "şimdi bırakabilirim" anı olmasın. |
-| **Gizem (kimliği sakla)** | Nesne görünür ama adı/anlamı saklanır. | "?" işaretli nokta, adı yazılmamış siluet, bulanık etiket. Ad 4–8. sn'de açılır. |
-| **Gerilim / engel** | Cevaba giden yolda bir engel çıkar: "ama…". | Hesabı bozacak gibi duran bir gerçek ("Dünya yuvarlak, dağ ufkun arkasında kalmalı"). Cevaptan önce 400–600 ms durgunluk. |
-| **Ters köşe** | İzleyicinin varsayımını videonun ortasında kırar. | "Ama dur: en güney noktası burası değil." Doğru olmalı; kırılan şey izleyicinin tahmini, gerçek değil. |
-| **Cliffhanger / döngü** | Son saniyede yeni bir soru açar ya da ilk kareye bağlanır. | Son cümle ya bir sonraki bölümün sorusunu açar ("Peki en kuzey ucu?") ya da ilk cümleye geri akar. Cevabını bilmediğin cliffhanger kurma: hesabı önceden yap. |
-
-**Ara ödül** (MOTION_RULES §2) bu araçların yakıtıdır: her 3–5 sn'de küçük bir "aaa" gelmezse
-izleyici büyük cevabı beklemez. Ara ödül soruyu kapatmaz, büyütür.
+Ara ödül (`MOTION_RULES §2`): her 3–5 sn'de küçük "aaa" — soruyu kapatmaz, büyütür.
 
 ## 2) İskelet (30–45 sn)
 
 ```text
-0–3 sn    COLD OPEN + MERAK BOŞLUĞU   en tuhaf görüntü + eksik bilgili tek cümle   [döngü A açılır]
-3–7 sn    İKİNCİ KANCA                 daha büyük bir vaat                          [döngü B açılır]
-7–12 sn   KİMLİK                       A kapanır: ad + ilk ara ödül
-12–18 sn  TERS KÖŞE                    "ama dur…" varsayım kırılır                   [ara ödül]
-18–28 sn  GERİLİM                      B'ye giden yolda engel, sayaç, durgunluk      [ara ödül × 2]
-28–33 sn  BÜYÜK AN                     B kapanır, ping
-33–son    CLIFFHANGER / DÖNGÜ          yeni soru veya ilk kareye bağlanış            [döngü C açılır]
+0–3 sn    COLD OPEN + MERAK BOŞLUĞU   en tuhaf görüntü + eksik cümle          [A açılır]
+3–7 sn    İKİNCİ KANCA                daha büyük vaat                          [B açılır]
+7–12 sn   KİMLİK                      A kapanır: ad + ara ödül
+12–18 sn  TERS KÖŞE                   "ama dur…" varsayım kırılır              [ara ödül]
+18–28 sn  GERİLİM                     B'ye engel, sayaç, durgunluk             [ara ödül × 2]
+28–33 sn  BÜYÜK AN                    B kapanır, ping
+33–son    CLIFFHANGER / DÖNGÜ         yeni soru veya ilk kareye dönüş          [C açılır]
 ```
 
-Sıra değişebilir; değişmeyen şey: **her an en az bir açık soru var**.
+Sıra değişebilir; değişmeyen: **her an en az bir açık soru**.
 
 ## 3) Cümle kalıpları
 
-- Merak boşluğu: "Türkiye'de öyle bir [yer/şey] var ki…", "Bu haritada bir şey yanlış.", "Bu çizginin altındaki nokta…"
-- Döngü açan: "Ama asıl tuhaf olan bu değil.", "Bunu birazdan kanıtlayacağım.", "Sondaki sayıyı unutma."
-- Gerilim: "Ama Dünya yuvarlak.", "Bu hesap tutmamalı.", "Bir sorun var."
+- Merak boşluğu: "Türkiye'de öyle bir [yer/şey] var ki…", "Bu haritada bir şey yanlış."
+- Döngü açan: "Ama asıl tuhaf olan bu değil.", "Sondaki sayıyı unutma."
+- Gerilim: "Ama Dünya yuvarlak.", "Bu hesap tutmamalı."
 - Ters köşe: "Ama dur.", "Herkes böyle sanıyor. Yanlış."
-- Cliffhanger: "Peki [ters yöndeki soru]?", "Hangisi olduğunu yaz.", "Cevap bir sonraki videoda."
+- Cliffhanger: "Peki [ters yöndeki soru]?", "Cevap bir sonraki videoda."
 
-Kalıp tekrarı da şablondur: aynı kalıbı art arda iki videoda açılış cümlesi yapma.
+Aynı açılış kalıbını art arda iki videoda kullanma.
 
 ## 4) Brifte zorunlu "merak haritası"
 
-Brifin 9. maddesine (ara ödüller) ek olarak şu tablo yazılır:
-
-| Döngü | Açıldığı sn | Soru (izleyicinin kafasında) | Kapandığı sn |
+| Döngü | Açıldığı sn | Soru | Kapandığı sn |
 | --- | --- | --- | --- |
 | A | 0 | … | … |
 | B | … | … | … |
 | C (cliffhanger) | son | … | sonraki video / yorumlar |
 
-Kontrol: tabloyu zaman çizgisine koy; **açık döngü olmayan 1 sn'den uzun aralık varsa senaryo zayıf**.
-Ters köşe ve cliffhanger satırları boş kalamaz.
+**Açık döngü olmayan >1 sn aralık = zayıf senaryo.** Ters köşe ve cliffhanger satırları boş kalamaz.
 
-## 5) Denetim soruları (cilalama turunda MERAK puanı)
+## 5) Denetim soruları (cilalamada MERAK puanı)
 
-1. İlk cümlede bir eksik bilgi var mı? Konunun adı ilk 2 sn'de söyleniyorsa neden?
-2. Her an açık bir soru var mı? Hangi saniyede yok?
-3. Ters köşe gerçekten izleyicinin tahminini kırıyor mu, yoksa sadece yeni bilgi mi?
-4. Büyük andan önce gerilim (engel + durgunluk) kuruldu mu?
-5. Son cümle izleyiciyi ya başa ya yoruma gönderiyor mu?
-6. Her iddia hesaplandı ya da kaynaklandı mı? Merak için abartılan bir şey var mı?
+1. İlk cümlede eksik bilgi var mı? Ad ilk 2 sn'de geçiyorsa neden?
+2. Açık soru olmayan saniye var mı?
+3. Ters köşe tahmini mi kırıyor, yoksa sadece yeni bilgi mi?
+4. Büyük an öncesi engel + durgunluk var mı?
+5. Son cümle başa ya da yoruma gönderiyor mu?
+6. Her iddia hesaplandı/kaynaklandı mı?

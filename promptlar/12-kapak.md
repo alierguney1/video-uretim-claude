@@ -1,118 +1,70 @@
 # 12 — Kapak (thumbnail) rehberi
 
-Render bittikten sonra, yayından önce **her videoda** yapılır. Çıktı: 3 kapak varyantı, bir önizleme
-sayfası ve seçilen kapağın 0. kareye gömüldüğü bir MP4.
+Render sonrası, yayından önce her videoda 3 varyant üretilir; seçilen 0. kareye gömülür.
 
-```
+```bash
 npm run kapak -- animasyonlar/<ad>.kapak.json             # 3 varyant + out/<ad>/kapak-onizleme.png
-npm run kapak -- animasyonlar/<ad>.kapak.json --sec <ad>  # seçileni videonun 0. karesine göm → <ad>-kapakli.mp4
+npm run kapak -- animasyonlar/<ad>.kapak.json --sec <ad>  # 0. kareye göm → <ad>-kapakli.mp4
 ```
 
-Kapak, videonun kendisinden sonra en büyük tıklama kaldıracıdır. Kaydırma akışında kapak görünmez,
-ama **kanal ızgarası, arama, öneri rafı, profil ziyareti ve paylaşılan link** kapakla karar verir.
-Profile gelen kişi 10 videoya bakar; bizim ızgaramız onları tek tek izletmeli.
+Kanal ızgarası, arama, öneri rafı ve paylaşılan link tıklamasını kapak belirler.
 
 ## 1. Araştırma özeti (12 Kasım 2026)
 
-**Kaynaklar:** vidIQ'da son 3 ayın patlayan harita/coğrafya Shorts'ları (kanal ortalamasının 5 ila 21 katı
-izlenme alanlar: "Countries With A Secret Twin" 462 B, "Countries That Look Like They Touch" 357 B,
-"Which is bigger? Sweden vs Cameroon"). Bunlara ek olarak YouTube, Instagram ve TikTok kapak rehberleri ile
-Paddy Galloway'in (MrBeast stratejisti) tıklama psikolojisi üzerine söyledikleri incelendi.
-Kaynakların çoğu ajans blogu. Kesin CTR rakamı yok, ama konuştukları kurallar birbiriyle tutarlı.
+Kaynaklar: vidIQ patlayan harita Shorts'ları (5–21× kanal ort., ör. "Countries With A Secret Twin" 462 B, "Countries That Look Like They Touch" 357 B, "Sweden vs Cameroon"), platform rehberleri, Paddy Galloway (kesin CTR yok; ilkeler tutarlı).
 
-Gözlemler:
+- **Tek fikir/odak** (1 sn'de okunur) · **2–5 kelime, kalın büyük harf** (Anton/Impact, beyaz + sarı vurgu + kalın siyah kontur/gölge).
+- **Merak boşluğu** (soruyu sor, cevabı verme; tıklamanın %80–90 psikoloji, %10–20 tasarım).
+- **Yönlendirici** kırmızı ok/halka + duygu emojisi (🤔 🤯 👀) · **bayrak = anında tanıma** · **karşılaştırma** ("A mı B mi?") · **yüksek kontrast**.
+- İlk kapak hataları (`hys-03`, `hys-10`): küçük/ince yazı, altyazı kutusu, 3–4 yarışan metin katmanı, %25 boyutta okunmaz.
 
-1. **Tek fikir, tek odak.** Kazanan kapaklarda tek bir özne var: bir ülke, bir tepe ya da bir çizgi. Göz 1 saniyede
-   neye bakacağını biliyor.
-2. **2 ila 5 kelime, kalın büyük harf.** "SAME SHAPE. SAME SIZE." ya da "WHICH IS BIGGER?" gibi. Yoğun, dar bir yazı tipi
-   kullanılıyor (Anton/Impact ailesi). Beyaz yazı, sarı vurgu, kalın siyah kontur ve gölge var.
-3. **Merak boşluğu.** Kapak soruyu sorar ama cevabı vermez. Galloway'e göre tıklamanın %80–90'ı psikoloji,
-   %10–20'si tasarım. Sırayla önce fikir, sonra çerçeve, en son süs gelir.
-4. **Yönlendirici.** Kırmızı ok ya da halka gözü özneye götürür. Bir emoji (🤔 🤯 👀) duyguyu yüklenir.
-   Yüzü olmayan kanalların "yüzü" bu emojidir.
-5. **Bayrak = anında tanıma.** Ülke şeklinin içi bayrakla doldurulur ya da yanına bayrak konur. Okumadan anlaşılır.
-6. **Karşılaştırma kalıbı.** "A mı B mi?" ya da "aynı boyut" gibi iki nesneyi yan yana koymak harita nişinin en güçlü kalıbı.
-7. **Doygun renk.** Uydu görünümü ya da canlı bayrak renkleri kullanılıyor. Bizim koyu arka planımız sakin ve
-   tanınır, ama kapakta karşıtlığı artırmak şart.
+## 2. Altı kapak formülü (en az 3 farklı formül dene)
 
-Kendi kapaklarımızın sorunları (hys-03 ve hys-10'un ilk kapağı): yazı küçük ve ince, altyazı kutusu kapağa girmiş,
-3–4 yazı katmanı yarışıyor ve %25 boyutta hiçbir şey okunmuyor.
-
-## 2. Altı kapak formülü (her videoda en az 3'ünü dene)
-
-| Formül | Kapak metni (örnek) | Görsel | Ne zaman |
+| Formül | Örnek metin | Görsel | Ne zaman |
 | --- | --- | --- | --- |
-| **İmkânsız iddia** | BU SAHİLDEN *BAŞKA ÜLKE* GÖRÜNÜYOR | İddianın kanıt anı (tepe, çizgi) + ok | Videonun "büyük an"ı görselse |
-| **Sayı şoku** | İL MERKEZİ 179 KM / *KIBRIS 76 KM* | Mesafe çizgisi, sayı rozeti | Karşılaştırılan iki sayı varsa |
-| **Karşılaştırma** | HANGİSİ *BÜYÜK?* | İki şekil yan yana, bayraklı | Alan/boyut/mesafe yarışında |
-| **Kendi ilin** | İLİN HANGİ *BAŞKENTLE* AYNI HİZADA? | 81 il haritası/listesi, il ikonları | Durdur-bul karesi olan il videolarında |
-| **Gizem nesnesi** | BU *NERESİ?* | Tek nokta/şekil + kocaman "?" + halka | Cold open kancalı bölümlerde |
-| **Yanlış inanış** | HARİTA *YALAN* SÖYLÜYOR | Yanlış (kâğıt) vs gerçek (turuncu) | Mercator/boyut yanılgısı bölümlerinde |
-
-Varyantlar **farklı formüllerden** seçilir. Aynı formülün üç tonu deneme sayılmaz.
+| **İmkânsız iddia** | BU SAHİLDEN *BAŞKA ÜLKE* GÖRÜNÜYOR | Kanıt anı + ok | Büyük an görselse |
+| **Sayı şoku** | İL MERKEZİ 179 KM / *KIBRIS 76 KM* | Mesafe çizgisi + rozet | İki karşılaştırılan sayı |
+| **Karşılaştırma** | HANGİSİ *BÜYÜK?* | İki bayraklı şekil | Alan/boyut/mesafe yarışı |
+| **Kendi ilin** | İLİN HANGİ *BAŞKENTLE* AYNI HİZADA? | 81 il haritası, ikonlar | Durdur-bul il videoları |
+| **Gizem nesnesi** | BU *NERESİ?* | Tek nokta/şekil + "?" + halka | Cold open bölümleri |
+| **Yanlış inanış** | HARİTA *YALAN* SÖYLÜYOR | Yanlış (kâğıt) vs gerçek (turuncu) | Mercator/boyut yanılgısı |
 
 ## 3. Kurallar
 
 **Metin**
-- 2 ila 5 kelime ve en fazla 3 satır. Başlığı tekrar etme, başlığı tamamla.
-  (Başlık: "Tunus'tan daha güneyde bir Türk ilçesi var" → kapak: "BU SAHİLDEN BAŞKA ÜLKE GÖRÜNÜYOR")
-- Anton, Türkçe büyük harf (`toLocaleUpperCase('tr')`: i→İ), 130–160 px. En önemli kelimeler `*sarı*`.
-- İkinci satır (`alt`) isteğe bağlı: Inter 900, 60–70 px, en fazla 5 kelime. Çoğu zaman "Neresi?" gibi bir soru olur.
-- Cevabı yazma. Kapak soruyu taşır, video cevaplar. Kullanıcı bir kelimeyi istemiyorsa
-  (ör. "Tunus deme") o kelime kapağa girmez.
+- 2–5 kelime, ≤3 satır; başlığı tekrar etme, tamamla. Cevabı (ve kullanıcının yasakladığı kelimeyi, ör. "Tunus") yazma.
+- **Anton**, Türkçe büyük harf (`toLocaleUpperCase('tr')`: i→İ), 130–160 px, vurgu `*sarı*`.
+- İsteğe bağlı `alt`: **Inter 900**, 60–70 px, ≤5 kelime (genelde soru).
 
-**Kompozisyon** (1080x1920 üzerinde)
-- Başlık y 250–750 arasında ve sola hizalı. Özne y 700–1300 arasında. `alt` y 1450–1620 arasında.
-- **IG/TikTok ızgarası 3:4:** üstten ve alttan ~240 px kesilir. Önemli her şey y 240–1680 arasında kalmalı.
-- **YouTube:** sağ alt köşe (beğen/paylaş düğmeleri) ve alt 300 px boş kalmalı.
-- Özneyi büyüt: `zoom` ile 1,15–1,4 kat yakınlaş, `dy` ile başlığa yer aç. Gereksiz harita boşluğu kesilir.
-- Tek ok **ya da** tek halka, tek emoji, en fazla 2 bayrak. Toplamda en fazla 4 görsel öğe.
-- Altyazı kutusu ve video başlık bandı kapağa girmez (araç `?nocap&nohead` ile temiz kare alır).
+**Kompozisyon (1080×1920)**
+- Başlık y 250–750 (sola hizalı), özne y 700–1300, `alt` y 1450–1620.
+- **IG/TikTok 3:4 ızgara:** üst/alt ~240 px kesilir → kritik her şey y 240–1680 arasında.
+- **YouTube:** sağ alt düğmeler ve alt 300 px boş.
+- `zoom` 1,15–1,4 + `dy` ile özneyi büyüt; ≤1 ok/halka, 1 emoji, ≤2 bayrak, toplam ≤4 görsel öğe.
+- Altyazı ve başlık bandı girmez (`?nocap&nohead`).
 
-**Renk ve kimlik**
-- Arka plan videodaki kare olur, böylece seri kimliği (koyu okyanus, kâğıt kara, turuncu gerçek) korunur.
-- Kapakta STYLE.md'deki "gölge yok" kuralı askıya alınır. Yazı konturu, gölge ve ok gölgesi serbest.
-- Sarı (`#FFD23F`) yalnızca kapak vurgusudur. Turuncu (`#FF6B2C`) videodaki "gerçek" anlamını korur.
-- Açık zeminde (kâğıt rengi kara) araç başlık arkasına otomatik koyu geçiş koyar. Yetmezse `karart: 0.3` kullan.
-
-**Dürüstlük** (kanalın adı "Harita Yalan Söyler"; kapak yalan söylemez)
-- Kapaktaki her iddia videoda gösterilir ve kodla hesaplanmıştır.
-- Abartı serbest, yalan yasak. "Afrika'dan güneyde" değil "Afrika'nın 2 başkentinden güneyde".
-- Siyasi sembol yok. Tartışmalı bölgelerde bayrak kullanılmaz (ör. Kıbrıs'ta bayrak yok, ada adı yeter).
-- Aşağılayıcı stereotip yok (MOTION_RULES §3b ikon kuralı geçerli).
+**Renk ve dürüstlük**
+- Videodan kare → kimlik korunur. Kapakta "gölge yok" kuralı askıda (kontur/gölge serbest).
+- Sarı (`#FFD23F`) yalnız kapak vurgusu; turuncu (`#FF6B2C`) "gerçek". Açık zeminde otomatik koyu geçiş yetmezse `karart: 0.3`.
+- Her iddia videoda kodla hesaplanmış; abartı olur, yalan yok ("Afrika'dan güneyde" değil "2 başkentinden güneyde"). Siyasi sembol yok; tartışmalı yerde bayrak yok (ör. Kıbrıs). `MOTION_RULES §3b` geçerli.
 
 ## 4. Süreç
 
-1. **Senaryo bitince** `animasyonlar/<ad>.kapak.json` yazılır, en az 3 varyant, her biri farklı formülden.
-   Her varyant için videonun hangi anı (`t`) kullanılacağı kontak sayfasından seçilir.
-   İyi kare: özne büyük, arka plan sade, ekranda yazı az.
-2. `npm run kapak -- animasyonlar/<ad>.kapak.json` çalıştırılır.
-3. `out/<ad>/kapak-onizleme.png` **Read ile açılır** ve şu kontrol listesi uygulanır:
-   - [ ] %25 boyutta ("kanal rafı") başlık okunuyor mu?
-   - [ ] 1 saniyede tek fikir anlaşılıyor mu? Göz nereye gidiyor?
-   - [ ] IG/TikTok 3:4 kırpmasında başlık ve özne kesilmiyor mu?
-   - [ ] YouTube 16:9 görünümünde (yanlar bulanık) ortadaki kapak hâlâ çalışıyor mu?
-   - [ ] Açık temada kenarlar kayboluyor mu?
-   - [ ] Cevap kapakta mı? (Olmamalı)
-   - [ ] Ok/halka doğru yeri mi gösteriyor (zoom sonrası koordinat)?
-   Sorun varsa JSON düzeltilir ve araç tekrar çalıştırılır. En fazla 3 tur.
-4. **Seçim:** önerilen varyant tek satırlık gerekçesiyle kullanıcıya sunulur, üçü de gösterilir.
-   İsteğe bağlı olarak vidIQ `vidiq_score_thumbnail` ile ikinci görüş alınır (karar yine kontrol listesine göre verilir).
-5. `npm run kapak -- … --sec <varyant>`: kapak videonun **0. karesine** gömülür (1/60 sn, gözle görülmez;
-   süre ve ses değişmez). Böylece:
-   - **YouTube Shorts:** kapak seçicide ilk kare seçilir. Mobil Studio "görsel yükle" sunuyorsa doğrudan `kapak-<varyant>.png` yüklenir.
-   - **TikTok:** kapak seçicide ilk kare seçilir. Kapak metni eklenmez, çünkü yazı zaten görselde.
-   - **Instagram:** "Kapağı düzenle", sonra "Kameradan yükle" ile `kapak-<varyant>.png` seçilir. "Profil ızgarası" önizlemesine bakılır.
-6. Yayın için `<ad>-kapakli.mp4` kullanılır. Kapak PNG'leri `/mnt/project-files/<bölüm>/` klasörüne kopyalanır.
-7. `yayinlar.csv` `notlar` sütununa `kapak: <formül>` yazılır. 10 videoda bir, kapak formülüne göre
-   izlenme ve profil ziyareti karşılaştırılır ve bu tablo güncellenir.
+1. Senaryo bitince `animasyonlar/<ad>.kapak.json` yaz (≥3 farklı formül; temiz/sade kare `t` kontak sayfasından).
+2. `npm run kapak -- animasyonlar/<ad>.kapak.json` → `out/<ad>/kapak-onizleme.png` **Read ile aç** (≤3 tur):
+   - [ ] %25 boyutta okunuyor mu? 1 sn'de tek fikir mi?
+   - [ ] IG/TT 3:4 ve YT 16:9 (bulanık yanlar) kırpmada sağlam mı?
+   - [ ] Açık temada kenarlar kayboluyor mu? Cevap gizli mi? Ok/halka doğru yerde mi?
+3. Önerilen varyantı tek satır gerekçeyle sun (üçünü de göster; opsiyonel: `vidiq_score_thumbnail`).
+4. `npm run kapak -- … --sec <varyant>` → 0. kareye gömer (1/60 sn; süre/ses değişmez):
+   - **YT Shorts:** ilk kare (mobil Studio'da `kapak-<varyant>.png` yükle) · **TikTok:** ilk kare (metin ekleme) · **IG:** Kapağı düzenle → Kameradan yükle → profil ızgarasını kontrol et.
+5. Yayında `<ad>-kapakli.mp4` kullan; PNG'leri `/mnt/project-files/<bölüm>/` klasörüne kopyala.
+6. `yayinlar.csv` `notlar`: `kapak: <formül>`. 10 videoda bir formül karşılaştırması.
 
-## 5. Spec örneği
+## 5. Spec referansı
 
-`animasyonlar/hys-10-anamur.kapak.json` dosyasına bak. Alanlar `tools/kapak.mjs` başındaki yorumda tanımlı:
-`t`, `zoom {x,y,olcek,dx,dy}`, `karart`, `baslik[]`, `baslikY`, `boyut`, `alt`, `altY`, `oklar[]`, `halkalar[]`,
-`emoji[]` (`lib/ikon-seti.js` adları: thinking-face, exploding-head, eyes, red-question-mark, fire…),
-`bayraklar[]` (ISO kodu), `etiketler[]` (sarı rozet, ör. "ANKARA = PEKİN").
+Örnek: `animasyonlar/hys-10-anamur.kapak.json` (alan tanımları `tools/kapak.mjs` başında):
+`t`, `zoom {x,y,olcek,dx,dy}`, `karart`, `baslik[]`, `baslikY`, `boyut`, `alt`, `altY`, `oklar[]`, `halkalar[]`, `emoji[]` (`lib/ikon-seti.js`: thinking-face, exploding-head, eyes, red-question-mark, fire…), `bayraklar[]` (ISO), `etiketler[]` (sarı rozet).
 
-Ok: `x,y` okun ucu. `aci` ise okun gövdesinin uzandığı yön: 0 sağ, 90 aşağı, 180 sol.
-Zoom sonrası koordinat hesabı: `x' = zx + (x − zx)·olcek + dx`, `y' = zy + (y − zy)·olcek + dy`.
+Ok: `x,y` uç; `aci` gövde yönü (0 sağ, 90 aşağı, 180 sol).
+Zoom koordinatı: `x' = zx + (x − zx)·olcek + dx`, `y' = zy + (y − zy)·olcek + dy`.
