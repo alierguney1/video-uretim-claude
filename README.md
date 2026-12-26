@@ -42,6 +42,18 @@ bulunamazsa araç ne kuracağını söyler.
 | [docs/kutuphaneler.md](docs/kutuphaneler.md) | Kütüphaneler ve her birini `draw(t)`'ye nasıl bağlayacağın |
 | [animasyonlar/ornek-yuzde-bir.html](animasyonlar/ornek-yuzde-bir.html) | Örnek: "Her gün %1 daha iyi → 1 yılda 37,8x" (10 sn, dikey, sesli) |
 
+### Nace Drex senaryo denetimi (isteğe bağlı)
+
+`tools/nace-senaryo-denetimi.mjs`, her `animasyonlar/*.voice.json` satırını eşleşen `brief.md` gerçekleri ve yasaklarıyla karşılaştırır; satır bazında destek olasılığı + `yayina_hazir / duzeltme_gerekli / yeniden_yaz` kararı verir. Anahtar yalnız `NACE_API_KEY` ortam değişkeninden okunur; yazılmaz, brief dışında veri gönderilmez.
+
+```bash
+npm run nace-denetim -- --dry-run                 # API çağırmadan payload/maliyet tahmini
+export NACE_API_KEY="nace_sk_..."
+npm run nace-denetim                              # tüm animasyonlar → out/nace-senaryo-denetimi.json
+npm run nace-denetim -- --only hys-01             # tek animasyon
+node --test tools/nace-senaryo-denetimi.test.mjs  # ağsız testler
+```
+
 İş akışı: [CLAUDE.md](CLAUDE.md).
 
 ## Kaynak

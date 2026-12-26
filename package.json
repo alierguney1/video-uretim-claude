@@ -10,7 +10,8 @@
     "kapak": "node tools/kapak.mjs",
     "tts": "NODE_USE_ENV_PROXY=1 node tools/tts.mjs",
     "ikonlar": "node tools/ikon-katalogu.mjs",
-    "ikon-seti": "node tools/ikon-seti.mjs"
+    "ikon-seti": "node tools/ikon-seti.mjs",
+    "nace-denetim": "node tools/nace-senaryo-denetimi.mjs"
   },
   "engines": {
     "node": ">=18"
