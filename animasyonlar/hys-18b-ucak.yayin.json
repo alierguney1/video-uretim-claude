@@ -1,0 +1,12 @@
+{
+  "ad": "hys-18b-ucak",
+  "onay": false,
+  "zaman": "2026-12-30T00:00:00+03:00",
+  "kapak": "yaris",
+  "not": "Instagram deneme reel'i (hys-18'in yeni kurgusu). Ali izleyip onaylayınca onay: true. Veri: tools/hys-18-deneme.mjs.",
+  "instagram": {
+    "aciklama": "Hakkari'de güneş doğduğu anda bir uçak kalksa, Edirne'ye kim önce varır? ✈️☀️\nGüneş ışığı 81 dakikada varıyor, uçak 323 km geride kalıyor.\nGüneş senin iline kaçıncı dakikada vardı? Tablodan bul, yorumlara yaz 👇\n.\nHesap: 1 Ocak 2027 sabahı, NOAA güneş denklemleri, il merkezi (±2 dk). Uçak: 900 km/sa sabit hızla kuşuçuşu; kalkış ve iniş süresi sayılmadı.\n.\n#uçak #gündoğumu #hakkari #edirne #haritayalansoyler",
+    "aiEtiketi": true,
+    "deneme": "MANUAL"
+  }
+}

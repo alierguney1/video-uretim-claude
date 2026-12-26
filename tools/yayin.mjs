@@ -12,6 +12,8 @@
 //
 // Kuyruk: animasyonlar/<ad>.yayin.json. "onay": true olan ve "zaman"ı gelmiş, o platformda henüz
 // yayınlanmamış her öge "sırada"dır. Platform başına günde en fazla 1 yeni video (İstanbul saatiyle).
+// "instagram": { "deneme": "MANUAL" } olan öge Instagram deneme reel'idir (takipçi olmayanlara gösterilir). Günlük yayını
+// işgal etmez, kendi sınırı vardır: günde en fazla 1 deneme.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -71,10 +73,13 @@ function yayinlanmis(csv, ad, p) {
   const r = csv.rows.find(r => r.ad === ad && r.platform === p && r.url);
   return r ? { url: r.url, tarih: r.tarih } : null;
 }
+const DENEME_NOT = 'deneme reel';
+const denemeSatiri = r => r.platform === 'instagram' && (r.notlar || '').startsWith(DENEME_NOT);
 function durum() {
   const csv = readCsv();
   const today = bugun();
-  const bugunYayin = Object.fromEntries(PLATFORMLAR.map(p => [p, csv.rows.some(r => r.platform === p && r.tarih === today && r.url)]));
+  const bugunYayin = Object.fromEntries(PLATFORMLAR.map(p => [p, csv.rows.some(r => r.platform === p && r.tarih === today && r.url && !denemeSatiri(r))]));
+  const bugunDeneme = csv.rows.some(r => denemeSatiri(r) && r.tarih === today && r.url);
   const now = Date.now();
   const ogeler = kuyruk().map(j => {
     const platformlar = PLATFORMLAR.filter(p => j[p]).map(p => {
@@ -84,7 +89,7 @@ function durum() {
       else if (!j.onay) d = 'onay bekliyor';
       else if (j.zaman && Date.parse(j.zaman) > now) d = 'zamanı gelmedi';
       else d = 'sırada';
-      return { platform: p, durum: d, url: y?.url || null };
+      return { platform: p, durum: d, url: y?.url || null, ...(p === 'instagram' && j[p].deneme ? { deneme: j[p].deneme } : {}) };
     });
     const sure = csv.rows.find(r => r.ad === j.ad && r.sure_sn)?.sure_sn;
     return { ad: j.ad, zaman: j.zaman || null, onay: !!j.onay, sure_sn: sure ? +sure : null,
@@ -92,13 +97,18 @@ function durum() {
   });
   // Bugün yapılacaklar: her platformda (bugün o platformda yayın yoksa) zamanı en eski "sırada" öge.
   const bugunYapilacak = [];
+  const siradaki = f => ogeler.filter(o => o.platformlar.some(x => x.durum === 'sırada' && f(x)))
+    .sort((a, b) => (Date.parse(a.zaman || 0) || 0) - (Date.parse(b.zaman || 0) || 0) || a.ad.localeCompare(b.ad))[0];
   for (const p of PLATFORMLAR) {
     if (bugunYayin[p]) continue;
-    const aday = ogeler.filter(o => o.platformlar.some(x => x.platform === p && x.durum === 'sırada'))
-      .sort((a, b) => (Date.parse(a.zaman || 0) || 0) - (Date.parse(b.zaman || 0) || 0) || a.ad.localeCompare(b.ad))[0];
+    const aday = siradaki(x => x.platform === p && !x.deneme);
     if (aday) bugunYapilacak.push({ ad: aday.ad, platform: p });
   }
-  return { bugun: today, bugunYayinVar: bugunYayin, bugunYapilacak, ogeler };
+  if (!bugunDeneme) {
+    const aday = siradaki(x => x.deneme);
+    if (aday) bugunYapilacak.push({ ad: aday.ad, platform: 'instagram', deneme: aday.platformlar.find(x => x.deneme).deneme });
+  }
+  return { bugun: today, bugunYayinVar: bugunYayin, bugunDenemeVar: bugunDeneme, bugunYapilacak, ogeler };
 }
 
 function run(cmdline, args) {
@@ -157,8 +167,9 @@ function kaydet(ad, platform, url) {
     csv.rows.splice(son >= 0 ? son + 1 : csv.rows.length, 0, row);
   }
   row.platform = platform; row.tarih = tarih; row.url = url;
-  const not = 'otomatik yayın' + (platform === 'instagram' && j?.instagram?.aiEtiketi ? '; AI etiketi açık' : '') + (j?.kapak ? `; kapak: ${j.kapak}` : '');
-  if (opts.not) row.notlar = [row.notlar, opts.not].filter(Boolean).join('; ');
+  const deneme = platform === 'instagram' && !!j?.instagram?.deneme;
+  const not = (deneme ? DENEME_NOT + '; ' : '') + 'otomatik yayın' + (platform === 'instagram' && j?.instagram?.aiEtiketi ? '; AI etiketi açık' : '') + (j?.kapak ? `; kapak: ${j.kapak}` : '');
+  if (opts.not) row.notlar = [row.notlar || (deneme ? DENEME_NOT : ''), opts.not].filter(Boolean).join('; ');
   else if (!row.notlar) row.notlar = not;
   writeCsv(csv);
   console.log(`✓ kaydedildi: ${ad} · ${platform} · ${tarih} · ${url}`);
@@ -170,11 +181,11 @@ if (cmd === 'durum') {
   console.log(`Bugün (${d.bugun}, İstanbul)`);
   for (const p of PLATFORMLAR) console.log(`  ${p.padEnd(9)} ${d.bugunYayinVar[p] ? 'bugün zaten yayın var' : 'boş'}`);
   console.log('\nBugün yayınlanacak:' + (d.bugunYapilacak.length ? '' : ' (yok)'));
-  for (const x of d.bugunYapilacak) console.log(`  → ${x.ad} · ${x.platform}`);
+  for (const x of d.bugunYapilacak) console.log(`  → ${x.ad} · ${x.platform}${x.deneme ? ' (deneme reel)' : ''}`);
   console.log('\nKuyruk:');
   for (const o of d.ogeler) {
     console.log(`  ${o.ad}${o.zaman ? ' · ' + o.zaman : ''}${o.onay ? '' : ' · ONAYSIZ'}`);
-    for (const p of o.platformlar) console.log(`      ${p.platform.padEnd(9)} ${p.durum}${p.url ? ' ' + p.url : ''}`);
+    for (const p of o.platformlar) console.log(`      ${p.platform.padEnd(9)} ${p.deneme ? 'deneme · ' : ''}${p.durum}${p.url ? ' ' + p.url : ''}`);
   }
 } else if (cmd === 'hazirla') {
   if (!pos[0]) { console.error('Kullanım: npm run yayin -- hazirla <ad>'); process.exit(1); }

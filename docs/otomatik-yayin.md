@@ -33,6 +33,19 @@ sesler kodla sentezlenir). Yükleme: `vidiq_social_post_draft_create` TIKTOK hed
 boş) TikTok adımını atla ve raporda "TikTok bağlı değil" de; öge kuyrukta kalır, hesap bağlanınca ertesi tur yayınlar.
 Tekrar kontrolü: vidIQ'da TikTok listesi yoksa `vidiq_tiktok_profile_videos` ile (kredi varsa) ya da `yayinlar.csv`'deki satırla.
 
+## Instagram deneme reels (trial)
+
+Ali (26 Ara 2026): tutmayan videoya farklı kurguyla ikinci şans. Deneme reel takipçilere ve profile çıkmaz, takipçi olmayanlara gösterilir.
+
+- `"instagram": { "aciklama": …, "aiEtiketi": true, "deneme": "MANUAL" }`. Dosyada `youtube` / `tiktok` anahtarı olmaz (oralara kopya yok).
+- Taslakta Instagram hedefine `trialParams: { graduationStrategy: "MANUAL" }` eklenir. Günlük yayının yanında çıkar, günde en fazla 1.
+- **Kopya değil yeni kurgu:** bir videodan en fazla 2 sürüm; giriş, sahneler, anlatım ve açıklama farklı; sürümler arasında en az 1 gün.
+  Aynı konu yayında diye atlanmaz (aşağıdaki adım 0'ın istisnası); sadece **aynı sürüm** varsa (açıklamanın ilk satırı aynı) yüklenmez.
+- **Karar, 48 saat sonra** (`vidiq_instagram_my_post_analytics`): `skipRate` ≤ 30 ve `avgWatchedPct` ≥ 50 ise Ali'ye "herkesle paylaş" önerilir
+  (uygulamadan elle: Reel → İstatistikler → Herkesle paylaş). Eşikler, 100 binden çok izlenen 9 videonun aralığı (25 Ara 2026).
+  Sürümler izlenmeyle değil bu iki oranla karşılaştırılır.
+- Geçen çok (`skipRate` yüksek) → girişi değiştir. Geçen normal, izlenen kısım düşük → kısalt.
+
 ## Komutlar
 
 ```bash
@@ -68,7 +81,7 @@ farklı bir şey yayınlama. Metni değiştirme, uydurma.
         (yedek: `vidiq_user_videos`, 5 kredi; krediler 16 Kas'ta bitti)
       - Instagram: `vidiq_instagram_my_post_analytics (Instagram hesabı 40458087940456318, son gönderiler; eski owner_insights aracı 1 Ara 2026 itibarıyla kaldırıldı)`
       Başlık/açıklamada bölümün konusu (yer adı, ana sayı) geçen **ya da** süresi `sure_sn` ± 1,5 sn olup aynı konuyu
-      anlatan bir gönderi varsa: **yükleme yapma**, `npm run yayin -- kaydet <ad> <platform> <url> --tarih <gönderi tarihi>
+      anlatan bir gönderi varsa (`deneme` ögesinde kural farklı: yukarıdaki bölüm): **yükleme yapma**, `npm run yayin -- kaydet <ad> <platform> <url> --tarih <gönderi tarihi>
       --not "platformdan eşitlendi"` ile kaydet ve sonraki ögeye geç. Emin değilsen yükleme, raporda sor.
    1. `npm run yayin -- hazirla <ad>` (render ~3–5 dk). ✗ verirse o ögeyi atla, raporla.
    2. `out/<ad>/yukle.json` → `dosya`, `boyut`.
@@ -82,7 +95,7 @@ farklı bir şey yayınlama. Metni değiştirme, uydurma.
       video adresi çıkana kadar izle (YouTube doğrulama isterse dur, raporla).
    5. **Instagram (23 Ara 2026'dan beri):** `vidiq_instagram_publish_reel` kaldırıldı. Reels, YouTube ile aynı taslağa
       `{platform:"INSTAGRAM", platformAccountId, text: instagram.aciklama, isAiGenerated: instagram.aiEtiketi}` hedefi
-      eklenerek gider (TikTok da aynı taslakta); `vidiq_social_post_status` ile permalink beklenir. Eski yol (artık yok):
+      eklenerek gider (TikTok da aynı taslakta); `vidiq_social_post_status` ile permalink beklenir. `bugunYapilacak` ögesinde `deneme` varsa ayrı taslakla, `trialParams: {graduationStrategy: <deneme>}` ile. Eski yol (artık yok):
       `vidiq_instagram_publish_reel {platformAccountId, videoUrl, caption: instagram.aciklama,
       isAiGenerated: instagram.aiEtiketi}` → `mcpJobId` dönerse `vidiq_job_poll` ile bekle, sonra aynı araçla
       `mcpJobId`; `containerId` dönerse `IN_PROGRESS` bitene dek `containerId` ile tekrar çağır →
