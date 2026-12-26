@@ -1,0 +1,14 @@
+{
+  "voice": "Charon",
+  "style": "heyecanlı bir yarış spikeri gibi, enerjik ve hızlı tempolu, önemli kelimeleri vurgulayan; sonuçtan önce kısa bir gerilim duraklaması, sonuçta güçlü vurgu.",
+  "tempo": 1.12, "lead": 0.1, "gap": 0.18, "tail": 2.4,
+  "lines": [
+    { "id": "l1", "text": "Hakkari'de güneş doğdu. Edirne'nin daha SEKSEN BİR dakikası var.", "caption": "Hakkari'de güneş doğdu. Edirne'nin daha 81 dakikası var." },
+    { "id": "l2", "text": "Aynı anda bir uçak kalktı. Edirne'ye kim önce varır: güneş mi, uçak mı?", "caption": "Aynı anda bir uçak kalktı. Edirne'ye kim önce varır: güneş mi, uçak mı?", "holdAfter": 0.3 },
+    { "id": "l3", "text": "Uçak saatte dokuz yüz kilometre gidiyor. Ama ışık önde: BİN YÜZ KIRK!", "caption": "Uçak saatte 900 kilometre gidiyor. Ama ışık önde: 1.140!", "holdAfter": 0.2 },
+    { "id": "l4", "text": "Yirmi dört dakikada Malatya. Elli dakikada Ankara.", "caption": "24 dakikada Malatya. 50 dakikada Ankara.", "holdAfter": 0.2 },
+    { "id": "l5", "text": "Altmış dokuzda İstanbul aydınlandı. Uçak daha Bolu'ya bile varmadı!", "caption": "69'da İstanbul aydınlandı. Uçak daha Bolu'ya bile varmadı!", "holdAfter": 0.2 },
+    { "id": "l6", "text": "Ve Edirne... Güneş KAZANDI! Uçak üç yüz yirmi üç kilometre geride.", "caption": "Ve Edirne… Güneş kazandı! Uçak 323 kilometre geride.", "holdAfter": 0.5 },
+    { "id": "l7", "text": "Güneş senin iline kaçıncı dakikada vardı? Durdur, bul, yorumlara yaz.", "caption": "Güneş senin iline kaçıncı dakikada vardı? Durdur, bul, yorumlara yaz." }
+  ]
+}

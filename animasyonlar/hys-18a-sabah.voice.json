@@ -1,0 +1,14 @@
+{
+  "voice": "Charon",
+  "style": "enerjik ve merak uyandıran, hızlı tempolu, önemli kelimeleri vurgulayan, izleyiciye meydan okur gibi; cevaptan önce kısa bir gerilim duraklaması, cevapta güçlü vurgu.",
+  "tempo": 1.12, "lead": 0.1, "gap": 0.18, "tail": 2.4,
+  "lines": [
+    { "id": "l1", "text": "En uzun gece bitti. Ama sabahlar HÂLÂ kararıyor.", "caption": "En uzun gece bitti. Ama sabahlar hâlâ kararıyor." },
+    { "id": "l2", "text": "Yirmi bir Aralık, saat sabahın sekizi: otuz dört ilde güneş daha doğmamıştı.", "caption": "21 Aralık, sabah 08:00: 34 ilde güneş daha doğmamıştı." },
+    { "id": "l3", "text": "Ocak'ın ilk haftasında, KIRK BİR il! Türkiye'nin yarısı.", "caption": "Ocak'ın ilk haftasında, 41 il! Türkiye'nin yarısı.", "holdAfter": 0.3 },
+    { "id": "l4", "text": "Hani günler uzuyordu? Uzuyor. Ama sadece AKŞAMDAN.", "caption": "Hani günler uzuyordu? Uzuyor. Ama sadece akşamdan." },
+    { "id": "l5", "text": "İstanbul'da iki haftada akşam dokuz dakika kazanıyor, sabah dört dakika daha KAYBEDİYOR.", "caption": "İstanbul'da iki haftada akşam 9 dakika kazanıyor, sabah 4 dakika daha kaybediyor.", "holdAfter": 0.2 },
+    { "id": "l6", "text": "Sonra ışık geri dönüyor. Ankara: otuz Ocak. İstanbul: on beş Şubat. En son Edirne: yirmi üç Şubat.", "caption": "Sonra ışık geri dönüyor. Ankara: 30 Ocak. İstanbul: 15 Şubat. En son Edirne: 23 Şubat.", "holdAfter": 0.2 },
+    { "id": "l7", "text": "Senin ilinde sabah sekizde güneş ne zaman? Durdur, bul, yorumlara yaz.", "caption": "Senin ilinde sabah 08:00'de güneş ne zaman? Durdur, bul, yorumlara yaz." }
+  ]
+}
