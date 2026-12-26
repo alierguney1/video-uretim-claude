@@ -169,7 +169,7 @@ HYS.run({
     const et = (il, t0, t1, str, dx, dy, o = {}) => { const p = P(YER[il], 26); rozet(p[0] + dx, p[1] + dy, str, { size: 44, bg: '#FFFFFF', nokta: p, k: pop(t, t0) * (1 - prog(t, t1 - .15, t1)), ...o }); };
     if (t < T.e81 + .4 || t > T.loop) et('Hakkari', t > T.loop ? T.loop + .1 : -.4, t > T.loop ? 99 : T.e81 + .4, 'Hakkari · 07:20', -160, -190, { bg: SUN });
     et('Edirne', T.e81 + .3, T.uc - .1, 'Edirne: 81 dk sonra', 150, -150, { bg: C.accent, color: '#fff' });
-    et('Malatya', T.mal, T.ank - .3, 'Malatya · 24. dk', 40, -210, { bg: SUN });
+    et('Malatya', T.mal, T.ank - .8, 'Malatya · 24. dk', -190, -170, { bg: SUN });
     et('Ankara', T.ank, T.l5 + .1, 'Ankara · 50. dk', 40, -220, { bg: SUN });
     et('İstanbul', T.isn, T.l6 + .1, 'İstanbul · 69. dk', 40, -200, { bg: SUN });
     et('Bolu', T.bolu, T.l6 + .1, 'Bolu', -150, 130, { size: 40 });

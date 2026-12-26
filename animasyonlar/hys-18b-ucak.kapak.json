@@ -1,4 +1,4 @@
 { "kaynak": "hys-18b-ucak.html", "varyantlar": [
-  { "ad": "yaris", "tur": "karşılaştırma", "t": 15.95, "zoom": { "x": 540, "y": 960, "olcek": 1.12, "dy": 110 }, "baslik": ["GÜNEŞ Mİ", "*UÇAK MI?*"], "baslikY": 320, "boyut": 200 },
+  { "ad": "yaris", "tur": "karşılaştırma", "t": 15.8, "zoom": { "x": 540, "y": 960, "olcek": 1.12, "dy": 110 }, "baslik": ["GÜNEŞ Mİ", "*UÇAK MI?*"], "baslikY": 320, "boyut": 200 },
   { "ad": "kim", "tur": "meydan okuma", "t": 5.9, "zoom": { "x": 640, "y": 960, "olcek": 1.15, "dy": 110 }, "baslik": ["KİM ÖNCE", "*VARIR?*"], "baslikY": 290, "boyut": 210 }
 ] }
