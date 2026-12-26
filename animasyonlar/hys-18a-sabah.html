@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabahlar hâlâ kararıyor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0F1C26; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-18a-sabah/voice.wav" preload="auto"></audio>
+<script src="../lib/iller.js"></script>
+<script src="../veri/hys-18/deneme.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 18a (Instagram deneme sürümü) — "Sabahlar hâlâ kararıyor"
+// Saat 08:00'de sabit durur, takvim ilerler: güneşi görmeyen iller gün gün. Veri: tools/hys-18-deneme.mjs.
+
+/*VO:BEGIN*/ const VO = {"duration":35.35,"lines":[{"id":"l1","start":0.1,"end":3.007,"text":"En uzun gece bitti. Ama sabahlar hâlâ kararıyor."},{"id":"l2","start":3.187,"end":7.607,"text":"21 Aralık, sabah 08:00: 34 ilde güneş daha doğmamıştı."},{"id":"l3","start":7.787,"end":11.844,"text":"Ocak'ın ilk haftasında, 41 il! Türkiye'nin yarısı."},{"id":"l4","start":12.324,"end":15.949,"text":"Hani günler uzuyordu? Uzuyor. Ama sadece akşamdan."},{"id":"l5","start":16.129,"end":21.031,"text":"İstanbul'da iki haftada akşam 9 dakika kazanıyor, sabah 4 dakika daha kaybediyor."},{"id":"l6","start":21.411,"end":28.339,"text":"Sonra ışık geri dönüyor. Ankara: 30 Ocak. İstanbul: 15 Şubat. En son Edirne: 23 Şubat."},{"id":"l7","start":28.719,"end":32.951,"text":"Senin ilinde sabah 08:00'de güneş ne zaman? Durdur, bul, yorumlara yaz."}]}; /*VO:END*/
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, pop, zengin, rozet, hale, tablo } = SAHNE;
+const V = window.DENEME, ESIK = 480, I21 = V.i21, RAD = Math.PI / 180;
+const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const gunAy = s => { const [, m, d] = s.split('-').map(Number); return [d, AY[m - 1]]; };
+const hm = m => { const r = Math.round(m); return String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'); };
+const GI = s => V.gunler.indexOf(s);
+const BY = Object.fromEntries(V.a.map(i => [i.il, i]));
+
+// ── harita (düz, Path2D bir kez kurulur) ──
+const CS = Math.cos(39 * RAD), OLC = 62, MX = 35.55, MY = 38.95, CX = 518, CY = 1010;
+const M = (lon, lat) => [CX + (lon - MX) * CS * OLC, CY - (lat - MY) * OLC];
+const TOPO = window.ILLER.topo, IL = {};
+for (const f of topojson.feature(TOPO, TOPO.objects.iller).features) {
+  const p = new Path2D();
+  (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(q => q.forEach(r => { r.forEach((c, i) => { const [x, y] = M(...c); i ? p.lineTo(x, y) : p.moveTo(x, y); }); p.closePath(); }));
+  IL[f.properties.ad] = { yol: p, orta: M(...f.properties.merkez) };
+}
+const mesh = filt => { const p = new Path2D(); topojson.mesh(TOPO, TOPO.objects.iller, filt).coordinates.forEach(r => r.forEach((c, i) => { const [x, y] = M(...c); i ? p.lineTo(x, y) : p.moveTo(x, y); })); return p; };
+const IC = mesh((a, b) => a !== b), DIS = mesh((a, b) => a === b);
+
+let T;
+function zaman(DUR) {
+  const w = (i, s, o) => wt(VO, i, s, o), L = VO.lines;
+  T = { ara: w(1, '21', -.1), f34: w(1, '34', -.1), l3: L[2].start - .1, f41: w(2, '41', -.05), yari: w(2, 'Türkiye', -.05),
+    serit: L[3].start - .15, aks: w(3, 'akşamdan', -.1), ist: L[4].start - .1, a9: w(4, '9 dakika', -.1), s4: w(4, '4 dakika', -.1),
+    don: L[5].start - .1, ank: w(5, 'Ankara', 0), isn: w(5, 'İstanbul', 0), edi: w(5, 'En son', .1), tab: L[6].start - .1, loop: DUR - .7, DUR };
+}
+// Takvim günü (kesirli indeks): saat 08:00 sabit, sadece gün ilerler
+const G0 = GI('2026-12-01'), G41 = GI('2027-01-05'), GA = GI('2027-01-30'), GS = GI('2027-02-15'), GE = GI('2027-02-23');
+function gun(t) {
+  const K = [[0, I21 - 6], [1.9, I21 + 1.5], [T.ara - .02, I21 + 1.5], [T.ara + .5, I21], [T.l3 + .1, I21], [T.f41 + .15, G41], [T.don + .15, G41],
+    [T.ank + .25, GA], [T.isn - .05, GA], [T.isn + .55, GS], [T.edi - .05, GS], [T.edi + .75, GE], [T.loop, GE], [T.DUR, I21 - 6]];
+  let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
+  return lerp(K[i][1], K[i + 1][1], ease.inOutSine(prog(t, K[i][0], K[i + 1][0])));
+}
+const ara = (dizi, g) => { const i = clamp(Math.floor(g), 0, dizi.length - 1), j = Math.min(i + 1, dizi.length - 1); return lerp(dizi[i], dizi[j], g - i); };
+const dogus = (il, g) => ara(BY[il].seri, g);
+const sayi = g => V.karanlik[clamp(Math.round(g), 0, V.karanlik.length - 1)];
+// 08:00'de gün doğumu çizgisi (o günün güneş konumundan): lat → lon
+function cizgi(g, l0 = 34.6, l1 = 43.4) {
+  const e = ara(V.gunes.map(x => x[0]), g), d = ara(V.gunes.map(x => x[1]), g), pts = [];
+  for (let la = l0; la <= l1; la += .2) {
+    const h = Math.acos(Math.cos(90.833 * RAD) / (Math.cos(la * RAD) * Math.cos(d)) - Math.tan(la * RAD) * Math.tan(d)) / RAD;
+    pts.push(M((900 - e - 4 * h - ESIK) / 4, la));
+  }
+  return pts;
+}
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(k)))).join(',') + ')'; };
+const GECE = '#22364A', GUNDUZ = '#FFD98A', SABAH = '#F39A4B';
+
+function gokyuzu(a = 1) {
+  const g = ctx.createLinearGradient(0, 0, W, 260);
+  g.addColorStop(0, '#0A1420'); g.addColorStop(.55, '#12263A'); g.addColorStop(1, '#3A3A48');
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+const KAM = t => SAHNE.seg(t, [[0, [1.0, CX, CY]], [T.ara, [1.05, CX, CY]], [T.l3, [1.05, CX, CY]], [T.f41, [1.72, 560, 1000]], [T.yari - .1, [1.78, 560, 1000]], [T.yari + .35, [1, CX, CY]], [T.DUR, [1, CX, CY]]]);
+function harita(t, g, a, sar = [0, 0]) {
+  if (a <= .001) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(...sar);
+  const [z, zx, zy] = KAM(t); ctx.translate(CX, CY); ctx.scale(z, z); ctx.translate(-zx, -zy);
+  const pts = cizgi(g), hiz = clamp(Math.abs(gun(t + .05) - gun(t - .05)) * 2);
+  // çizginin doğusunda sıcak hale
+  const uz = cizgi(g, 27, 51); ctx.save(); ctx.beginPath(); uz.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.lineTo(W + 900, uz.at(-1)[1]); ctx.lineTo(W + 900, uz[0][1]); ctx.closePath(); ctx.clip();
+  const mx = pts[Math.floor(pts.length / 2)][0], gr = ctx.createRadialGradient(0, 0, 20, 0, 0, 430);
+  gr.addColorStop(0, 'rgba(255,190,90,.42)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = gr; ctx.translate(mx + 60, CY); ctx.scale(1.25, .82); ctx.fillRect(-460, -460, 920, 920); ctx.restore();
+  ctx.save(); ctx.translate(0, 16); ctx.fillStyle = 'rgba(0,0,0,.4)'; for (const k in IL) ctx.fill(IL[k].yol); ctx.restore();
+  for (const k in IL) {
+    const d = ESIK - dogus(k, g);                         // >0: güneş doğmuş (dakika)
+    ctx.fillStyle = d <= 0 ? mix('#31475C', GECE, -d / 25) : mix(SABAH, GUNDUZ, d / 14);
+    ctx.fill(IL[k].yol);
+    const kap = 1 - clamp(Math.abs(d) / .5);              // tam geçiş anında parlar
+    if (kap > 0) { ctx.save(); ctx.globalAlpha = a * kap * hiz * .8; ctx.fillStyle = '#fff'; ctx.fill(IL[k].yol); ctx.restore(); }
+  }
+  ctx.strokeStyle = 'rgba(10,20,32,.6)'; ctx.lineWidth = 1.4; ctx.stroke(IC);
+  ctx.strokeStyle = 'rgba(244,241,234,.75)'; ctx.lineWidth = 2.4; ctx.stroke(DIS);
+  ctx.save();
+  const sol = (c, q) => { const l = ctx.createLinearGradient(0, CY - 285, 0, CY + 285); l.addColorStop(0, `rgba(${c},0)`); l.addColorStop(.2, `rgba(${c},${q})`); l.addColorStop(.8, `rgba(${c},${q})`); l.addColorStop(1, `rgba(${c},0)`); return l; };
+  ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p));
+  ctx.strokeStyle = sol('255,107,44', .28); ctx.lineWidth = 24; ctx.stroke(); ctx.strokeStyle = sol('255,107,44', 1); ctx.lineWidth = 6; ctx.stroke(); ctx.restore();
+  ctx.restore();
+}
+
+/** Koparmalı takvim yaprağı: gün değişince üst yaprak yukarı döner. */
+function takvim(x, y, w, g, a = 1) {
+  if (a <= .001) return;
+  const h = w * 1.04, i = Math.round(g), yaprak = (n) => {
+    const [d, ay] = gunAy(V.gunler[clamp(n, 0, V.gunler.length - 1)]);
+    ctx.fillStyle = '#F4F1EA'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 20); ctx.fill();
+    ctx.fillStyle = C.accent; ctx.beginPath(); ctx.roundRect(x, y, w, h * .27, [20, 20, 0, 0]); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${w * .165}px ${SANS}`; ctx.fillText(ay.toLocaleUpperCase('tr'), x + w / 2, y + h * .145);
+    ctx.fillStyle = '#0F1C26'; ctx.font = `800 ${w * .56}px ${SANS}`; ctx.fillText(String(d), x + w / 2, y + h * .655);
+  };
+  ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#C9C2B2'; ctx.beginPath(); ctx.roundRect(x + 6, y + 10, w, h, 20); ctx.fill(); ctx.shadowColor = 'transparent';
+  yaprak(i);
+  ctx.restore();
+}
+/** Çalar saat 08:00: sabit, videonun değişmeyen şartı. */
+function saat(x, y, r, t, a = 1) {
+  if (a <= .001) return;
+  const sal = Math.sin(t * 46) * .05 * (t < .7 ? 1 - t / .7 : 0);
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(sal);
+  ctx.fillStyle = '#8FA1AD'; for (const s of [-1, 1]) { ctx.save(); ctx.rotate(s * .62); ctx.beginPath(); ctx.arc(0, -r * 1.12, r * .34, Math.PI, 0); ctx.fill(); ctx.restore(); }
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#F4F1EA'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#0F1C26'; ctx.lineWidth = r * .1; ctx.beginPath(); ctx.arc(0, 0, r * .95, 0, 7); ctx.stroke();
+  ctx.lineCap = 'round'; for (let i = 0; i < 12; i++) { const q = i * Math.PI / 6; ctx.lineWidth = r * (i % 3 ? .035 : .07); ctx.beginPath(); ctx.moveTo(Math.sin(q) * r * .8, -Math.cos(q) * r * .8); ctx.lineTo(Math.sin(q) * r * .7, -Math.cos(q) * r * .7); ctx.stroke(); }
+  const ibre = (q, l, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(q) * l, -Math.cos(q) * l); ctx.stroke(); };
+  ibre(8 / 12 * 2 * Math.PI, r * .46, r * .11, '#0F1C26'); ibre(0, r * .66, r * .08, '#0F1C26');
+  ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(0, 0, r * .09, 0, 7); ctx.fill(); ctx.restore();
+}
+
+// ── gün şeridi: İstanbul, 21 Aralık → 4 Ocak; aynı ölçekte sabah ve akşam ucu ──
+const S0 = I21, S1 = V.istSeri.reduce((k, s, i, d) => s.d > d[k].d ? i : k, 0), IST = V.istSeri;
+function serit(t, a) {
+  if (a <= .001) return;
+  const n = S1 - S0 + 1, y0 = 700, satir = 34, px = 17;                                   // px: 1 dakika
+  const xs = 300, xa = 640, X = (d, u) => u ? xa + (d - IST[S0].b) * px : xs + (d - IST[S0].d) * px;
+  const giris = ease.outCubic(prog(t, T.serit, T.serit + .3));
+  ctx.save(); ctx.globalAlpha = a;
+  zengin('İSTANBUL · güneşin ufkun üstünde olduğu süre', SAFE.x0, y0 - 104, 32, { color: '#C3CFD6', weight: 600, alpha: a, golge: false });
+  text('doğuş', X(IST[S0].d, 0), y0 - 34, 34, { weight: 700, align: 'center', alpha: a, color: C.text });
+  text('batış', X(IST[S0].b, 1), y0 - 34, 34, { weight: 700, align: 'center', alpha: a, color: C.text });
+  for (let i = 0; i < n; i++) {
+    const s = IST[S0 + i], k = ease.outCubic(prog(t, T.serit + .1 + i * .11, T.serit + .45 + i * .11)); if (k <= 0) continue;
+    const y = y0 + i * satir, x0 = X(s.d, 0), x1 = X(s.b, 1), [d, ay] = gunAy(s.dt), uc = i === 0 || i === n - 1;
+    ctx.globalAlpha = a * k;
+    const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, SABAH); g.addColorStop(.25, GUNDUZ); g.addColorStop(.75, GUNDUZ); g.addColorStop(1, SABAH);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x0, y, Math.max(0, (x1 - x0) * k), satir - 6, 6); ctx.fill();
+    text(d + ' ' + ay.slice(0, 3), 236, y + 25, 27, { weight: uc ? 800 : 600, color: uc ? C.text : C.mute, align: 'right', alpha: a * k });
+  }
+  // kopuk eksen işareti (şeridin ortası kısaltıldı)
+  ctx.globalAlpha = a * giris; ctx.fillStyle = '#12263A'; for (const dx of [-9, 9]) { ctx.save(); ctx.translate(480 + dx, y0 + n * satir / 2); ctx.rotate(.16); ctx.fillRect(-3, -n * satir / 2 - 14, 6, n * satir + 22); ctx.restore(); }
+  const uc = (u, t0, renk, str) => {
+    const k = prog(t, t0, t0 + .3); if (k <= 0) return;
+    const xA = X(u ? IST[S0].b : IST[S0].d, u), xB = X(u ? IST[S1].b : IST[S1].d, u), yB = y0 + n * satir + 18;
+    ctx.save(); ctx.globalAlpha = a * k; ctx.strokeStyle = renk; ctx.lineWidth = 5; ctx.setLineDash([9, 9]); ctx.beginPath(); ctx.moveTo(xA, y0 - 20); ctx.lineTo(xA, yB); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(xA, yB); ctx.lineTo(xB, yB); ctx.stroke(); ctx.restore();
+    rozet((xA + xB) / 2 + (u ? 0 : 0), yB + 58, str, { size: 46, bg: renk, color: u ? '#0B141B' : '#fff', k: pop(t, t0) * a });
+  };
+  uc(1, T.a9, GUNDUZ, 'akşam +9 dk'); uc(0, T.s4, C.accent, 'sabah −4 dk');
+  ctx.restore();
+}
+
+const satirlar = [...V.a].sort((a, b) => a.il.localeCompare(b.il, 'tr')).map(i => {
+  if (!i.don) return { ad: i.il, deger: 'hep var', renk: GUNDUZ };
+  const [d, ay] = gunAy(i.don); return { ad: i.il, deger: d + ' ' + ay, renk: ay === 'Ocak' ? C.text : '#FF9A6B' };
+});
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [6], drone: { gain: .024, f: 98 },
+  init() { zaman(VO.duration); },
+  times: () => T,
+  scenes: () => { const b = [['kanca', 0], ['21 Aralık 34', T.ara], ['41 il', T.l3], ['şerit', T.serit], ['dönüş', T.don], ['tablo', T.tab], ['döngü', T.loop]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) {
+    const g = gun(t), sA = win(t, T.serit, T.don + .1, .25), tA = win(t, T.tab, T.loop + .1, .25);
+    gokyuzu();
+    if (tA < 1) harita(t, g, 1 - sA, SAHNE.sars(t, T.f41 + .1, 9));
+    const et = (il, t0, str, dx, dy) => { const o = IL[il].orta; rozet(o[0] + dx, o[1] + dy, str, { size: 40, bg: '#FFFFFF', k: pop(t, t0) * (1 - prog(t, T.tab - .1, T.tab)), nokta: o }); };
+    if (t > T.ank && t < T.tab) { et('Ankara', T.ank + .2, 'Ankara · 30 Ocak', 150, 225); et('İstanbul', T.isn + .5, 'İstanbul · 15 Şubat', 60, -190); et('Edirne', T.edi + .65, 'Edirne · 23 Şubat', 70, 395); }
+    serit(t, sA);
+  },
+  header(t) {
+    const g = gun(t), y = SAFE.y0;
+    const loopK = prog(t, T.loop, T.DUR - .1);
+    const h0 = Math.max(1 - prog(t, T.ara - .15, T.ara), loopK);
+    zengin('Sabahlar hâlâ', SAFE.x0, y + 92, 104, { alpha: h0 });
+    zengin('*KARARIYOR*', SAFE.x0, y + 212, 124, { alpha: h0 });
+    // saat + takvim + sayaç: harita sahnelerinin sabit üçlüsü
+    const orta = win(t, T.ara, T.serit + .1, .2), geri = win(t, T.don, T.tab + .1, .2), u = Math.max(orta, geri);
+    const kay = h0, yT = y + 14;
+    if (u > .001) {
+      saat(SAFE.x0 + 112, yT + 142, 104, 9, u); text('08:00', SAFE.x0 + 112, yT + 306, 46, { font: MONO, weight: 700, align: 'center', alpha: u });
+      takvim(SAFE.x0 + 262, yT + 26, 224, g, u);
+      const v = sayi(g), vur = Math.max(pop(t, T.f34, .3) * (t < T.l3 ? 1 : 0), pop(t, T.f41, .3) * (t >= T.f41 ? 1 : 0), geri > 0 ? 1 : 0), gor = t < T.l3 ? prog(t, T.f34 - .05, T.f34 + .1) : 1;
+      const bx = SAFE.x1 - 8, buyuk = t >= T.f41 && t < T.serit ? lerp(1.18, 1, prog(t, T.f41 + .1, T.f41 + .5)) : 1;
+      textTab(String(v), bx, yT + 182, 200 * buyuk, { align: 'right', weight: 700, color: v ? C.accent : GUNDUZ, alpha: u * gor });
+      text(v ? 'ilde güneş yok' : 'her yerde güneş', bx, yT + 246, 40, { align: 'right', weight: 700, alpha: u * gor });
+    }
+    if (h0 > .001) { saat(SAFE.x0 + 96, y + 352, 84, t, h0); text('08:00', SAFE.x0 + 204, y + 372, 60, { font: MONO, weight: 700, alpha: h0 }); takvim(SAFE.x1 - 176, y + 262, 168, g, h0); }
+    const yr = win(t, T.yari, T.serit + .05, .15);
+    if (yr > 0) rozet(W / 2 - 22, 1330, '81 ilin yarısı', { size: 54, bg: C.accent, color: '#fff', k: pop(t, T.yari) * yr });
+    const s1 = win(t, T.serit, T.don + .05, .2), ak = prog(t, T.aks, T.aks + .15), ist = prog(t, T.ist, T.ist + .2);
+    zengin('Günler uzuyor…', SAFE.x0, y + 100, 92, { alpha: s1 * (1 - ist) });
+    zengin('ama sadece *akşamdan*', SAFE.x0, y + 190, 80, { alpha: s1 * ak * (1 - ist), vurgu: GUNDUZ });
+    zengin('İki haftada:', SAFE.x0, y + 92, 60, { alpha: s1 * ist, color: '#C3CFD6', weight: 700 });
+    zengin('akşam uzuyor, *sabah gecikiyor*', SAFE.x0, y + 180, 74, { alpha: s1 * ist });
+    tablo(t, T.tab, { baslik: 'Sabah 08:00’de güneş *ne zaman?*', not: 'güneşin 08:00’den önce doğduğu ilk gün · hep var = kış boyunca', satirlar, cagri: 'Durdur, bul, *yorumlara yaz*', bitis: T.loop + .1, punto: 27 });
+  },
+  sounds() {
+    const s = [], lib = [], f = (t, ad, gain, hiz = 1) => lib.push({ t, tur: 'dosya', ad, gain, hiz });
+    s.push({ t: .02, type: 'sub', gain: .4 }); for (let i = 0; i < 8; i++) s.push({ t: .04 + i * .07, type: 'tick', f: i % 2 ? 2100 : 1750, gain: .09 });
+    let eski = Math.round(gun(0));                                            // takvim her yaprakta tık
+    for (let t = 0; t < T.tab; t += 1 / 60) { const n = Math.round(gun(t)); if (n !== eski && !(t > T.serit && t < T.don) && !s.some(x => x.y && t - x.t < .045)) s.push({ t, type: 'tick', f: 900 + (n % 5) * 60, gain: .055, y: 1 }); eski = n; }
+    s.push({ t: T.f34, type: 'pop', f: 420, gain: .16 }, { t: T.l3 + .05, type: 'rise', dur: Math.max(.3, T.f41 - T.l3 - .1), gain: .13 }, { t: T.f41 + .05, type: 'sub', gain: .55 }, { t: T.f41 + .08, type: 'ping2', gain: .22 }, { t: T.yari, type: 'pop', f: 360, gain: .16 });
+    s.push({ t: T.serit, type: 'whoosh', dur: .5, gain: .11 }); for (let i = 0; i <= S1 - S0; i++) s.push({ t: T.serit + .12 + i * .11, type: 'pop', f: 300 + i * 26, gain: .07 });
+    s.push({ t: T.a9, type: 'chime', gain: .16 }, { t: T.s4, type: 'pop', f: 240, gain: .2 }, { t: T.s4 + .02, type: 'sub', gain: .3 });
+    s.push({ t: T.don, type: 'whoosh', dur: .7, gain: .12 }); [T.ank + .2, T.isn + .5, T.edi + .65].forEach((t, i) => s.push({ t, type: 'ping', f: 523 * [1, 1.25, 1.5][i], gain: .18 }));
+    s.push({ t: T.tab + .05, type: 'chime', gain: .13 }, { t: T.loop, type: 'whoosh', dur: .6, gain: .08 });
+    window.__sfx = SES.dosyalar(lib); return s;
+  },
+});
+</script>
+</body>
+</html>

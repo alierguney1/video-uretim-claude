@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Güneş mi, uçak mı?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0F1C26; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace;
+         color: #bbb; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 4px; user-select: none; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">yükleniyor…</div>
+<audio id="vo" src="../ses/hys-18b-ucak/voice.wav" preload="auto"></audio>
+<script src="../lib/ikon-seti.js"></script>
+<script src="../lib/iller.js"></script>
+<script src="../veri/hys-18/deneme.js"></script>
+<script src="../ses/kutuphane/katalog.js"></script>
+<script src="../lib/ses.js"></script>
+<script src="../lib/harita-motoru.js"></script>
+<script src="../lib/sahne.js"></script>
+<script>
+'use strict';
+// Harita Yalan Söyler · Bölüm 18b (Instagram deneme sürümü) — "Güneş mi, uçak mı?"
+// 1 Ocak 2027 sabahı: gün doğumu çizgisi ile 900 km/sa giden uçak, Hakkari → Edirne. Veri: tools/hys-18-deneme.mjs.
+
+/*VO:BEGIN*/ const VO = {"duration":33.62,"lines":[{"id":"l1","start":0.1,"end":3.747,"text":"Hakkari'de güneş doğdu. Edirne'nin daha 81 dakikası var."},{"id":"l2","start":3.927,"end":8.434,"text":"Aynı anda bir uçak kalktı. Edirne'ye kim önce varır: güneş mi, uçak mı?"},{"id":"l3","start":8.914,"end":13.414,"text":"Uçak saatte 900 kilometre gidiyor. Ama ışık önde: 1.140!"},{"id":"l4","start":13.794,"end":17.231,"text":"24 dakikada Malatya. 50 dakikada Ankara."},{"id":"l5","start":17.611,"end":21.663,"text":"69'da İstanbul aydınlandı. Uçak daha Bolu'ya bile varmadı!"},{"id":"l6","start":22.043,"end":26.539,"text":"Ve Edirne… Güneş kazandı! Uçak 323 kilometre geride."},{"id":"l7","start":27.219,"end":31.217,"text":"Güneş senin iline kaçıncı dakikada vardı? Durdur, bul, yorumlara yaz."}]}; /*VO:END*/
+const { C, SANS, MONO, W, H, SAFE, ctx, clamp, lerp, prog, win, ease, text, textTab } = HYS;
+const { wt, seg, pop, sars, zengin, rozet, hale, tablo } = SAHNE;
+const B = window.DENEME.b, RAD = Math.PI / 180, RR = 6371.0088;
+const BY = Object.fromEntries(B.iller.map(i => [i.il, i])), ILK = BY[B.ilk], SON = BY[B.son];
+const dk = il => BY[il].d - ILK.d;
+const nf = v => Math.round(v).toLocaleString('tr-TR');
+const SUN = '#FFD35C', SUN2 = '#FF9A3D', UCAK = '#6FD3FF', GECE = '#2B3F55';
+
+// ── eğik kabartma harita: düz (km benzeri) koordinat → perspektif ──
+const CS = Math.cos(39 * RAD), M = (lon, lat) => [(lon - 35.4) * CS * 100, -(lat - 39) * 100];
+const TOPO = window.ILLER.topo;
+const ILS = topojson.feature(TOPO, TOPO.objects.iller).features.map(f => ({ ad: f.properties.ad, orta: M(...f.properties.merkez),
+  halka: (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).flatMap(q => q.map(r => r.map(c => M(...c)))) }));
+ILS.forEach(i => { const ys = i.halka.flat().map(p => p[1]); i.on = Math.max(...ys); });
+ILS.sort((a, b) => a.on - b.on);                                   // uzaktan yakına çiz
+const YER = Object.fromEntries(ILS.map(i => [i.ad, i.orta]));
+let KM = null;                                                     // karenin kamerası
+function P([x, y], z = 0) {
+  const { cx, cy, olc, yaw, egim } = KM, dx = x - cx, dy = y - cy;
+  const u = dx * Math.cos(yaw) - dy * Math.sin(yaw), v = dx * Math.sin(yaw) + dy * Math.cos(yaw);
+  const Y = v * Math.cos(egim) - z * Math.sin(egim), D = -v * Math.sin(egim) - z * Math.cos(egim), s = olc * 1500 / (1500 + D);
+  return [518 + u * s, KM.ey + Y * s, s];
+}
+
+// ── yarış yolu: büyük daire ──
+const v3 = ([a, b]) => [Math.cos(b * RAD) * Math.cos(a * RAD), Math.cos(b * RAD) * Math.sin(a * RAD), Math.sin(b * RAD)];
+const V1 = v3([ILK.lon, ILK.lat]), V2 = v3([SON.lon, SON.lat]), ACI = B.km / RR;
+const yol = k => { const a = Math.sin((1 - k) * ACI) / Math.sin(ACI), b = Math.sin(k * ACI) / Math.sin(ACI), p = V1.map((x, i) => a * x + b * V2[i]); return M(Math.atan2(p[1], p[0]) / RAD, Math.asin(p[2]) / RAD); };
+const yolLL = k => { const a = Math.sin((1 - k) * ACI) / Math.sin(ACI), b = Math.sin(k * ACI) / Math.sin(ACI), p = V1.map((x, i) => a * x + b * V2[i]); return [Math.atan2(p[1], p[0]) / RAD, Math.asin(p[2]) / RAD]; };
+const haD = la => Math.acos(Math.cos(90.833 * RAD) / (Math.cos(la * RAD) * Math.cos(B.gunes.decl)) - Math.tan(la * RAD) * Math.tan(B.gunes.decl)) / RAD;
+const dogLL = ([lo, la]) => 900 - 4 * lo - B.gunes.eqt - 4 * haD(la);
+const cizgiLon = (la, m) => (900 - B.gunes.eqt - 4 * haD(la) - m) / 4;
+// ışığın yol üzerindeki yeri: doğuş anı m olan nokta (yol boyunca örneklenir)
+const ORN = Array.from({ length: 201 }, (_, i) => dogLL(yolLL(i / 200)) - ILK.d);
+const isikK = m => { if (m <= 0) return 0; for (let i = 1; i < ORN.length; i++) if (ORN[i] >= m) return (i - 1 + (m - ORN[i - 1]) / (ORN[i] - ORN[i - 1])) / 200; return 1; };
+const ucakKm = m => clamp(m, 0, 1e9) / 60 * B.hiz;
+
+let T;
+function zaman(DUR) {
+  const w = (i, s, o) => wt(VO, i, s, o), L = VO.lines;
+  T = { e81: w(0, '81', -.1), uc: w(1, 'uçak', -.1), kim: w(1, 'Edirne', -.1), l3: L[2].start - .1, h9: w(2, '900', -.1), h11: w(2, '1.140', -.1),
+    l4: L[3].start - .1, mal: w(3, 'Malatya', -.1), ank: w(3, 'Ankara', -.1), l5: L[4].start - .1, isn: w(4, 'İstanbul', -.05), bolu: w(4, 'Bolu', -.1),
+    l6: L[5].start - .1, edi: w(5, 'Güneş', 0), geri: w(5, '323', -.1), tab: L[6].start - .1, loop: DUR - .7, DUR };
+}
+/** Yarış dakikası: Hakkari'de doğuştan beri geçen süre. */
+const dakika = t => seg(t, [[0, -3], [.35, 0], [T.uc, .4], [T.l3, 5], [T.l4, 15], [T.mal + .15, dk('Malatya')], [T.ank - .15, 40], [T.ank + .3, dk('Ankara') + .1],
+  [T.l5, 58], [T.isn + .25, dk('İstanbul') + .1], [T.bolu + .4, 69.4], [T.l6, 70.5], [T.edi, B.fark + .05], [T.DUR, B.fark + .05]], ease.inOutSine);
+const kamera = t => {
+  const [cx, cy, olc, yaw, egim, ey] = seg(t, [
+    [0, [560, 60, 2.15, -.16, .92, 960]], [T.e81 - .5, [540, 55, 2.05, -.14, .9, 960]], [T.e81 + .45, [0, 5, .67, -.02, .66, 960]], [T.uc - .3, [0, 5, .69, 0, .66, 960]],
+    [T.uc + .6, [540, 60, 2.2, -.2, .98, 950]], [T.kim + .6, [420, 40, 1.7, -.12, .92, 950]], [T.l4, [230, 20, 1.5, -.05, .88, 950]], [T.ank + .3, [-160, -30, 1.45, .06, .86, 950]],
+    [T.isn + .3, [-330, -70, 1.5, .12, .86, 950]], [T.l6, [-430, -100, 1.6, .16, .88, 950]], [T.edi, [-560, -110, 1.75, .2, .9, 960]], [T.geri - .1, [-520, -110, 1.6, .16, .86, 960]], [T.geri + .5, [-430, -75, 1.7, .1, .8, 960]], [T.tab, [-430, -75, 1.75, .1, .8, 960]],
+    [T.loop, [560, 60, 2.25, -.18, .94, 960]], [T.DUR, [560, 60, 2.15, -.16, .92, 960]]]);
+  return { cx, cy, olc, yaw, egim, ey };
+};
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = rgb(a), Q = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, Q[i], clamp(k)))).join(',') + ')'; };
+const AD = typeof IKON_SETI !== 'undefined' ? IKON_SETI.emoji.airplane : null;
+
+function gok(m) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B1622'); g.addColorStop(.5, '#17304A'); g.addColorStop(1, '#0B1622');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function harita(t, m) {
+  // ışık halesi: çizginin doğusu
+  const orta = P(M(cizgiLon(39, ILK.d + m), 39)); hale(orta[0] + 220 * KM.olc, orta[1], 620 * KM.olc, 'rgba(255,170,70,.42)', prog(m, -2.5, 1));
+  for (const il of ILS) {
+    const q = m - dk(il.ad), k = ease.outBackSoft(clamp(q / 1.6)), z = 9 + 15 * Math.max(0, k), yan = z * Math.sin(KM.egim);
+    const o = P(il.orta); if (o[0] < -420 || o[0] > W + 420 || o[1] < 250 || o[1] > 1800) continue;
+    const yol2 = new Path2D(); il.halka.forEach(r => { r.forEach((c, i) => { const p = P(c, z); i ? yol2.lineTo(p[0], p[1]) : yol2.moveTo(p[0], p[1]); }); yol2.closePath(); });
+    const h = yan * o[2]; ctx.fillStyle = mix('#14212F', '#A6591F', k);
+    for (let d = h; d > 0; d -= 3) { ctx.save(); ctx.translate(0, d); ctx.fill(yol2); ctx.restore(); }
+    ctx.fillStyle = q <= 0 ? GECE : mix(SUN2, SUN, q / 14); ctx.fill(yol2);
+    const par = q > 0 ? 1 - clamp(q / 1.1) : 0; if (par > 0) { ctx.save(); ctx.globalAlpha = par * .75; ctx.fillStyle = '#fff'; ctx.fill(yol2); ctx.restore(); }
+    ctx.strokeStyle = q > 0 ? 'rgba(120,60,15,.55)' : 'rgba(160,190,215,.28)'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke(yol2);
+  }
+  // gün doğumu çizgisi
+  const pts = []; for (let la = 35.2; la <= 42.8; la += .2) pts.push(P(M(cizgiLon(la, ILK.d + m), la), 26));
+  SAHNE.isik(pts, '#FF9A3D', { w: 6, alpha: prog(m, -2.5, -.5) * .95 });
+}
+function yolCiz(kA, kB, renk, w, dash) {
+  if (kB <= kA) return; ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = renk; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); for (let i = 0; i <= 60; i++) { const p = P(yol(lerp(kA, kB, i / 60)), 34); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); ctx.restore();
+}
+function ucakCiz(t, k, a) {
+  if (a <= .001) return;
+  const kalkis = ease.outCubic(prog(t, T.uc, T.uc + 1.4)), z = 30 + 70 * kalkis, y = yol(k), p = P(y, z), g = P(y, 27), ileri = P(yol(Math.min(1, k + .012)), z);
+  const aci = Math.atan2(ileri[1] - p[1], ileri[0] - p[0]), b = 62 * Math.pow(p[2], .55) * pop(t, T.uc);
+  const sil = (x, y, renk, s) => { ctx.save(); ctx.translate(x, y); ctx.rotate(aci); ctx.scale(b * s / 50, b * s / 50); ctx.fillStyle = renk; ctx.fill(GOVDE); ctx.restore(); };
+  ctx.save(); ctx.globalAlpha = a * .38; sil(g[0], g[1], '#000', .92); ctx.globalAlpha = a;
+  ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(aci); ctx.scale(b / 50, b / 50); ctx.lineJoin = 'round'; ctx.strokeStyle = '#0B1622'; ctx.lineWidth = 9; ctx.stroke(GOVDE); ctx.fillStyle = '#F4F1EA'; ctx.fill(GOVDE); ctx.fillStyle = UCAK; ctx.fill(KUYRUK); ctx.restore(); ctx.restore();
+  return p;
+}
+// kuşbakışı yolcu uçağı (burnu +x)
+const GOVDE = new Path2D('M50 0 C46 -5 38 -6.5 28 -6.5 L12 -6.5 L-12 -44 L-21 -44 L-9 -6.5 L-30 -5.5 L-40 -18 L-47 -18 L-42 0 L-47 18 L-40 18 L-30 5.5 L-9 6.5 L-21 44 L-12 44 L12 6.5 L28 6.5 C38 6.5 46 5 50 0 Z');
+const KUYRUK = new Path2D('M-30 -5.5 L-40 -18 L-47 -18 L-42 0 L-47 18 L-40 18 L-30 5.5 Z');
+
+/** Yarış şeridi: iki kulvar, Hakkari sağda, Edirne solda (haritayla aynı yön). */
+function kulvar(t, m, a) {
+  if (a <= .001) return;
+  const x0 = SAFE.x0 + 6, x1 = SAFE.x1 - 6, y = 1208, L = x1 - x0;
+  ctx.save(); ctx.globalAlpha = a * .9; ctx.fillStyle = '#0B1622'; ctx.beginPath(); ctx.roundRect(x0 - 26, y - 52, L + 52, 150, 22); ctx.fill(); ctx.restore();
+  [[isikK(m), SUN, 0], [clamp(ucakKm(m) / B.km), UCAK, 1]].forEach(([k, renk, n]) => {
+    const yy = y + n * 48;
+    ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(244,241,234,.16)'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x0, yy); ctx.stroke();
+    ctx.strokeStyle = renk; ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x1 - L * k, yy); ctx.stroke();
+    const px = x1 - L * k;
+    if (n) { ctx.translate(px, yy); ctx.scale(-.48, .48); ctx.lineWidth = 9; ctx.strokeStyle = '#0B1622'; ctx.stroke(GOVDE); ctx.fillStyle = '#F4F1EA'; ctx.fill(GOVDE); }
+    else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, yy, 17, 0, 7); ctx.fill(); ctx.fillStyle = SUN; ctx.beginPath(); ctx.arc(px, yy, 13, 0, 7); ctx.fill(); }
+    ctx.restore();
+  });
+  text('Edirne', x0 - 6, y - 22, 27, { weight: 700, alpha: a, color: '#C3CFD6' }); text('Hakkari', x1 + 6, y - 22, 27, { weight: 700, alpha: a, color: '#C3CFD6', align: 'right' });
+}
+const satirlar = [...B.iller].sort((a, b) => a.il.localeCompare(b.il, 'tr')).map(i => { const d = Math.round(i.d - ILK.d);
+  return { ad: i.il, deger: d === 0 ? 'ilk ışık' : d + '. dk', renk: d < 20 ? SUN : d < 45 ? C.text : '#8FC7E8', vurgu: i === ILK || i === SON }; });
+
+HYS.run({
+  vo: VO, cover: 0, captionStyle: 'kinetic', band: false, captionSkip: [6], drone: { gain: .024, f: 110 },
+  init() { zaman(VO.duration); },
+  times: () => T,
+  scenes: () => { const b = [['ilk ışık', 0], ['81 dakika', T.e81], ['uçak', T.uc], ['hız', T.l3], ['Malatya Ankara', T.l4], ['İstanbul', T.l5], ['Edirne', T.l6], ['tablo', T.tab], ['döngü', T.loop]];
+    return b.map(([name, start], i) => ({ name, start, end: b[i + 1] ? b[i + 1][1] : VO.duration })); },
+  keys: () => [[0, 35, 39, 1], [VO.duration, 35, 39, 1]],
+  draw(t) {
+    const m = t < T.loop ? dakika(t) : lerp(-6, -3, prog(t, T.loop, T.DUR)), ucakta = t >= T.uc && t < T.tab;
+    KM = kamera(t); gok(m);
+    if (t > T.tab + .3 && t < T.loop - .1) return;
+    ctx.save(); ctx.translate(...sars(t, T.edi, 13)); harita(t, m);
+    const kU = clamp(ucakKm(m) / B.km);
+    if (ucakta) { yolCiz(0, 1, 'rgba(244,241,234,.5)', 4, [4, 16]); yolCiz(0, kU, UCAK, 7); }
+    const et = (il, t0, t1, str, dx, dy, o = {}) => { const p = P(YER[il], 26); rozet(p[0] + dx, p[1] + dy, str, { size: 44, bg: '#FFFFFF', nokta: p, k: pop(t, t0) * (1 - prog(t, t1 - .15, t1)), ...o }); };
+    if (t < T.e81 + .4 || t > T.loop) et('Hakkari', t > T.loop ? T.loop + .1 : -.4, t > T.loop ? 99 : T.e81 + .4, 'Hakkari · 07:20', -160, -190, { bg: SUN });
+    et('Edirne', T.e81 + .3, T.uc - .1, 'Edirne: 81 dk sonra', 150, -150, { bg: C.accent, color: '#fff' });
+    et('Malatya', T.mal, T.ank - .3, 'Malatya · 24. dk', 40, -210, { bg: SUN });
+    et('Ankara', T.ank, T.l5 + .1, 'Ankara · 50. dk', 40, -220, { bg: SUN });
+    et('İstanbul', T.isn, T.l6 + .1, 'İstanbul · 69. dk', 40, -200, { bg: SUN });
+    et('Bolu', T.bolu, T.l6 + .1, 'Bolu', -150, 130, { size: 40 });
+    et('Edirne', T.edi, T.tab, 'Edirne · 81. dk', 190, -92, { bg: SUN, size: 48 });
+    if (ucakta) {
+      const p = ucakCiz(t, kU, 1 - prog(t, T.tab - .1, T.tab));
+      const gA = win(t, T.geri, T.tab, .2);
+      if (gA > 0) { yolCiz(kU, lerp(kU, 1, ease.outCubic(prog(t, T.geri, T.geri + .45))), C.accent, 11); const o = P(yol((kU + 1) / 2), 30); rozet(o[0] - 10, o[1] + 150, nf(B.km - ucakKm(B.fark)) + ' km geride', { size: 52, bg: C.accent, color: '#fff', k: pop(t, T.geri) * gA, nokta: o }); }
+    }
+    ctx.restore();
+  },
+  header(t) {
+    const y = SAFE.y0, m = t < T.loop ? dakika(t) : -3, tabA = win(t, T.tab, T.loop + .1, .25);
+    if (tabA < 1) { const g = ctx.createLinearGradient(0, 0, 0, y + 360); g.addColorStop(0, 'rgba(8,15,22,.95)'); g.addColorStop(.72, 'rgba(8,15,22,.7)'); g.addColorStop(1, 'rgba(8,15,22,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, y + 360); }
+    const h0 = Math.max(1 - prog(t, T.e81 - .15, T.e81), prog(t, T.loop + .1, T.DUR - .1));
+    zengin('Hakkari’de', SAFE.x0, y + 92, 100, { alpha: h0 }); zengin('*güneş doğdu*', SAFE.x0, y + 206, 118, { alpha: h0, vurgu: SUN });
+    const h1 = win(t, T.e81, T.uc + .05, .15);
+    zengin('Edirne’ye daha', SAFE.x0, y + 92, 78, { alpha: h1 }); zengin('*81 dakika*', SAFE.x0, y + 222, 140 * lerp(1.15, 1, prog(t, T.e81, T.e81 + .3)), { alpha: h1 });
+    const h2 = win(t, T.uc + .05, T.l3 + .05, .15);
+    zengin('Hangisi önce varır?', SAFE.x0, y + 88, 70, { alpha: h2, color: '#C3CFD6', weight: 700 }); zengin('*GÜNEŞ* mi, uçak mı?', SAFE.x0, y + 190, 92, { alpha: h2, vurgu: SUN });
+    // hız kartları
+    const h3 = win(t, T.l3 + .05, T.l4 + .05, .15);
+    const kart = (x, w, ad, v, renk, t0) => { const k = pop(t, t0); if (k <= 0 || h3 <= 0) return; ctx.save(); ctx.globalAlpha = h3; ctx.translate(x + w / 2, y + 130); ctx.scale(k, k); ctx.translate(-w / 2, -110);
+      ctx.fillStyle = '#13263A'; ctx.beginPath(); ctx.roundRect(0, 0, w, 220, 26); ctx.fill(); ctx.strokeStyle = renk; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1;
+      text(ad, 28, 56, 40, { weight: 700, alpha: h3 }); text(v, 26, 150, 100, { weight: 800, color: renk, alpha: h3, maxW: w - 50 }); text('km / saat', 28, 196, 32, { weight: 600, color: '#C3CFD6', alpha: h3 }); ctx.restore(); };
+    kart(SAFE.x0, 418, 'Uçak', nf(B.hiz), UCAK, T.h9); kart(SAFE.x0 + 440, 424, 'Gün ışığı', nf(B.isikHiz), SUN, T.h11);
+    // yarış saati
+    const h4 = win(t, T.l4 + .05, T.edi + .02, .15), kaz = win(t, T.edi, T.tab + .05, .12);
+    textTab(String(Math.floor(Math.max(0, m))).padStart(2, '0'), SAFE.x0, y + 200, 220, { weight: 700, color: SUN, alpha: h4 }); text('. dakika', SAFE.x0 + 272, y + 196, 74, { weight: 800, alpha: h4 });
+    zengin('*GÜNEŞ*', SAFE.x0, y + 110, 124, { alpha: kaz, vurgu: SUN }); zengin('KAZANDI', SAFE.x0, y + 232, 124 * lerp(1.2, 1, prog(t, T.edi, T.edi + .25)), { alpha: kaz });
+    text('Aslında koşan ışık değil: Dünya dönüyor', SAFE.x0, y + 292, 36, { weight: 600, color: '#C3CFD6', alpha: kaz * prog(t, T.edi + .9, T.edi + 1.2) });
+    kulvar(t, m, win(t, T.kim, T.tab + .05, .25));
+    tablo(t, T.tab, { baslik: 'Güneş iline *kaçıncı dakikada* vardı?', not: 'Hakkari’den sonra geçen süre · 1 Ocak 2027, il merkezi, ±2 dk', satirlar, cagri: 'Durdur, bul, *yorumlara yaz*', bitis: T.loop + .1, punto: 28 });
+  },
+  sounds() {
+    const s = [], lib = [];
+    s.push({ t: .02, type: 'whoosh', dur: .5, gain: .1 }, { t: .3, type: 'sub', gain: .5 }, { t: .32, type: 'ping2', gain: .2 }, { t: T.e81, type: 'sub', gain: .42 }, { t: T.e81 + .1, type: 'whoosh', dur: .7, gain: .12 });
+    s.push({ t: T.uc, type: 'rise', dur: 1.4, gain: .17, f0: 90, f1: 330 }, { t: T.kim, type: 'pop', f: 420, gain: .14 }, { t: T.h9, type: 'pop', f: 330, gain: .18 }, { t: T.h11, type: 'pop', f: 520, gain: .2 }, { t: T.h11 + .02, type: 'sub', gain: .32 });
+    for (const i of B.iller) { let t = 0; const d = i.d - ILK.d; for (t = .3; t < T.tab; t += 1 / 60) if (dakika(t) >= d) break; if (t < T.tab) s.push({ t, type: 'pop', f: 260 + d * 6, gain: .05 }); }   // her il yandığında
+    s.push({ t: T.mal, type: 'ping', f: 523, gain: .18 }, { t: T.ank, type: 'ping', f: 659, gain: .18 }, { t: T.isn, type: 'ping', f: 784, gain: .2 }, { t: T.bolu, type: 'pop', f: 240, gain: .18 });
+    s.push({ t: T.l6, type: 'rise', dur: Math.max(.3, T.edi - T.l6 - .15), gain: .16 }, { t: T.edi, type: 'sub', gain: .6 }, { t: T.edi + .03, type: 'ping2', gain: .26 }, { t: T.edi + .12, type: 'chime', gain: .18 }, { t: T.geri, type: 'pop', f: 260, gain: .2 });
+    s.push({ t: T.tab + .05, type: 'chime', gain: .13 }, { t: T.loop, type: 'whoosh', dur: .6, gain: .08 });
+    window.__sfx = SES.dosyalar(lib); return s;
+  },
+});
+</script>
+</body>
+</html>

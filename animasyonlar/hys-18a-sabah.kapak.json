@@ -1,0 +1,6 @@
+{ "kaynak": "hys-18a-sabah.html", "varyantlar": [
+  { "ad": "sabah", "tur": "ters köşe", "t": 9.9, "zoom": { "x": 540, "y": 1000, "olcek": 1.0, "dy": 120 }, "baslik": ["SABAHLAR", "HÂLÂ", "*KARARIYOR*"], "baslikY": 270, "boyut": 175,
+    "emoji": [{ "ad": "alarm-clock", "x": 860, "y": 1500, "boyut": 210, "aci": 10 }] },
+  { "ad": "sekiz", "tur": "kendi ilin", "t": 9.9, "zoom": { "x": 540, "y": 1000, "olcek": 1.0, "dy": 120 }, "baslik": ["SAAT 08:00", "*GÜNEŞ NEREDE?*"], "baslikY": 290, "boyut": 170,
+    "emoji": [{ "ad": "sun-with-face", "x": 860, "y": 1500, "boyut": 210, "aci": 10 }] }
+] }
